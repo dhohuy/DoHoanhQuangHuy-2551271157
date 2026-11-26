@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>403 — Không đủ quyền truy cập — VănFlow</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div id="guestHeader"></div>
+  <main id="mainContent" class="container" style="max-width:600px;">
+    <section class="state-box state-box--error">
+      <div style="font-size:2.6rem;" aria-hidden="true">🚫</div>
+      <h1>403 — Truy cập bị từ chối</h1>
+      <p>Tài khoản hiện tại của bạn không có quyền mở màn hình dành cho vai trò khác.</p>
+      <div class="flex-gap mt-3" style="justify-content:center;" id="forbiddenActions">
+        <a href="../index.html" class="btn">Về Trang chủ</a>
+        <a href="login.html" class="btn btn--primary">Đổi tài khoản đăng nhập</a>
+      </div>
+    </section>
+  </main>
+  <div id="guestFooter"></div>
+
+  <script src="../assets/data/seed-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    VF.initGuestLayout('403').then(() => {
+      const user = VF.auth.getCurrentUser();
+      if (user && VF.ROLE_HOME[user.role]) {
+        const box = document.getElementById('forbiddenActions');
+        box.innerHTML = `<a href="${VF.ROLE_HOME[user.role]}" class="btn btn--primary">Quay về Bảng điều khiển của ${VF.escapeHtml(user.name)}</a>` + box.innerHTML;
+      }
+    });
+  </script>
+</body>
+</html>

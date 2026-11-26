@@ -37,4 +37,4 @@
 - [x] **22.** Phạm vi sản phẩm tối thiểu (MVP) — *Cam kết 100% mục Bắt buộc + 100% mục Nên có (Biểu đồ Dashboard, Toast, Rỗng/Tải/Lỗi, Component & Token, Chế độ Tối/Sáng) + cỡ chữ đọc cá nhân hóa*
 - [x] **23.** Tiêu chí duyệt đề — *Chuỗi 13 mắt xích: Ngữ cảnh → Vấn đề → Mục tiêu → Vai trò → Màn hình → Bản mô phỏng → Công việc → Nhánh → Commit → PR → Video OBS → Làm lại được → Sản phẩm*
 - [x] **24.** Đánh giá – Thang điểm gợi ý — *Nghiệp vụ & FE (30%) + Truyền đạt trực quan Mục 11 (25%) + Video OBS & Làm lại (30%) + Git/Trello/AI Disclosure (15%)*
-- [ ] **25.** Chuẩn đầu ra mong đợi
+- [x] **25.** Chuẩn đầu ra mong đợi — *Chứng minh trọn vẹn: Phân tích vấn đề → Chia vai trò/màn hình → Thiết kế UI/UX → HTML semantic → CSS + Responsive → JS DOM/sự kiện/biểu mẫu → JSON/Mock API → Sáng tạo truyền đạt kiến thức → Git/GitHub & Teamwork → Giảng giải & làm lại được sản phẩm*

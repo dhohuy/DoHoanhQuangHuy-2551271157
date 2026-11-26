@@ -58,3 +58,21 @@ Ngữ cảnh (Mục 03)
 | **2. Cách truyền đạt kiến thức trực quan (Mục 11)** | **25%** | Đầu tư chiều sâu sư phạm môn Ngữ văn vào 4 màn hình trọng tâm (`student-work-view`, `student-outline`, `student-quiz`, `teacher-grading`) để giảng viên thấy rõ sự khác biệt so với một web CRUD bảng biểu thông thường. |
 | **3. Video OBS giảng giải + Khả năng làm lại khi bảo vệ** | **30%** | Viết Vanilla HTML/CSS/JS cấu trúc đồng nhất ở mọi trang, chú thích tiếng Việt rõ từng đoạn, không dùng thư viện "hộp đen". Đóng gói kèm cẩm nang giải thích + bài tập sửa 5 phút riêng cho `SV1`, `SV2`, `SV3`. |
 | **4. Git/GitHub + Trello + AI Usage Disclosure** | **15%** | Giữ trọn 15% điểm quy trình nhờ hệ thống nhánh `main`/`dev`/`feature`, lịch sử Conventional Commits sạch từ đầu, PR template, bảng 24 Task sẵn sàng và `docs/ai-usage-report.md` minh bạch đủ 8 mục. |
+
+---
+
+## 4. Chuẩn Đầu Ra Mong Đợi (Mục 25)
+
+Sau khi hoàn thành Bài tập lớn **VănFlow**, mỗi thành viên trong nhóm chứng minh được trọn vẹn 11 năng lực đầu ra của học phần `CSE122`:
+1. Phân tích bài toán thực tế và phát biểu vấn đề rõ ràng (`P1`–`P4`).
+2. Phân rã hệ thống thành các vai trò liên thông và danh mục màn hình chuẩn xác (`O1`–`O2`).
+3. Thiết kế UI/UX tiền khởi tạo trên Figma/Canva (Sitemap, Wireframe, Component Guide, trạng thái biên).
+4. Hiện thực hóa bằng **HTML5 ngữ nghĩa (Semantic HTML)**.
+5. Xây dựng giao diện thẩm mỹ bằng **CSS chuẩn mực + Responsive đa thiết bị** (kèm chế độ Sáng/Tối).
+6. Lập trình **JavaScript xử lý DOM, sự kiện và kiểm tra hợp lệ biểu mẫu (Form Validation)**.
+7. Tổ chức và giao tiếp dữ liệu qua **JSON / Mock API** (`db.json`, CRUD & xóa mềm `Archive`).
+8. **Sáng tạo cách truyền đạt kiến thức môn Ngữ văn** trực quan, sinh động (Bản đồ SVG, Dàn ý từng bước, Quiz có gợi ý, Rubric tiêu chí).
+9. Sử dụng **Git/GitHub** đúng quy trình nhánh, Pull Request và Conventional Commits.
+10. Phối hợp làm việc nhóm hiệu quả (**Teamwork** theo lát cắt dọc `SV1` · `SV2` · `SV3`).
+11. **Giảng giải mạch lạc và tự tay làm lại được sản phẩm** trên Video OBS cũng như khi vấn đáp trực tiếp.
+
