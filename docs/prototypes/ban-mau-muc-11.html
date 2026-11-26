@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VănFlow – Bản mẫu 4 cách truyền đạt kiến thức</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --background: #faf8f5;
+    --foreground: #1f2937;
+    --card: #ffffff;
+    --card-border: #e5e0d8;
+    --border: #d6cfc4;
+    --sidebar: #f3efe8;
+    --muted-foreground: #6b7280;
+    --primary: #0f766e;
+    --primary-foreground: #ffffff;
+    --accent: #f1ece3;
+    --link: #0f766e;
+    --success: #15803d;
+    --warning: #b45309;
+    --error: #b91c1c;
+    --chart-1: #0f766e;
+    --chart-2: #b91c1c;
+    --chart-3: #b45309;
+    --chart-4: #6d28d9;
+  }
+  .node { cursor: pointer; transition: opacity .25s; }
+  .node:focus-visible circle { stroke-width: 5; }
+  .edge { transition: opacity .25s; }
+  .dim { opacity: .18; }
+  .drag-over { outline: 2px dashed var(--primary); outline-offset: 2px; }
+  .tab[aria-selected="true"] { background: var(--primary); color: var(--primary-foreground); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .opt[data-state="correct"] { border-color: var(--success); background: color-mix(in srgb, var(--success) 14%, transparent); }
+  .opt[data-state="wrong"] { border-color: var(--error); background: color-mix(in srgb, var(--error) 14%, transparent); }
+  input[type="range"] { accent-color: var(--primary); }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+<div class="max-w-5xl mx-auto p-5 space-y-4">
+
+  <header class="space-y-1">
+    <p class="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">VănFlow · Bản mẫu Mục 11 – Kĩ năng truyền đạt kiến thức</p>
+    <h1 class="text-2xl font-serif font-semibold">Chí Phèo <span class="text-[var(--muted-foreground)] text-base font-sans font-normal">— Nam Cao</span></h1>
+    <p class="text-sm text-[var(--muted-foreground)]">Bấm thử từng tab: mỗi tab là một cách giúp học sinh <b class="text-[var(--foreground)]">thấy</b> kiến thức thay vì chỉ đọc.</p>
+  </header>
+
+  <div role="tablist" aria-label="Các cách truyền đạt" class="flex flex-wrap gap-2">
+    <button class="tab px-3 py-2 rounded-lg border border-[var(--border)] text-sm" role="tab" id="t1" aria-controls="p1" aria-selected="true">① Bản đồ nhân vật</button>
+    <button class="tab px-3 py-2 rounded-lg border border-[var(--border)] text-sm" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">② Dàn ý từng bước</button>
+    <button class="tab px-3 py-2 rounded-lg border border-[var(--border)] text-sm" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">③ Quiz kèm gợi ý</button>
+    <button class="tab px-3 py-2 rounded-lg border border-[var(--border)] text-sm" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">④ Phản hồi theo tiêu chí</button>
+  </div>
+
+  <!-- ① BẢN ĐỒ NHÂN VẬT -->
+  <section id="p1" role="tabpanel" aria-labelledby="t1" class="grid md:grid-cols-3 gap-4">
+    <div class="md:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 relative" id="mapWrap">
+      <p class="text-xs text-[var(--muted-foreground)] mb-1">Di chuột để xem nhanh · Bấm (hoặc Tab + Enter) để mở chi tiết</p>
+      <svg id="map" viewBox="0 0 640 340" class="w-full h-auto" role="group" aria-label="Sơ đồ quan hệ nhân vật"></svg>
+      <div id="tip" class="hidden absolute pointer-events-none z-10 max-w-[220px] text-xs bg-[var(--sidebar)] border border-[var(--card-border)] rounded-md px-2 py-1 shadow"></div>
+    </div>
+    <aside class="space-y-3">
+      <div id="detail" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-sm" aria-live="polite">
+        <p class="text-[var(--muted-foreground)]">Chọn một nhân vật để xem vai trò, tính cách và chi tiết tiêu biểu.</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <h2 class="text-sm font-semibold mb-2">Dòng sự kiện</h2>
+        <ol id="events" class="space-y-1 text-sm"></ol>
+        <button id="resetMap" class="mt-2 text-xs text-[var(--link)] underline">Bỏ làm nổi bật</button>
+      </div>
+    </aside>
+    <p class="md:col-span-3 text-xs text-[var(--muted-foreground)]">💡 <b>Vì sao dễ hiểu hơn:</b> thấy ngay ai tác động lên ai, sự kiện nào kéo theo nhân vật nào, thay vì đọc tuyến tính.</p>
+  </section>
+
+  <!-- ② DÀN Ý TỪNG BƯỚC -->
+  <section id="p2" role="tabpanel" aria-labelledby="t2" hidden class="grid md:grid-cols-3 gap-4">
+    <div class="md:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <p class="text-sm"><b>Đề:</b> Phân tích quá trình thức tỉnh của nhân vật Chí Phèo.</p>
+      <ol id="stepper" class="flex gap-2 text-xs"></ol>
+      <div class="h-1.5 rounded bg-[var(--border)]"><div id="progress" class="h-full rounded bg-[var(--primary)] transition-all" style="width:0"></div></div>
+      <div id="stepBody"></div>
+      <p id="outlineMsg" class="text-sm min-h-5" role="status"></p>
+      <div class="flex justify-between">
+        <button id="prevStep" class="px-3 py-2 rounded-lg border border-[var(--border)] text-sm disabled:opacity-40">← Bước trước</button>
+        <button id="nextStep" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm">Bước tiếp →</button>
+      </div>
+    </div>
+    <aside class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 text-sm space-y-2">
+      <h2 class="font-semibold">Khung gợi ý của giáo viên</h2>
+      <ul id="hints" class="space-y-2"></ul>
+    </aside>
+    <p class="md:col-span-3 text-xs text-[var(--muted-foreground)]">💡 <b>Vì sao dễ hiểu hơn:</b> chia bài văn thành bước nhỏ, thấy rõ cây luận điểm → luận cứ, kéo thả để sắp xếp mạch lập luận.</p>
+  </section>
+
+  <!-- ③ QUIZ -->
+  <section id="p3" role="tabpanel" aria-labelledby="t3" hidden class="space-y-3">
+    <div class="flex items-center justify-between">
+      <p class="text-sm">Điểm: <b id="score">0</b> / <span id="total">0</span></p>
+      <button id="resetQuiz" class="text-xs text-[var(--link)] underline">Làm lại</button>
+    </div>
+    <div id="quiz" class="grid md:grid-cols-3 gap-3"></div>
+    <p class="text-xs text-[var(--muted-foreground)]">💡 <b>Vì sao dễ hiểu hơn:</b> mỗi đáp án đều dẫn về chi tiết cụ thể trong tác phẩm — học sinh nhớ <i>vì sao</i>, không chỉ nhớ <i>cái gì</i>.</p>
+  </section>
+
+  <!-- ④ PHẢN HỒI THEO TIÊU CHÍ -->
+  <section id="p4" role="tabpanel" aria-labelledby="t4" hidden class="grid md:grid-cols-2 gap-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <h2 class="text-sm font-semibold">Chấm bài: Nguyễn Văn A · Lớp 11A1</h2>
+      <div id="rubric" class="space-y-4"></div>
+      <label class="block text-sm">Nhận xét chung
+        <textarea id="comment" rows="3" class="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm" placeholder="Bấm các gợi ý nhanh ở trên hoặc tự viết…"></textarea>
+      </label>
+      <p id="gradeMsg" class="text-sm min-h-5" role="status"></p>
+      <button id="sendGrade" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm">Gửi phản hồi</button>
+    </div>
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <h2 class="text-sm font-semibold">Học sinh sẽ thấy</h2>
+      <p class="text-3xl font-semibold"><span id="sum">0</span><span class="text-base text-[var(--muted-foreground)]"> / 10</span></p>
+      <div id="bars" class="space-y-2"></div>
+      <div id="insight" class="text-sm border-t border-[var(--card-border)] pt-3"></div>
+    </div>
+    <p class="md:col-span-2 text-xs text-[var(--muted-foreground)]">💡 <b>Vì sao dễ hiểu hơn:</b> thay vì một con số, học sinh thấy điểm mạnh/yếu theo từng kỹ năng và biết cần sửa gì ở bài sau.</p>
+  </section>
+</div>
+
+<script>
+/* ========== Tiện ích ========== */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ========== Tabs (có điều hướng phím mũi tên) ========== */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(tab) {
+  tabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  tab.focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') selectTab(tabs[(i + 1) % tabs.length]);
+    if (e.key === 'ArrowLeft') selectTab(tabs[(i - 1 + tabs.length) % tabs.length]);
+  });
+});
+
+/* ========== ① BẢN ĐỒ NHÂN VẬT ========== */
+const characters = [
+  { id: 'chi', name: 'Chí Phèo', x: 320, y: 175, color: 'var(--chart-1)', role: 'Nhân vật chính',
+    traits: ['Bị tha hóa', 'Khao khát lương thiện', 'Bi kịch bị cự tuyệt'],
+    detail: 'Từ anh canh điền hiền lành thành “con quỷ dữ làng Vũ Đại”, rồi thức tỉnh khi gặp Thị Nở.',
+    quote: '“Ai cho tao lương thiện?”' },
+  { id: 'ba', name: 'Bá Kiến', x: 120, y: 85, color: 'var(--chart-2)', role: 'Thế lực cường hào',
+    traits: ['Gian hùng', 'Thâm hiểm', 'Lợi dụng người khác'],
+    detail: 'Đẩy Chí Phèo vào tù vì ghen, sau đó biến hắn thành tay sai để trị dân làng.',
+    quote: 'Chi tiết: dùng Chí Phèo làm công cụ để “trị” người khác.' },
+  { id: 'no', name: 'Thị Nở', x: 520, y: 85, color: 'var(--chart-3)', role: 'Nhân vật đánh thức',
+    traits: ['Mộc mạc', 'Có lòng thương người'],
+    detail: 'Chăm sóc Chí Phèo lúc ốm bằng bát cháo hành, khơi dậy phần người trong hắn.',
+    quote: 'Chi tiết: bát cháo hành.' },
+  { id: 'co', name: 'Bà cô', x: 520, y: 275, color: 'var(--chart-4)', role: 'Định kiến xã hội',
+    traits: ['Đại diện định kiến'],
+    detail: 'Ngăn cấm Thị Nở đến với Chí Phèo — đóng cánh cửa trở về lương thiện của hắn.',
+    quote: 'Chi tiết: lời ngăn cấm khiến Thị Nở từ chối Chí.' },
+];
+const relations = [
+  { from: 'ba', to: 'chi', label: 'Đẩy vào tù · biến thành tay sai' },
+  { from: 'no', to: 'chi', label: 'Bát cháo hành · thức tỉnh' },
+  { from: 'co', to: 'no', label: 'Ngăn cấm' },
+];
+const events = [
+  { title: 'Bị bỏ rơi ở lò gạch cũ', chars: ['chi'] },
+  { title: 'Bị Bá Kiến đẩy vào tù', chars: ['chi', 'ba'] },
+  { title: 'Ra tù, thành tay sai', chars: ['chi', 'ba'] },
+  { title: 'Gặp Thị Nở, bát cháo hành', chars: ['chi', 'no'] },
+  { title: 'Bà cô ngăn cấm, bị từ chối', chars: ['chi', 'no', 'co'] },
+  { title: 'Đâm chết Bá Kiến rồi tự sát', chars: ['chi', 'ba'] },
+];
+const byId = Object.fromEntries(characters.map((c) => [c.id, c]));
+const svg = $('#map');
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; }
+
+function drawMap() {
+  relations.forEach((r) => {
+    const a = byId[r.from], b = byId[r.to];
+    const g = el('g', { class: 'edge', 'data-from': r.from, 'data-to': r.to });
+    g.append(el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: 'var(--muted-foreground)', 'stroke-width': 2, 'stroke-dasharray': '6 4' }));
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const text = el('text', { x: mx, y: my + 4, 'text-anchor': 'middle', 'font-size': 12, fill: 'var(--foreground)' });
+    text.textContent = r.label;
+    g.append(text);
+    svg.append(g);
+    const box = text.getBBox();
+    g.insertBefore(el('rect', { x: box.x - 6, y: box.y - 3, width: box.width + 12, height: box.height + 6, rx: 6, fill: 'var(--background)', stroke: 'var(--border)' }), text);
+  });
+  characters.forEach((c) => {
+    const g = el('g', { class: 'node', tabindex: 0, role: 'button', 'aria-label': `${c.name} – ${c.role}`, 'data-id': c.id });
+    g.append(el('circle', { cx: c.x, cy: c.y, r: 38, fill: 'var(--card)', stroke: c.color, 'stroke-width': 3 }));
+    const t = el('text', { x: c.x, y: c.y + 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600, fill: 'var(--foreground)' });
+    t.textContent = c.name;
+    g.append(t);
+    g.addEventListener('mouseenter', (e) => showTip(c, e));
+    g.addEventListener('mousemove', (e) => showTip(c, e));
+    g.addEventListener('mouseleave', () => $('#tip').classList.add('hidden'));
+    g.addEventListener('click', () => showDetail(c));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showDetail(c); } });
+    svg.append(g);
+  });
+}
+function showTip(c, e) {
+  const tip = $('#tip'), box = $('#mapWrap').getBoundingClientRect();
+  tip.innerHTML = `<b>${esc(c.name)}</b> · ${esc(c.role)}`;
+  tip.style.left = `${e.clientX - box.left + 12}px`;
+  tip.style.top = `${e.clientY - box.top + 12}px`;
+  tip.classList.remove('hidden');
+}
+function showDetail(c) {
+  $('#detail').innerHTML = `
+    <h3 class="font-semibold text-base" style="color:${c.color}">${esc(c.name)}</h3>
+    <p class="text-xs text-[var(--muted-foreground)] mb-2">${esc(c.role)}</p>
+    <div class="flex flex-wrap gap-1 mb-2">${c.traits.map((t) => `<span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)]">${esc(t)}</span>`).join('')}</div>
+    <p>${esc(c.detail)}</p>
+    <p class="mt-2 italic text-[var(--muted-foreground)]">${esc(c.quote)}</p>`;
+  highlight([c.id, ...relations.filter((r) => r.from === c.id || r.to === c.id).flatMap((r) => [r.from, r.to])]);
+}
+function highlight(ids) {
+  const set = new Set(ids);
+  svg.querySelectorAll('.node').forEach((n) => n.classList.toggle('dim', !set.has(n.dataset.id)));
+  svg.querySelectorAll('.edge').forEach((e) => e.classList.toggle('dim', !(set.has(e.dataset.from) && set.has(e.dataset.to))));
+}
+function renderEvents() {
+  $('#events').innerHTML = events.map((ev, i) => `
+    <li><button class="w-full text-left px-2 py-1 rounded-md hover:bg-[var(--accent)]" data-i="${i}">
+      <span class="text-[var(--muted-foreground)]">${i + 1}.</span> ${esc(ev.title)}</button></li>`).join('');
+  $('#events').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    highlight(events[b.dataset.i].chars);
+  });
+  $('#resetMap').addEventListener('click', () => highlight(characters.map((c) => c.id)));
+}
+drawMap(); renderEvents();
+
+/* ========== ② DÀN Ý TỪNG BƯỚC ========== */
+const steps = ['Mở bài', 'Thân bài', 'Kết bài'];
+const teacherHints = [
+  'Chí Phèo trước khi gặp Thị Nở: “con quỷ dữ làng Vũ Đại”',
+  'Bát cháo hành và sự hồi sinh nhân tính',
+  'Bị cự tuyệt: bi kịch “Ai cho tao lương thiện?”',
+];
+let step = 0, uid = 0, dragId = null;
+const outline = { intro: '', points: [], conclusion: '' };
+
+function renderStepper() {
+  $('#stepper').innerHTML = steps.map((s, i) => `
+    <li class="flex-1 text-center py-1 rounded-md border ${i === step ? 'border-[var(--primary)] text-[var(--foreground)] font-semibold' : 'border-[var(--border)] text-[var(--muted-foreground)]'}"
+        ${i === step ? 'aria-current="step"' : ''}>${i < step ? '✓ ' : ''}${s}</li>`).join('');
+  $('#progress').style.width = `${(step / (steps.length - 1)) * 100}%`;
+  $('#prevStep').disabled = step === 0;
+  $('#nextStep').textContent = step === steps.length - 1 ? 'Hoàn thành ✓' : 'Bước tiếp →';
+}
+function renderStep() {
+  renderStepper();
+  const body = $('#stepBody');
+  if (step === 0) body.innerHTML = field('intro', 'Mở bài: giới thiệu tác giả, tác phẩm, vấn đề nghị luận', outline.intro);
+  if (step === 2) body.innerHTML = field('conclusion', 'Kết bài: khẳng định giá trị nhân đạo, liên hệ', outline.conclusion) + preview();
+  if (step === 1) {
+    body.innerHTML = `
+      <ul id="points" class="space-y-2">${outline.points.length ? outline.points.map(pointTpl).join('') :
+        '<li class="text-sm text-[var(--muted-foreground)] border border-dashed border-[var(--border)] rounded-lg p-3">Chưa có luận điểm. Thêm mới hoặc dùng khung gợi ý bên phải.</li>'}</ul>
+      <button data-act="add-point" class="mt-2 text-sm text-[var(--link)]">＋ Thêm luận điểm</button>`;
+  }
+}
+function field(key, label, value) {
+  return `<label class="block text-sm">${label}
+    <textarea data-field="${key}" rows="3" class="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent p-2">${esc(value)}</textarea></label>`;
+}
+function pointTpl(p, i) {
+  return `
+  <li draggable="true" data-pid="${p.id}" class="rounded-lg border border-[var(--border)] p-3 bg-[var(--background)]">
+    <div class="flex items-center gap-2">
+      <span class="cursor-grab text-[var(--muted-foreground)]" aria-hidden="true">⠿</span>
+      <span class="text-xs font-semibold">LĐ ${i + 1}</span>
+      <input data-pid="${p.id}" class="flex-1 rounded-md border border-[var(--border)] bg-transparent px-2 py-1 text-sm" value="${esc(p.title)}" placeholder="Nội dung luận điểm" aria-label="Luận điểm ${i + 1}">
+      <button data-act="up" data-pid="${p.id}" aria-label="Đưa lên" class="px-1">↑</button>
+      <button data-act="down" data-pid="${p.id}" aria-label="Đưa xuống" class="px-1">↓</button>
+      <button data-act="del-point" data-pid="${p.id}" aria-label="Xóa luận điểm" class="px-1 text-[var(--error)]">✕</button>
+    </div>
+    <ul class="mt-2 ml-6 space-y-1 border-l-2 border-[var(--border)] pl-3">
+      ${p.evidences.map((ev) => `
+        <li class="flex gap-2"><input data-pid="${p.id}" data-eid="${ev.id}" class="flex-1 rounded-md border border-[var(--border)] bg-transparent px-2 py-1 text-xs" value="${esc(ev.text)}" placeholder="Luận cứ / dẫn chứng" aria-label="Luận cứ">
+        <button data-act="del-ev" data-pid="${p.id}" data-eid="${ev.id}" aria-label="Xóa luận cứ" class="text-xs text-[var(--error)]">✕</button></li>`).join('')}
+      <li><button data-act="add-ev" data-pid="${p.id}" class="text-xs text-[var(--link)]">＋ Luận cứ</button></li>
+    </ul>
+  </li>`;
+}
+function preview() {
+  return `<div class="mt-3 text-sm border-t border-[var(--card-border)] pt-3"><p class="font-semibold mb-1">Cây dàn ý của em</p>
+    <ul class="list-disc ml-5 space-y-1">${outline.points.map((p) => `<li>${esc(p.title || '(trống)')}<ul class="list-[circle] ml-5 text-[var(--muted-foreground)]">${p.evidences.map((e) => `<li>${esc(e.text || '(trống)')}</li>`).join('')}</ul></li>`).join('')}</ul></div>`;
+}
+const findPoint = (id) => outline.points.find((p) => p.id === +id);
+function addPoint(title = '') { outline.points.push({ id: ++uid, title, evidences: [{ id: ++uid, text: '' }] }); }
+function move(id, dir) {
+  const i = outline.points.findIndex((p) => p.id === +id), j = i + dir;
+  if (j < 0 || j >= outline.points.length) return;
+  [outline.points[i], outline.points[j]] = [outline.points[j], outline.points[i]];
+}
+function validateStep() {
+  if (step === 0 && outline.intro.trim().length < 20) return 'Mở bài cần ít nhất 20 ký tự.';
+  if (step === 1) {
+    if (outline.points.length < 2) return 'Cần ít nhất 2 luận điểm.';
+    const bad = outline.points.findIndex((p) => !p.title.trim() || !p.evidences.some((e) => e.text.trim()));
+    if (bad >= 0) return `Luận điểm ${bad + 1} cần có nội dung và ít nhất 1 luận cứ.`;
+  }
+  if (step === 2 && outline.conclusion.trim().length < 20) return 'Kết bài cần ít nhất 20 ký tự.';
+  return '';
+}
+function say(msg, ok) { const m = $('#outlineMsg'); m.textContent = msg; m.style.color = ok ? 'var(--success)' : 'var(--error)'; }
+
+$('#stepBody').addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.field) outline[t.dataset.field] = t.value;
+  else if (t.dataset.eid) findPoint(t.dataset.pid).evidences.find((x) => x.id === +t.dataset.eid).text = t.value;
+  else if (t.dataset.pid) findPoint(t.dataset.pid).title = t.value;
+});
+$('#stepBody').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const p = findPoint(b.dataset.pid);
+  ({ 'add-point': () => addPoint(), 'del-point': () => outline.points.splice(outline.points.indexOf(p), 1),
+     'add-ev': () => p.evidences.push({ id: ++uid, text: '' }),
+     'del-ev': () => { p.evidences = p.evidences.filter((x) => x.id !== +b.dataset.eid); },
+     up: () => move(b.dataset.pid, -1), down: () => move(b.dataset.pid, 1) })[b.dataset.act]();
+  renderStep();
+});
+// Kéo thả sắp xếp luận điểm
+$('#stepBody').addEventListener('dragstart', (e) => { const li = e.target.closest('li[data-pid]'); if (li) dragId = +li.dataset.pid; });
+$('#stepBody').addEventListener('dragover', (e) => { const li = e.target.closest('li[data-pid]'); if (li) { e.preventDefault(); li.classList.add('drag-over'); } });
+$('#stepBody').addEventListener('dragleave', (e) => e.target.closest('li[data-pid]')?.classList.remove('drag-over'));
+$('#stepBody').addEventListener('drop', (e) => {
+  const li = e.target.closest('li[data-pid]'); if (!li) return;
+  e.preventDefault();
+  const from = outline.points.findIndex((p) => p.id === dragId), to = outline.points.findIndex((p) => p.id === +li.dataset.pid);
+  if (from < 0 || to < 0 || from === to) return renderStep();
+  const [item] = outline.points.splice(from, 1); outline.points.splice(to, 0, item);
+  renderStep();
+});
+$('#hints').innerHTML = teacherHints.map((h, i) => `
+  <li class="flex gap-2 items-start"><span class="flex-1">${esc(h)}</span>
+  <button data-h="${i}" class="shrink-0 text-xs px-2 py-1 rounded-md border border-[var(--border)]">＋ Dùng</button></li>`).join('');
+$('#hints').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  addPoint(teacherHints[b.dataset.h]); step = 1; renderStep(); say('Đã thêm luận điểm từ khung gợi ý — hãy bổ sung luận cứ.', true);
+});
+$('#prevStep').addEventListener('click', () => { step--; say(''); renderStep(); });
+$('#nextStep').addEventListener('click', () => {
+  const err = validateStep(); if (err) return say(err, false);
+  if (step === steps.length - 1) return say('🎉 Dàn ý hoàn chỉnh! (Bản thật sẽ lưu vào studentOutlines qua Mock API)', true);
+  step++; say(''); renderStep();
+});
+renderStep();
+
+/* ========== ③ QUIZ KÈM GỢI Ý ========== */
+const questions = [
+  { q: 'Chi tiết nào đánh thức khao khát lương thiện trong Chí Phèo?', opts: ['Chai rượu', 'Bát cháo hành', 'Lò gạch cũ'], a: 1,
+    hint: 'Nhớ lại buổi sáng Chí Phèo tỉnh dậy sau trận ốm.',
+    why: 'Bát cháo hành là lần đầu Chí được chăm sóc bằng tình thương — khơi dậy phần người bị vùi lấp.' },
+  { q: 'Câu “Ai cho tao lương thiện?” thể hiện điều gì?', opts: ['Sự hối hận', 'Bi kịch bị cự tuyệt quyền làm người', 'Lời đe dọa Bá Kiến'], a: 1,
+    hint: 'Đặt câu hỏi vào lúc Chí vừa bị Thị Nở từ chối.',
+    why: 'Chí muốn trở lại làm người nhưng xã hội đã đóng mọi cánh cửa — đó là bi kịch bị cự tuyệt.' },
+  { q: 'Hình ảnh “cái lò gạch cũ” ở cuối truyện gợi ý điều gì?', opts: ['Vòng luẩn quẩn: một Chí Phèo mới có thể ra đời', 'Làng Vũ Đại giàu lên', 'Chí Phèo được tha thứ'], a: 0,
+    hint: 'So sánh với chi tiết ở đầu đời Chí Phèo.',
+    why: 'Kết cấu vòng tròn: lò gạch cũ ở đầu và cuối truyện cho thấy bi kịch có thể lặp lại.' },
+];
+let score = 0;
+function renderQuiz() {
+  score = 0; $('#score').textContent = 0; $('#total').textContent = questions.length;
+  $('#quiz').innerHTML = questions.map((x, qi) => `
+    <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-sm" data-q="${qi}">
+      <p class="font-semibold">Câu ${qi + 1}. ${esc(x.q)}</p>
+      <div class="space-y-1">${x.opts.map((o, oi) => `<button class="opt w-full text-left px-3 py-2 rounded-lg border border-[var(--border)]" data-o="${oi}">${esc(o)}</button>`).join('')}</div>
+      <details class="text-xs text-[var(--muted-foreground)]"><summary class="cursor-pointer">💡 Xem gợi ý</summary><p class="mt-1">${esc(x.hint)}</p></details>
+      <p class="why hidden text-xs border-t border-[var(--card-border)] pt-2" role="status"></p>
+    </article>`).join('');
+}
+$('#quiz').addEventListener('click', (e) => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  const card = b.closest('article'), x = questions[card.dataset.q], chosen = +b.dataset.o;
+  card.querySelectorAll('.opt').forEach((o) => { o.disabled = true; if (+o.dataset.o === x.a) o.dataset.state = 'correct'; });
+  if (chosen === x.a) { score++; $('#score').textContent = score; } else b.dataset.state = 'wrong';
+  const why = card.querySelector('.why');
+  why.innerHTML = `${chosen === x.a ? '✅ Chính xác!' : '❌ Chưa đúng.'} <b>Liên hệ tác phẩm:</b> ${esc(x.why)}`;
+  why.classList.remove('hidden');
+});
+$('#resetQuiz').addEventListener('click', renderQuiz);
+renderQuiz();
+
+/* ========== ④ PHẢN HỒI THEO TIÊU CHÍ ========== */
+const rubric = [
+  { key: 'content', name: 'Nội dung', max: 4, value: 3, chips: ['Luận điểm rõ ràng', 'Cần thêm dẫn chứng'] },
+  { key: 'structure', name: 'Kết cấu', max: 3, value: 2, chips: ['Bố cục mạch lạc', 'Chuyển đoạn còn đột ngột'] },
+  { key: 'style', name: 'Diễn đạt', max: 3, value: 1.5, chips: ['Lời văn giàu cảm xúc', 'Còn lỗi chính tả, câu dài'] },
+];
+function band(ratio) {
+  if (ratio < 0.5) return { label: 'Cần cố gắng', color: 'var(--error)' };
+  if (ratio < 0.7) return { label: 'Đạt', color: 'var(--warning)' };
+  if (ratio < 0.85) return { label: 'Khá', color: 'var(--primary)' };
+  return { label: 'Tốt', color: 'var(--success)' };
+}
+function renderRubric() {
+  $('#rubric').innerHTML = rubric.map((r) => `
+    <div>
+      <label class="flex justify-between text-sm" for="r-${r.key}"><span>${r.name}</span><span><b data-val="${r.key}">${r.value}</b> / ${r.max}</span></label>
+      <input id="r-${r.key}" type="range" min="0" max="${r.max}" step="0.25" value="${r.value}" data-key="${r.key}" class="w-full">
+      <div class="flex flex-wrap gap-1 mt-1">${r.chips.map((c) => `<button class="chip text-xs px-2 py-0.5 rounded-full border border-[var(--border)]" data-chip="${esc(r.name)}: ${esc(c)}">＋ ${esc(c)}</button>`).join('')}</div>
+    </div>`).join('');
+}
+function renderResult() {
+  const total = rubric.reduce((s, r) => s + r.value, 0);
+  $('#sum').textContent = total.toFixed(2).replace(/\.?0+$/, '');
+  $('#sum').style.color = band(total / 10).color;
+  $('#bars').innerHTML = rubric.map((r) => {
+    const ratio = r.value / r.max, b = band(ratio);
+    return `<div class="text-sm"><div class="flex justify-between"><span>${r.name}</span><span style="color:${b.color}">${b.label}</span></div>
+      <div class="h-2 rounded bg-[var(--border)]"><div class="h-full rounded transition-all" style="width:${ratio * 100}%;background:${b.color}"></div></div></div>`;
+  }).join('');
+  const sorted = rubric.toSorted((a, b) => a.value / a.max - b.value / b.max);
+  $('#insight').innerHTML = `💪 <b>Điểm mạnh:</b> ${sorted.at(-1).name}<br>🎯 <b>Cần cải thiện ở bài sau:</b> ${sorted[0].name}`;
+}
+$('#rubric').addEventListener('input', (e) => {
+  const r = rubric.find((x) => x.key === e.target.dataset.key); if (!r) return;
+  r.value = +e.target.value; document.querySelector(`[data-val="${r.key}"]`).textContent = r.value; renderResult();
+});
+$('#rubric').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const ta = $('#comment'); ta.value = (ta.value ? ta.value + '\n' : '') + '• ' + c.dataset.chip;
+});
+$('#sendGrade').addEventListener('click', () => {
+  const total = rubric.reduce((s, r) => s + r.value, 0), msg = $('#gradeMsg');
+  if (total < 5 && !$('#comment').value.trim()) { msg.textContent = 'Điểm dưới 5 (yêu cầu viết lại) bắt buộc phải có nhận xét.'; msg.style.color = 'var(--error)'; return; }
+  msg.textContent = `✅ Đã gửi phản hồi (${total} điểm). Bản thật sẽ cập nhật essaySubmissions → trạng thái “${total < 5 ? 'Yêu cầu viết lại' : 'Đã chấm'}”.`;
+  msg.style.color = 'var(--success)';
+});
+renderRubric(); renderResult();
+</script>
+</body>
+</html>

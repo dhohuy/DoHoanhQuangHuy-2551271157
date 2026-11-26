@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VănFlow – Bản mẫu AI mô phỏng (Mục 12)</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --background: #faf8f5;
+    --foreground: #1f2937;
+    --card: #ffffff;
+    --card-border: #e5e0d8;
+    --border: #d6cfc4;
+    --sidebar: #f3efe8;
+    --muted-foreground: #6b7280;
+    --primary: #0f766e;
+    --primary-foreground: #ffffff;
+    --accent: #f1ece3;
+    --link: #0f766e;
+    --success: #15803d;
+    --warning: #b45309;
+    --error: #b91c1c;
+  }
+  .tab[aria-selected="true"] { background: var(--primary); color: var(--primary-foreground); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .tone-warning { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 12%, transparent); }
+  .tone-error { border-color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent); }
+  .spin { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+<div class="max-w-5xl mx-auto p-5 space-y-4">
+
+  <header class="space-y-2">
+    <p class="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">VănFlow · Bản mẫu Mục 12 – AI mô phỏng ở Frontend</p>
+    <h1 class="text-2xl font-semibold">3 tính năng AI chạy ổn định, không cần mạng</h1>
+    <p class="text-sm text-[var(--muted-foreground)]">AI chạy bằng <b class="text-[var(--foreground)]">quy tắc JavaScript + dữ liệu JSON</b>: cùng đầu vào luôn cho cùng kết quả, không lộ API key, không phụ thuộc mạng. Mọi kết quả đều phải qua tay người dùng: <b class="text-[var(--foreground)]">Chấp nhận / Sửa / Từ chối</b> rồi mới Lưu.</p>
+    <label class="inline-flex items-center gap-2 text-xs border border-[var(--border)] rounded-lg px-2 py-1">
+      🧪 Giả lập sự cố (để demo trạng thái lỗi):
+      <select id="simulate" class="bg-transparent">
+        <option value="none">Không</option>
+        <option value="error">Lỗi kết nối</option>
+        <option value="timeout">Quá thời gian chờ</option>
+        <option value="corrupt">Kết quả sai định dạng</option>
+      </select>
+    </label>
+  </header>
+
+  <div role="tablist" aria-label="Tính năng AI" class="flex flex-wrap gap-2">
+    <button class="tab px-3 py-2 rounded-lg border border-[var(--border)] text-sm" role="tab" id="t1" aria-controls="p1" aria-selected="true">AI-1 · Gợi ý dàn ý</button>
+    <button class="tab px-3 py-2 rounded-lg border border-[var(--border)] text-sm" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">AI-2 · Chấm sơ bộ</button>
+    <button class="tab px-3 py-2 rounded-lg border border-[var(--border)] text-sm" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">AI-3 · Tóm tắt tác phẩm</button>
+    <button class="tab px-3 py-2 rounded-lg border border-[var(--border)] text-sm" role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1">🧪 Kiểm thử tự động</button>
+  </div>
+
+  <!-- AI-1 -->
+  <section id="p1" role="tabpanel" aria-labelledby="t1" class="grid md:grid-cols-2 gap-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <p class="text-xs text-[var(--muted-foreground)]">Màn hình: <code>student-outline.html</code> · Học sinh</p>
+      <label class="block text-sm font-semibold" for="o-prompt">Đề văn</label>
+      <textarea id="o-prompt" rows="2" maxlength="500" class="w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm">Phân tích nhân vật Chí Phèo</textarea>
+      <div class="flex flex-wrap gap-1" id="o-samples"></div>
+      <button id="o-run" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm">✨ Gợi ý dàn ý</button>
+      <ol class="stages flex flex-wrap gap-1 text-[11px]" id="o-stages"></ol>
+      <div id="o-box" aria-live="polite"></div>
+    </div>
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+      <label class="block text-sm font-semibold" for="o-draft">Dàn ý của em (bản nháp)</label>
+      <textarea id="o-draft" rows="16" class="w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm font-mono" placeholder="Bấm “Chấp nhận” hoặc “Sửa” để đưa gợi ý vào đây, hoặc tự viết…"></textarea>
+      <button id="o-save" class="px-3 py-2 rounded-lg border border-[var(--border)] text-sm">💾 Lưu dàn ý</button>
+      <p id="o-msg" class="text-sm min-h-5" role="status"></p>
+    </div>
+  </section>
+
+  <!-- AI-2 -->
+  <section id="p2" role="tabpanel" aria-labelledby="t2" hidden class="grid md:grid-cols-2 gap-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <p class="text-xs text-[var(--muted-foreground)]">Màn hình: <code>teacher-grading.html</code> · Giáo viên</p>
+      <p class="text-sm"><b>Đề:</b> <span id="g-task"></span></p>
+      <div class="flex flex-wrap gap-1">
+        <button data-sample="good" class="g-sample text-xs px-2 py-1 rounded-full border border-[var(--border)]">Bài tốt</button>
+        <button data-sample="bad" class="g-sample text-xs px-2 py-1 rounded-full border border-[var(--border)]">Bài nhiều lỗi</button>
+        <button data-sample="short" class="g-sample text-xs px-2 py-1 rounded-full border border-[var(--border)]">Bài quá ngắn</button>
+      </div>
+      <label class="block text-sm font-semibold" for="g-essay">Bài làm của học sinh <span id="g-wc" class="font-normal text-xs text-[var(--muted-foreground)]"></span></label>
+      <textarea id="g-essay" rows="9" class="w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm"></textarea>
+      <button id="g-run" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm">✨ AI chấm sơ bộ</button>
+      <ol class="stages flex flex-wrap gap-1 text-[11px]" id="g-stages"></ol>
+      <div id="g-box" aria-live="polite"></div>
+    </div>
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <h2 class="text-sm font-semibold">Giáo viên xác nhận điểm</h2>
+      <div id="g-rubric" class="space-y-2"></div>
+      <p class="text-sm">Tổng: <b id="g-total">0</b> / 10</p>
+      <label class="block text-sm">Nhận xét
+        <textarea id="g-comment" rows="6" class="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm"></textarea>
+      </label>
+      <button id="g-save" class="px-3 py-2 rounded-lg border border-[var(--border)] text-sm">📢 Công bố điểm</button>
+      <p id="g-msg" class="text-sm min-h-5" role="status"></p>
+    </div>
+  </section>
+
+  <!-- AI-3 -->
+  <section id="p3" role="tabpanel" aria-labelledby="t3" hidden class="grid md:grid-cols-2 gap-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <p class="text-xs text-[var(--muted-foreground)]">Màn hình: <code>student-work-view.html</code> · Học sinh</p>
+      <label class="block text-sm font-semibold" for="s-work">Tác phẩm đang mở</label>
+      <select id="s-work" class="w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm"></select>
+      <button id="s-run" class="px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm">✨ Tóm tắt nhanh</button>
+      <ol class="stages flex flex-wrap gap-1 text-[11px]" id="s-stages"></ol>
+      <div id="s-box" aria-live="polite"></div>
+    </div>
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+      <label class="block text-sm font-semibold" for="s-draft">Sổ tay ôn tập của em</label>
+      <textarea id="s-draft" rows="14" class="w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm" placeholder="Chấp nhận tóm tắt để lưu vào đây, hoặc tự ghi chú…"></textarea>
+      <button id="s-save" class="px-3 py-2 rounded-lg border border-[var(--border)] text-sm">💾 Lưu vào sổ tay</button>
+      <p id="s-msg" class="text-sm min-h-5" role="status"></p>
+    </div>
+  </section>
+
+  <!-- KIỂM THỬ -->
+  <section id="p4" role="tabpanel" aria-labelledby="t4" hidden class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+    <div class="flex items-center justify-between gap-3">
+      <p class="text-sm">Chạy toàn bộ tình huống khó (đầu vào rỗng, gõ không dấu, mã độc, bài quá dài, mất mạng, quá giờ…) để chứng minh AI <b>không bao giờ làm treo hay vỡ giao diện</b>.</p>
+      <button id="runTests" class="shrink-0 px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm">▶ Chạy kiểm thử</button>
+    </div>
+    <p id="testSummary" class="text-sm font-semibold" role="status"></p>
+    <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-[var(--muted-foreground)]"><th class="py-1 pr-2">#</th><th class="py-1 pr-2">Tình huống</th><th class="py-1 pr-2">Kết quả AI</th><th class="py-1">Đạt</th></tr></thead><tbody id="testBody"></tbody></table></div>
+    <div id="testBox" hidden></div>
+  </section>
+</div>
+<div id="toast" class="fixed bottom-4 right-4 hidden max-w-xs text-sm bg-[var(--sidebar)] border border-[var(--card-border)] rounded-lg px-3 py-2 shadow" role="status"></div>
+
+<script>
+/* =====================================================================
+   PHẦN 1 — TIỆN ÍCH CHUNG
+   ===================================================================== */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const isStr = (x) => typeof x === 'string' && x.trim().length > 0;
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const round025 = (x) => Math.round(x * 4) / 4;
+const VI_MARKS = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+
+/** Chuẩn hóa chuỗi: NFC, chữ thường, gộp khoảng trắng; strip=true thì bỏ dấu tiếng Việt */
+function norm(s, strip = false) {
+  let t = String(s ?? '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (strip) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  return t;
+}
+const hasDia = (s) => VI_MARKS.test(norm(s));
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Tạo hàm kiểm tra "văn bản có chứa cụm từ X" theo nguyên từ.
+    Nếu văn bản gõ không dấu → tự so khớp không dấu. */
+function makeMatcher(text) {
+  const strip = !hasDia(text);
+  const hay = norm(text, strip);
+  return (term) => new RegExp(`(^|[^\\p{L}\\p{N}])${escRe(norm(term, strip))}(?=$|[^\\p{L}\\p{N}])`, 'u').test(hay);
+}
+
+/** Lưu localStorage an toàn: trình duyệt chặn bộ nhớ cũng không làm vỡ trang */
+const store = {
+  push(key, item) {
+    try {
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem(key) || '[]'); } catch { arr = []; }
+      if (!Array.isArray(arr)) arr = [];
+      arr.push(item);
+      localStorage.setItem(key, JSON.stringify(arr));
+      return true;
+    } catch { return false; }
+  },
+};
+let toastTimer;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2600); }
+
+/* =====================================================================
+   PHẦN 2 — DỮ LIỆU GIẢ LẬP (bản thật lấy từ Mock API: works, characters, workNodes)
+   ===================================================================== */
+const DB = {
+  works: [
+    { id: 'w1', title: 'Chí Phèo', author: 'Nam Cao',
+      summary: 'Bi kịch của một người nông dân lương thiện bị xã hội phong kiến tha hóa thành “con quỷ dữ”, rồi bị cự tuyệt quyền làm người khi muốn trở lại lương thiện.',
+      themes: ['giá trị hiện thực: tố cáo xã hội đẩy người nông dân vào con đường tha hóa', 'giá trị nhân đạo: phát hiện bản chất lương thiện bị vùi lấp'],
+      keyDetails: ['bát cháo hành', 'lò gạch cũ', 'tiếng chửi', 'Ai cho tao lương thiện'] },
+    { id: 'w2', title: 'Vợ nhặt', author: 'Kim Lân',
+      summary: 'Trong nạn đói năm 1945, anh cu Tràng nghèo khổ “nhặt” được vợ; tình người và khát vọng sống vẫn nảy nở giữa cái đói và cái chết.',
+      themes: ['giá trị hiện thực: tái hiện thảm cảnh nạn đói năm 1945', 'giá trị nhân đạo: tình thương và niềm tin vào sự sống'],
+      keyDetails: ['nồi cháo cám', 'lá cờ đỏ', 'phá kho thóc', 'bữa cơm ngày đói'] },
+    { id: 'w3', title: 'Tác phẩm mới (GV chưa nhập xong)', author: '—', summary: '', themes: [], keyDetails: [] },
+  ],
+  characters: [
+    { id: 'c1', workId: 'w1', name: 'Chí Phèo', role: 'chính', traits: ['bị tha hóa', 'khao khát lương thiện', 'bi kịch bị cự tuyệt'] },
+    { id: 'c2', workId: 'w1', name: 'Bá Kiến', role: 'phụ', traits: ['gian hùng', 'thâm hiểm'] },
+    { id: 'c3', workId: 'w1', name: 'Thị Nở', role: 'phụ', traits: ['mộc mạc', 'giàu lòng thương'] },
+    { id: 'c4', workId: 'w2', name: 'Tràng', role: 'chính', traits: ['nghèo khổ', 'tốt bụng', 'khát khao hạnh phúc'] },
+    { id: 'c5', workId: 'w2', name: 'Thị', aliases: ['người vợ nhặt', 'nhân vật thị'], role: 'chính', traits: ['chao chát vì cái đói', 'trở nên hiền hậu, đúng mực'] },
+    { id: 'c6', workId: 'w2', name: 'Bà cụ Tứ', role: 'chính', traits: ['thương con', 'nhân hậu', 'lạc quan'] },
+  ],
+  events: [
+    { workId: 'w1', title: 'Bị bỏ rơi ở lò gạch cũ', chars: ['c1'] },
+    { workId: 'w1', title: 'Bị Bá Kiến đẩy vào tù', chars: ['c1', 'c2'] },
+    { workId: 'w1', title: 'Ra tù, trở thành tay sai của Bá Kiến', chars: ['c1', 'c2'] },
+    { workId: 'w1', title: 'Gặp Thị Nở, được ăn bát cháo hành', chars: ['c1', 'c3'] },
+    { workId: 'w1', title: 'Bị cự tuyệt, đâm chết Bá Kiến rồi tự sát', chars: ['c1', 'c2'] },
+    { workId: 'w2', title: 'Tràng “nhặt” được vợ sau vài câu bông đùa', chars: ['c4', 'c5'] },
+    { workId: 'w2', title: 'Đưa vợ về ra mắt bà cụ Tứ', chars: ['c4', 'c5', 'c6'] },
+    { workId: 'w2', title: 'Bà cụ Tứ thương con, đón nhận nàng dâu', chars: ['c6', 'c5'] },
+    { workId: 'w2', title: 'Bữa cơm ngày đói với nồi cháo cám', chars: ['c4', 'c5', 'c6'] },
+    { workId: 'w2', title: 'Hình ảnh đoàn người phá kho thóc và lá cờ đỏ', chars: ['c4'] },
+  ],
+};
+const TASK = {
+  workId: 'w1', title: 'Phân tích nhân vật Chí Phèo (tối thiểu 150 từ)', minWords: 150,
+  rubric: [{ key: 'content', name: 'Nội dung', max: 4 }, { key: 'structure', name: 'Kết cấu', max: 3 }, { key: 'style', name: 'Diễn đạt', max: 3 }],
+};
+const workById = (id) => DB.works.find((w) => w.id === id);
+const charsOf = (wid) => DB.characters.filter((c) => c.workId === wid);
+const mainChar = (wid) => charsOf(wid).find((c) => c.role === 'chính');
+const evOf = (cid) => DB.events.filter((e) => e.chars.includes(cid)).map((e) => e.title);
+const evOfWork = (wid) => DB.events.filter((e) => e.workId === wid).map((e) => e.title);
+const orHint = (arr) => (arr.length ? arr : ['(Em tự bổ sung dẫn chứng từ văn bản)']);
+const themeLabel = (t) => t.split(':')[0].trim();
+
+/* =====================================================================
+   PHẦN 3 — AI-1: GỢI Ý DÀN Ý (quy tắc)
+   ===================================================================== */
+const ESSAY_TYPES = [
+  { id: 'compare', label: 'So sánh', keys: ['so sánh', 'điểm giống', 'điểm khác', 'đối chiếu'] },
+  { id: 'character', label: 'Phân tích nhân vật', keys: ['nhân vật', 'hình tượng', 'tính cách', 'số phận'] },
+  { id: 'detail', label: 'Phân tích chi tiết / hình ảnh', keys: ['chi tiết', 'hình ảnh'] },
+  { id: 'theme', label: 'Giá trị / chủ đề tác phẩm', keys: ['giá trị', 'nhân đạo', 'hiện thực', 'chủ đề', 'tư tưởng'] },
+  { id: 'feel', label: 'Cảm nhận', keys: ['cảm nhận', 'suy nghĩ'] },
+];
+const GENERIC_POINTS = {
+  character: ['Giới thiệu nhân vật và hoàn cảnh', 'Diễn biến tính cách, số phận', 'Nghệ thuật xây dựng nhân vật', 'Ý nghĩa của nhân vật'],
+  detail: ['Hoàn cảnh xuất hiện chi tiết', 'Ý nghĩa đối với nhân vật', 'Ý nghĩa đối với chủ đề'],
+  theme: ['Giá trị hiện thực', 'Giá trị nhân đạo', 'Đặc sắc nghệ thuật'],
+  feel: ['Ấn tượng chung', 'Cảm nhận về nội dung', 'Cảm nhận về nghệ thuật'],
+};
+
+function validateOutline(input) {
+  const p = String(input?.prompt ?? '').trim();
+  if (!p) return 'Em chưa nhập đề văn.';
+  if (p.length < 10) return 'Đề quá ngắn (cần ít nhất 10 ký tự).';
+  if (p.length > 500) return 'Đề quá dài (tối đa 500 ký tự).';
+  if (!/\p{L}/u.test(p)) return 'Đề cần có chữ, không chỉ ký hiệu.';
+  return '';
+}
+
+function suggestOutline({ prompt }) {
+  const has = makeMatcher(prompt);
+  // 1) Nhận diện dạng đề theo số từ khóa khớp
+  let type = null, typeHits = [];
+  for (const t of ESSAY_TYPES) {
+    const hits = t.keys.filter(has);
+    if (hits.length > typeHits.length) { type = t; typeHits = hits; }
+  }
+  // 2) Nhận diện tác phẩm, nhân vật, chi tiết
+  const chars = DB.characters.filter((c) => [c.name, ...(c.aliases || [])].some(has));
+  const valid = DB.works.filter((w) => w.summary);
+  const detailWorks = valid.filter((w) => w.keyDetails.some(has));
+  const ids = new Set([...valid.filter((w) => has(w.title)).map((w) => w.id), ...chars.map((c) => c.workId), ...detailWorks.map((w) => w.id)]);
+  const works = valid.filter((w) => ids.has(w.id));
+  const detail = works.flatMap((w) => w.keyDetails).find(has);
+  let guessed = false;
+  if (!type && detail) { type = ESSAY_TYPES[2]; guessed = true; }
+  if (!type && chars.length) { type = ESSAY_TYPES[1]; guessed = true; }
+  if (!type && works.length) { type = ESSAY_TYPES[3]; guessed = true; }
+
+  const explanation = [];
+  if (!hasDia(prompt)) explanation.push('Đề gõ không dấu — AI đã tự so khớp không dấu.');
+  if (!type) {
+    return { status: 'insufficient', message: 'Chưa nhận ra dạng đề hay tác phẩm. Hãy ghi rõ yêu cầu (phân tích, so sánh, cảm nhận…) và tên tác phẩm hoặc nhân vật.', explanation };
+  }
+  explanation.push(guessed ? `Dạng đề: đoán là “${type.label}” vì đề không có từ khóa yêu cầu rõ ràng.` : `Dạng đề: ${type.label} — nhận ra từ khóa “${typeHits.join('”, “')}”.`);
+  if (works.length) explanation.push(`Tác phẩm: ${works.map((w) => `“${w.title}”`).join(', ')}.`);
+  if (chars.length) explanation.push(`Nhân vật được nhắc tới: ${chars.map((c) => c.name).join(', ')}.`);
+
+  let data;
+  if (type.id === 'compare') {
+    const subjects = chars.length >= 2 ? chars.slice(0, 2) : works.length >= 2 ? works.slice(0, 2).map((w) => mainChar(w.id)) : [];
+    if (subjects.length < 2) {
+      return { status: 'insufficient', message: 'Đề yêu cầu so sánh nhưng AI mới nhận ra một đối tượng. Hãy ghi rõ đối tượng thứ hai.', explanation };
+    }
+    const [A, B] = subjects, wA = workById(A.workId), wB = workById(B.workId);
+    const shared = wA.themes.map(themeLabel).filter((l) => wB.themes.map(themeLabel).includes(l));
+    data = {
+      type: type.label,
+      intro: `Giới thiệu ${A.name} (${wA.author}, “${wA.title}”) và ${B.name} (${wB.author}, “${wB.title}”); nêu vấn đề so sánh.`,
+      points: [
+        { title: `${A.name} trong “${wA.title}”`, evidences: orHint([A.traits.join(', '), ...evOf(A.id).slice(0, 1)]) },
+        { title: `${B.name} trong “${wB.title}”`, evidences: orHint([B.traits.join(', '), ...evOf(B.id).slice(0, 1)]) },
+        { title: 'Điểm giống nhau', evidences: shared.length ? shared.map((s) => `Cùng mang ${s}`) : ['(Em tự tìm điểm tương đồng về hoàn cảnh, số phận)'] },
+        { title: 'Điểm khác nhau', evidences: [`${A.name}: ${A.traits[0]}`, `${B.name}: ${B.traits[0]}`] },
+        { title: 'Lý giải sự giống và khác', evidences: ['Hoàn cảnh sáng tác, phong cách nhà văn'] },
+      ],
+      conclusion: 'Khẳng định giá trị của hai nhân vật; rút ra ý nghĩa, liên hệ bản thân.',
+    };
+  } else if (!works.length) {
+    data = {
+      type: type.label,
+      intro: 'Giới thiệu tác giả, tác phẩm và nêu vấn đề nghị luận.',
+      points: GENERIC_POINTS[type.id].map((t) => ({ title: t, evidences: orHint([]) })),
+      conclusion: 'Khẳng định lại vấn đề, nêu ý nghĩa và liên hệ bản thân.',
+    };
+  } else {
+    const w = works[0], ev = evOfWork(w.id);
+    if (type.id === 'character') {
+      const c = chars.find((x) => x.workId === w.id) || mainChar(w.id), cev = evOf(c.id);
+      data = {
+        type: type.label,
+        intro: `Giới thiệu nhà văn ${w.author}, tác phẩm “${w.title}” và nhân vật ${c.name}.`,
+        points: [
+          { title: `Hoàn cảnh, lai lịch của ${c.name}`, evidences: orHint(cev.slice(0, 2)) },
+          { title: `Diễn biến số phận, tính cách: ${c.traits.join(', ')}`, evidences: orHint(cev.slice(2)) },
+          { title: 'Nghệ thuật xây dựng nhân vật', evidences: [`Chi tiết tiêu biểu: ${w.keyDetails.slice(0, 2).join(', ')}`, 'Ngôn ngữ, giọng điệu trần thuật'] },
+          { title: `Ý nghĩa của nhân vật ${c.name}`, evidences: w.themes.map(cap) },
+        ],
+        conclusion: `Khẳng định giá trị của nhân vật ${c.name} và tác phẩm; liên hệ bản thân.`,
+      };
+    } else if (type.id === 'detail') {
+      const d = detail || w.keyDetails[0];
+      const evD = DB.events.filter((e) => e.workId === w.id && makeMatcher(e.title)(d)).map((e) => e.title);
+      data = {
+        type: type.label,
+        intro: `Giới thiệu “${w.title}” (${w.author}) và chi tiết “${d}”.`,
+        points: [
+          { title: `Hoàn cảnh xuất hiện chi tiết “${d}”`, evidences: orHint(evD) },
+          { title: 'Ý nghĩa đối với nhân vật', evidences: charsOf(w.id).filter((c) => c.role === 'chính').map((c) => `${c.name}: ${c.traits.join(', ')}`) },
+          { title: 'Ý nghĩa đối với chủ đề tác phẩm', evidences: w.themes.map(cap) },
+          { title: 'Giá trị nghệ thuật của chi tiết', evidences: ['Chi tiết nhỏ nhưng giàu sức gợi, góp phần thể hiện tư tưởng tác phẩm'] },
+        ],
+        conclusion: `Khẳng định vai trò của chi tiết “${d}” trong tác phẩm.`,
+      };
+    } else {
+      const themePoints = w.themes.map((t, i) => ({ title: cap(t), evidences: orHint(ev.filter((_, j) => j % w.themes.length === i)) }));
+      data = {
+        type: type.label,
+        intro: `Giới thiệu nhà văn ${w.author} và tác phẩm “${w.title}”; nêu vấn đề nghị luận.`,
+        points: [
+          ...(type.id === 'feel' ? [{ title: 'Ấn tượng chung về tác phẩm', evidences: [w.summary] }] : []),
+          ...themePoints,
+          { title: 'Đặc sắc nghệ thuật', evidences: [`Chi tiết đặc sắc: ${w.keyDetails.join(', ')}`] },
+        ],
+        conclusion: `Khẳng định giá trị của “${w.title}”; liên hệ bản thân.`,
+      };
+    }
+  }
+  explanation.push(works.length ? 'Luận cứ lấy từ bản đồ tác phẩm do giáo viên dựng (sự kiện, nhân vật, chi tiết tiêu biểu) — AI không tự bịa nội dung.' : 'Chưa nhận ra tác phẩm nên luận cứ để trống cho em tự bổ sung.');
+  explanation.push('Đây là gợi ý tham khảo: em cần tự chỉnh sửa và bổ sung dẫn chứng.');
+  const confidence = Math.min(95, 30 + (works.length ? 35 : 0) + (typeHits.length ? 25 : 0) + (chars.length ? 10 : 0));
+  return {
+    status: confidence >= 60 ? 'ok' : 'uncertain',
+    message: confidence >= 60 ? '' : 'AI chưa nhận ra tác phẩm cụ thể — dàn ý chỉ là khung chung.',
+    confidence, data, explanation,
+  };
+}
+const checkOutline = (d) => !!d && isStr(d.type) && isStr(d.intro) && isStr(d.conclusion) && Array.isArray(d.points) && d.points.length > 0
+  && d.points.every((p) => isStr(p.title) && Array.isArray(p.evidences) && p.evidences.length > 0 && p.evidences.every(isStr));
+
+/* =====================================================================
+   PHẦN 4 — AI-2: CHẤM SƠ BỘ (quy tắc)
+   ===================================================================== */
+const SPELLING = [['xử dụng', 'sử dụng'], ['sáng lạng', 'xán lạn'], ['xán lạng', 'xán lạn'], ['chuẩn đoán', 'chẩn đoán'], ['dành giật', 'giành giật'],
+  ['tựu chung', 'tựu trung'], ['vô hình chung', 'vô hình trung'], ['suông sẻ', 'suôn sẻ'], ['xuất xắc', 'xuất sắc'], ['sắc xảo', 'sắc sảo'], ['chia sẽ', 'chia sẻ']];
+const CONNECTORS = ['trước hết', 'đầu tiên', 'tuy nhiên', 'bên cạnh đó', 'thế nhưng', 'ngoài ra', 'mặt khác', 'vì vậy', 'do đó', 'cuối cùng', 'như vậy', 'tóm lại'];
+const STOP = new Set(['và', 'là', 'của', 'có', 'đã', 'được', 'những', 'các', 'một', 'trong', 'cho', 'với', 'không', 'này', 'thì', 'mà', 'như', 'khi', 'rất', 'em', 'hắn', 'người']);
+const countWords = (s) => String(s ?? '').trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+function validateGrade(input) {
+  if (!input || typeof input.content !== 'string') return 'Thiếu nội dung bài viết.';
+  if (!input.content.trim()) return 'Chưa có nội dung bài viết để chấm.';
+  if (countWords(input.content) > 3000) return 'Bài quá dài (tối đa 3000 từ cho chấm sơ bộ).';
+  if (!input.task || !Array.isArray(input.task.rubric) || !input.task.rubric.length) return 'Thiếu thông tin đề bài hoặc tiêu chí chấm.';
+  return '';
+}
+
+function gradeEssay({ content, task }) {
+  const wc = countWords(content);
+  if (wc < 80) return { status: 'insufficient', message: `Bài mới có ${wc} từ — quá ngắn để AI chấm sơ bộ đáng tin cậy (cần ≥ 80 từ). Giáo viên nên chấm thủ công.`, explanation: [] };
+  const work = workById(task.workId);
+  const has = makeMatcher(content);
+  const accented = hasDia(content);
+  const warnings = [];
+
+  // NỘI DUNG: độ dài + độ phủ ý chính của tác phẩm
+  const terms = [...charsOf(work.id).map((c) => c.name), ...work.keyDetails, 'hiện thực', 'nhân đạo'];
+  const hit = terms.filter(has);
+  const coverage = Math.min(1, hit.length / Math.min(6, terms.length));
+  const contentRatio = 0.4 * Math.min(1, wc / task.minWords) + 0.6 * coverage;
+  if (wc < task.minWords) warnings.push({ type: 'Độ dài', text: `Bài có ${wc}/${task.minWords} từ tối thiểu.` });
+  if (coverage < 0.34) warnings.push({ type: 'Nội dung', text: 'Bài nhắc tới rất ít nhân vật, chi tiết quan trọng của tác phẩm.' });
+
+  // KẾT CẤU: số đoạn + từ nối
+  const paras = content.split(/\n+/).filter((p) => p.trim()).length;
+  const conns = CONNECTORS.filter(has);
+  const paraScore = paras >= 4 ? 1 : paras === 3 ? 0.85 : paras === 2 ? 0.55 : 0.3;
+  const structureRatio = 0.7 * paraScore + 0.3 * Math.min(1, conns.length / 3);
+  if (paras < 3) warnings.push({ type: 'Bố cục', text: `Bài có ${paras} đoạn — nên tách rõ Mở bài / Thân bài / Kết bài.` });
+
+  // DIỄN ĐẠT: chính tả, câu dài, lặp từ, dấu câu, viết hoa
+  let penalty = 0;
+  if (!accented) warnings.push({ type: 'Chính tả', text: 'Bài viết không dấu — AI không kiểm tra được chính tả.' });
+  const spell = accented ? SPELLING.filter(([wrong]) => has(wrong)) : [];
+  spell.forEach(([w, r]) => warnings.push({ type: 'Chính tả', text: `“${w}” → nên viết “${r}”` }));
+  penalty += spell.length * 0.08;
+  const sentences = content.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+  const longOnes = sentences.filter((s) => countWords(s) > 40);
+  longOnes.slice(0, 2).forEach((s) => warnings.push({ type: 'Câu quá dài', text: `Câu ${countWords(s)} từ: “${s.split(/\s+/).slice(0, 10).join(' ')}…”` }));
+  penalty += longOnes.length * 0.05;
+  const names = new Set(charsOf(work.id).map((c) => norm(c.name)));
+  const tokens = norm(content).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const bigrams = {};
+  for (let i = 0; i < tokens.length - 1; i++) {
+    const [a, b] = [tokens[i], tokens[i + 1]];
+    if (STOP.has(a) || STOP.has(b) || names.has(`${a} ${b}`)) continue;
+    bigrams[`${a} ${b}`] = (bigrams[`${a} ${b}`] || 0) + 1;
+  }
+  const repeated = Object.entries(bigrams).filter(([, n]) => n >= 4);
+  repeated.forEach(([g, n]) => warnings.push({ type: 'Lặp từ', text: `“${g}” lặp ${n} lần — nên thay bằng từ đồng nghĩa/đại từ.` }));
+  penalty += repeated.length * 0.05;
+  const punct = [];
+  if (/\s+[,.;:!?]/.test(content)) punct.push('Có khoảng trắng trước dấu câu (ví dụ “ ,”).');
+  if (/[!?]{2,}/.test(content)) punct.push('Dùng dấu “!!” hoặc “??” liên tiếp.');
+  const lower = content.match(/[.!?]\s+(\p{Ll}[\p{L}]*)/u);
+  if (lower) punct.push(`Chữ đầu câu chưa viết hoa: “${lower[1]}”.`);
+  punct.forEach((t) => warnings.push({ type: 'Dấu câu', text: t }));
+  penalty += punct.length * 0.04;
+  const styleRatio = Math.max(0.2, 1 - penalty);
+
+  const ratios = { content: contentRatio, structure: structureRatio, style: styleRatio };
+  const scores = task.rubric.map((r) => ({ ...r, score: round025(Math.min(0.9, ratios[r.key] ?? 0.5) * r.max) }));
+  const total = scores.reduce((s, x) => s + x.score, 0);
+
+  let confidence = 85;
+  if (wc < task.minWords) confidence -= 30;
+  if (coverage < 0.34) confidence -= 25;
+  if (!accented) confidence = 30;
+  return {
+    status: confidence >= 60 ? 'ok' : 'uncertain',
+    message: confidence >= 60 ? '' : 'Bài thiếu độ dài hoặc thiếu dấu/thiếu ý chính — điểm gợi ý kém tin cậy, giáo viên cần xem kỹ.',
+    confidence,
+    data: { scores, total, wordCount: wc, warnings },
+    explanation: [
+      `Nội dung: ${wc} từ (tối thiểu ${task.minWords}); nhắc tới ${hit.length} ý chính của tác phẩm${hit.length ? ` (${hit.join(', ')})` : ''}.`,
+      `Kết cấu: ${paras} đoạn; dùng ${conns.length} từ nối${conns.length ? ` (${conns.join(', ')})` : ''}.`,
+      `Diễn đạt: ${spell.length} lỗi chính tả, ${longOnes.length} câu quá dài, ${repeated.length} cụm lặp, ${punct.length} lỗi dấu câu/viết hoa.`,
+      'AI không cho điểm tối đa (trần 90% mỗi tiêu chí) — phần xuất sắc do giáo viên đánh giá.',
+      'Điểm chỉ để tham khảo: giáo viên xác nhận hoặc sửa trước khi công bố.',
+    ],
+  };
+}
+const checkGrade = (d) => !!d && Array.isArray(d.scores) && d.scores.length > 0 && Array.isArray(d.warnings)
+  && d.scores.every((s) => isStr(s.name) && Number.isFinite(s.score) && s.score >= 0 && s.score <= s.max) && Number.isFinite(d.total);
+
+/* =====================================================================
+   PHẦN 5 — AI-3: TÓM TẮT CHỦ ĐỀ / NHÂN VẬT (quy tắc)
+   ===================================================================== */
+function validateSummary(input) {
+  if (!input?.workId) return 'Chưa chọn tác phẩm.';
+  if (!workById(input.workId)) return 'Không tìm thấy tác phẩm này.';
+  return '';
+}
+function summarizeWork({ workId }) {
+  const w = workById(workId), chars = charsOf(workId), events = evOfWork(workId);
+  if (!w.summary || !chars.length) {
+    return { status: 'insufficient', message: 'Tác phẩm chưa có đủ dữ liệu (phần giới thiệu, nhân vật) để tóm tắt. Em hãy đọc văn bản hoặc chờ giáo viên bổ sung.', explanation: [] };
+  }
+  const mains = chars.filter((c) => c.role === 'chính');
+  const key = events.length >= 3 ? [events[0], events[Math.floor(events.length / 2)], events[events.length - 1]] : events;
+  const ok = events.length >= 3;
+  return {
+    status: ok ? 'ok' : 'uncertain', confidence: ok ? 90 : 55,
+    message: ok ? '' : 'Bản đồ tác phẩm còn ít sự kiện nên tóm tắt có thể thiếu ý.',
+    data: {
+      headline: `${w.title} — ${w.author}`,
+      summary: w.summary,
+      themes: w.themes.map(cap),
+      characters: mains.map((c) => `${c.name}: ${c.traits.slice(0, 2).join(', ')}`),
+      events: key,
+    },
+    explanation: [
+      'Tóm tắt lấy từ phần giới thiệu tác phẩm do giáo viên nhập.',
+      `Nhân vật: chọn ${mains.length} nhân vật có vai trò “chính”.`,
+      `Sự kiện: chọn mở đầu – giữa – kết thúc trong ${events.length} sự kiện của bản đồ.`,
+      'AI không thêm nội dung ngoài dữ liệu có sẵn.',
+    ],
+  };
+}
+const checkSummary = (d) => !!d && isStr(d.headline) && isStr(d.summary) && Array.isArray(d.themes) && Array.isArray(d.characters) && Array.isArray(d.events);
+
+/* =====================================================================
+   PHẦN 6 — "CỔNG AI" DÙNG CHUNG: validation → xử lý có hạn giờ → kiểm tra định dạng
+   Không bao giờ ném lỗi ra giao diện: luôn trả về 1 object có status.
+   ===================================================================== */
+const FEATURES = {
+  outline: { validate: validateOutline, process: suggestOutline, check: checkOutline },
+  grade: { validate: validateGrade, process: gradeEssay, check: checkGrade },
+  summary: { validate: validateSummary, process: summarizeWork, check: checkSummary },
+};
+const AI_CONFIG = { latency: [500, 1100], timeout: 4000, simulate: 'none' };
+
+function withTimeout(promise, ms) {
+  let id;
+  const timer = new Promise((_, reject) => { id = setTimeout(() => reject(Object.assign(new Error('timeout'), { name: 'TimeoutError' })), ms); });
+  return Promise.race([promise, timer]).finally(() => clearTimeout(id));
+}
+
+async function runAI(name, input, opts = {}) {
+  const cfg = { ...AI_CONFIG, ...opts };
+  const f = FEATURES[name];
+  try {
+    const invalid = f.validate(input);                                      // ② Validation
+    if (invalid) return { status: 'invalid', message: invalid };
+    const job = (async () => {                                              // ③ Processing
+      if (cfg.latency) await sleep(cfg.latency[0] + Math.random() * (cfg.latency[1] - cfg.latency[0]));
+      if (cfg.simulate === 'error') throw new Error('mất kết nối (giả lập)');
+      if (cfg.simulate === 'timeout') await sleep(cfg.timeout + 500);
+      if (cfg.simulate === 'corrupt') return { status: 'ok', data: null };
+      return f.process(input);
+    })();
+    const res = await withTimeout(job, cfg.timeout);
+    if (!res || typeof res !== 'object') return { status: 'error', message: 'AI không trả về kết quả.' };
+    if (res.status === 'insufficient') return { explanation: [], ...res };
+    if (!f.check(res.data)) return { status: 'error', message: 'Kết quả AI sai định dạng nên đã bị chặn, không hiển thị.' };
+    return res;                                                             // ④ Result + ⑤ Explanation
+  } catch (err) {
+    return { status: 'error', message: err.name === 'TimeoutError' ? 'AI phản hồi quá lâu (quá thời gian chờ).' : `Không xử lý được yêu cầu: ${err.message}` };
+  }
+}
+
+/* =====================================================================
+   PHẦN 7 — GIAO DIỆN AI DÙNG CHUNG (trạng thái + thao tác)
+   ===================================================================== */
+const STAGES = ['Input', 'Validation', 'Processing', 'Result', 'Explanation', 'Accept/Edit/Reject', 'Save'];
+function renderStages(el, cur, bad = false) {
+  el.innerHTML = STAGES.map((s, i) => {
+    const style = i < cur ? 'border-[var(--success)] text-[var(--success)]' : i === cur ? (bad ? 'border-[var(--error)] text-[var(--error)] font-semibold' : 'border-[var(--primary)] text-[var(--foreground)] font-semibold') : 'border-[var(--border)] text-[var(--muted-foreground)]';
+    return `<li class="px-1.5 py-0.5 rounded border ${style}" ${i === cur ? 'aria-current="step"' : ''}>${i < cur ? '✓ ' : ''}${s}</li>`;
+  }).join('');
+}
+const STATE_UI = {
+  invalid: { tone: 'error', icon: '⚠️', title: 'Đầu vào chưa hợp lệ', acts: ['editInput'] },
+  insufficient: { tone: 'warning', icon: '🤔', title: 'Chưa đủ dữ liệu để AI xử lý', acts: ['editInput', 'manual', 'report'] },
+  error: { tone: 'error', icon: '⛔', title: 'AI đang gặp sự cố', acts: ['retry', 'manual', 'report', 'skip'] },
+};
+const ACT_LABEL = { accept: '✓ Chấp nhận', edit: '✎ Sửa', reject: '✕ Từ chối', retry: '↻ Thử lại', manual: '✍ Dùng thủ công', report: '⚑ Báo cáo', skip: 'Bỏ qua', editInput: '✎ Chỉnh sửa đầu vào', cancel: 'Hủy' };
+const banner = (ui, msg) => `<div class="tone-${ui.tone} border rounded-lg p-3 text-sm mb-2"><p class="font-semibold">${ui.icon} ${esc(ui.title)}</p>${msg ? `<p class="mt-1">${esc(msg)}</p>` : ''}</div>`;
+const actionsTpl = (acts) => `<div class="flex flex-wrap gap-2 mt-3">${acts.map((a, i) => `<button data-act="${a}" class="text-sm px-3 py-1.5 rounded-lg ${i === 0 ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'border border-[var(--border)]'}">${ACT_LABEL[a]}</button>`).join('')}</div>`;
+const explainTpl = (lines) => (lines.length ? `<details open class="mt-3 text-xs border-t border-[var(--card-border)] pt-2"><summary class="cursor-pointer font-semibold">🔍 Vì sao AI gợi ý như vậy?</summary><ul class="list-disc ml-5 mt-1 space-y-0.5 text-[var(--muted-foreground)]">${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul></details>` : '');
+const confBadge = (c) => { const color = c >= 80 ? 'var(--success)' : c >= 60 ? 'var(--warning)' : 'var(--error)'; return `<span class="text-xs px-2 py-0.5 rounded-full border" style="border-color:${color};color:${color}">Độ tin cậy ${c}%</span>`; };
+const idleTpl = (msg) => `<p class="text-sm text-[var(--muted-foreground)]">${esc(msg)}</p>`;
+const processingTpl = () => `<div class="flex items-center gap-2 text-sm"><span class="spin" aria-hidden="true"></span> AI đang phân tích… <button data-act="cancel" class="ml-auto text-xs underline">Hủy</button></div>`;
+
+const RENDER = {
+  outline: (d) => `<p class="text-xs text-[var(--muted-foreground)] mb-1">Dạng đề: <b>${esc(d.type)}</b></p>
+    <div class="text-sm space-y-2"><p><b>Mở bài:</b> ${esc(d.intro)}</p>
+    <ol class="list-decimal ml-5 space-y-1">${d.points.map((p) => `<li><b>${esc(p.title)}</b><ul class="list-disc ml-5 text-[var(--muted-foreground)]">${p.evidences.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></li>`).join('')}</ol>
+    <p><b>Kết bài:</b> ${esc(d.conclusion)}</p></div>`,
+  grade: (d) => `<div class="space-y-2 text-sm">${d.scores.map((s) => `<div><div class="flex justify-between"><span>${esc(s.name)}</span><b>${s.score} / ${s.max}</b></div>
+      <div class="h-2 rounded bg-[var(--border)]"><div class="h-full rounded bg-[var(--primary)]" style="width:${(s.score / s.max) * 100}%"></div></div></div>`).join('')}
+    <p>Tổng gợi ý: <b>${d.total}</b> / 10 · ${d.wordCount} từ</p>
+    ${d.warnings.length ? `<ul class="space-y-1">${d.warnings.map((w) => `<li class="text-xs"><span class="px-1.5 rounded border border-[var(--warning)] text-[var(--warning)]">${esc(w.type)}</span> ${esc(w.text)}</li>`).join('')}</ul>` : '<p class="text-xs text-[var(--success)]">Không phát hiện lỗi diễn đạt phổ biến.</p>'}</div>`,
+  summary: (d) => `<div class="text-sm space-y-2"><p class="font-semibold">${esc(d.headline)}</p><p>${esc(d.summary)}</p>
+    <div class="flex flex-wrap gap-1">${d.themes.map((t) => `<span class="text-xs px-2 py-0.5 rounded-full border border-[var(--border)]">${esc(t)}</span>`).join('')}</div>
+    <p class="font-semibold text-xs mt-2">Nhân vật chính</p><ul class="list-disc ml-5">${d.characters.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+    <p class="font-semibold text-xs mt-2">Sự kiện chính</p><ol class="list-decimal ml-5">${d.events.map((e) => `<li>${esc(e)}</li>`).join('')}</ol></div>`,
+};
+
+function renderAI(box, name, res) {
+  const ui = STATE_UI[res.status];
+  if (ui) { box.innerHTML = banner(ui, res.message) + explainTpl(res.explanation || []) + actionsTpl(ui.acts); return; }
+  box.innerHTML = `${res.status === 'uncertain' ? banner({ tone: 'warning', icon: '⚠️', title: 'AI chưa chắc chắn' }, res.message) : ''}
+    <div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold uppercase tracking-wider">Kết quả gợi ý</span>${confBadge(res.confidence ?? 0)}</div>
+    ${RENDER[name](res.data)}${explainTpl(res.explanation || [])}${actionsTpl(['accept', 'edit', 'reject'])}`;
+}
+
+/** Gắn 1 tính năng AI vào giao diện. Mỗi lượt chạy có runId riêng:
+    bấm Hủy hoặc chạy lượt mới → kết quả cũ về muộn sẽ bị bỏ qua. */
+function setupFeature({ name, btn, box, stagesEl, getInput, focusInput, onAccept, onManual }) {
+  let runId = 0, last = null, lastInput = null;
+  const stage = (i, bad) => renderStages(stagesEl, i, bad);
+  stage(0);
+  box.innerHTML = idleTpl('Kết quả AI sẽ hiện ở đây. Bạn luôn là người quyết định cuối cùng.');
+  async function run() {
+    lastInput = getInput();
+    const my = ++runId;
+    btn.disabled = true;
+    stage(2);
+    box.innerHTML = processingTpl();
+    const res = await runAI(name, lastInput, { simulate: $('#simulate').value });
+    if (my !== runId) return;
+    btn.disabled = false;
+    last = res;
+    const good = res.status === 'ok' || res.status === 'uncertain';
+    stage(good ? 5 : res.status === 'invalid' ? 1 : 2, !good);
+    renderAI(box, name, res);
+  }
+  btn.addEventListener('click', run);
+  box.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'cancel') { runId++; btn.disabled = false; stage(0); box.innerHTML = idleTpl('Đã hủy yêu cầu.'); return; }
+    if (act === 'retry') { run(); return; }
+    if (act === 'editInput') { focusInput(); return; }
+    if (act === 'skip') { stage(0); box.innerHTML = idleTpl('Đã bỏ qua AI.'); return; }
+    if (act === 'reject') { stage(0); box.innerHTML = idleTpl('Đã từ chối gợi ý — dữ liệu của bạn không thay đổi.'); return; }
+    if (act === 'manual') { onManual(); stage(0); box.innerHTML = idleTpl('Đang làm thủ công, không dùng AI.'); return; }
+    if (act === 'report') {
+      const ok = store.push('vf_ai_reports', { feature: name, status: last?.status, at: new Date().toISOString(), input: JSON.stringify(lastInput).slice(0, 200) });
+      toast(ok ? 'Đã ghi nhận báo cáo. Cảm ơn bạn!' : 'Trình duyệt chặn bộ nhớ nên chưa lưu được báo cáo.');
+      return;
+    }
+    if (act === 'accept' || act === 'edit') {
+      onAccept(last.data, act === 'edit');
+      stage(6);
+      toast(act === 'edit' ? 'Đã đưa gợi ý vào bản nháp — hãy chỉnh sửa rồi lưu.' : 'Đã chấp nhận gợi ý vào bản nháp. Bấm Lưu để hoàn tất.');
+    }
+  });
+  return { done: () => renderStages(stagesEl, STAGES.length) };
+}
+const say = (el, msg, ok) => { el.textContent = msg; el.style.color = ok ? 'var(--success)' : 'var(--error)'; };
+
+/* =====================================================================
+   PHẦN 8 — GẮN VÀO 3 MÀN HÌNH
+   ===================================================================== */
+// ---- AI-1
+const outlineToText = (d) => `I. MỞ BÀI\n- ${d.intro}\n\nII. THÂN BÀI\n${d.points.map((p, i) => `${i + 1}. ${p.title}\n${p.evidences.map((e) => `   + ${e}`).join('\n')}`).join('\n')}\n\nIII. KẾT BÀI\n- ${d.conclusion}`;
+const SAMPLE_PROMPTS = ['Phân tích nhân vật Chí Phèo', 'phan tich gia tri nhan dao trong vo nhat', 'So sánh nhân vật Chí Phèo và Tràng', 'Cảm nhận về chi tiết bát cháo hành', 'Phân tích giá trị nhân đạo của một tác phẩm', 'Hãy viết một bài văn thật hay nhé'];
+$('#o-samples').innerHTML = SAMPLE_PROMPTS.map((p) => `<button class="text-xs px-2 py-1 rounded-full border border-[var(--border)]">${esc(p)}</button>`).join('');
+$('#o-samples').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) $('#o-prompt').value = b.textContent; });
+const f1 = setupFeature({
+  name: 'outline', btn: $('#o-run'), box: $('#o-box'), stagesEl: $('#o-stages'),
+  getInput: () => ({ prompt: $('#o-prompt').value }),
+  focusInput: () => $('#o-prompt').focus(),
+  onAccept: (d, edit) => { const t = $('#o-draft'); t.value = outlineToText(d); if (edit) { t.focus(); t.setSelectionRange(0, 0); } },
+  onManual: () => { const t = $('#o-draft'); if (!t.value.trim()) t.value = 'I. MỞ BÀI\n- \n\nII. THÂN BÀI\n1. \n   + \n\nIII. KẾT BÀI\n- '; t.focus(); },
+});
+$('#o-save').addEventListener('click', () => {
+  const v = $('#o-draft').value.trim();
+  if (v.length < 30) return say($('#o-msg'), 'Dàn ý còn quá ngắn (cần ít nhất 30 ký tự).', false);
+  const ok = store.push('vf_studentOutlines', { content: v, status: 'draft', updatedAt: new Date().toISOString() });
+  say($('#o-msg'), ok ? '✅ Đã lưu dàn ý (bản thật: POST /studentOutlines).' : 'Không lưu được: trình duyệt chặn bộ nhớ.', ok);
+  if (ok) f1.done();
+});
+
+// ---- AI-2
+const SAMPLES = {
+  good: 'Nam Cao là nhà văn hiện thực xuất sắc với những trang viết đầy tình thương dành cho người nông dân. Truyện ngắn Chí Phèo đã khắc họa thành công nhân vật Chí Phèo, một con người bị xã hội tha hóa nhưng vẫn khao khát được sống lương thiện.\n\nTrước hết, Chí Phèo vốn là một anh canh điền hiền lành, có ước mơ giản dị về một gia đình nhỏ. Tuy nhiên, Bá Kiến vì ghen tuông đã đẩy Chí vào tù. Khi ra tù, Chí trở thành tay sai, chuyên rạch mặt ăn vạ và gây gổ khắp làng Vũ Đại.\n\nBên cạnh đó, cuộc gặp gỡ với Thị Nở đã đánh thức phần người trong Chí. Bát cháo hành giản dị khiến hắn xúc động, lần đầu tiên hắn muốn làm hòa với mọi người. Thế nhưng bà cô Thị Nở ngăn cấm, Chí bị cự tuyệt và đau đớn thốt lên câu hỏi: Ai cho tao lương thiện? Cuối cùng, Chí đâm chết Bá Kiến rồi tự kết liễu đời mình.\n\nNhư vậy, qua nhân vật Chí Phèo, Nam Cao vừa tố cáo xã hội tàn bạo vừa thể hiện giá trị nhân đạo sâu sắc. Hình ảnh lò gạch cũ ở cuối truyện khiến người đọc không khỏi suy ngẫm về số phận người nông dân.',
+  bad: 'Chí Phèo là nhân vật rất hay , rất hay và rất hay trong truyện mà em đã đọc và em thấy rằng nhân vật này rất đáng thương vì nhân vật bị Bá Kiến hãm hại và nhân vật đã trở thành tay sai và nhân vật đã làm nhiều việc xấu và nhân vật cũng có lúc muốn làm người lương thiện nhưng không được ai chấp nhận nên nhân vật rất đau khổ. Nam Cao đã xử dụng nhiều chi tiết hay để kể về cuộc đời của Chí, tương lai của Chí không hề sáng lạng. em rất thích bát cháo hành!! Bát cháo hành làm Chí thay đổi và em nghĩ rằng ai cũng cần được yêu thương như vậy.',
+  short: 'Chí Phèo là nhân vật đáng thương. Em rất thích nhân vật này vì hắn muốn làm người lương thiện.',
+};
+$('#g-task').textContent = TASK.title;
+const updateWc = () => { $('#g-wc').textContent = `(${countWords($('#g-essay').value)} từ)`; };
+$('#g-essay').value = SAMPLES.good; updateWc();
+$('#g-essay').addEventListener('input', updateWc);
+document.querySelectorAll('.g-sample').forEach((b) => b.addEventListener('click', () => { $('#g-essay').value = SAMPLES[b.dataset.sample]; updateWc(); }));
+$('#g-rubric').innerHTML = TASK.rubric.map((r) => `<label class="flex items-center justify-between gap-2 text-sm">${r.name} (tối đa ${r.max})
+  <input type="number" id="g-${r.key}" min="0" max="${r.max}" step="0.25" value="0" class="w-24 rounded-md border border-[var(--border)] bg-transparent px-2 py-1"></label>`).join('');
+const gradeTotal = () => TASK.rubric.reduce((s, r) => s + (parseFloat($(`#g-${r.key}`).value) || 0), 0);
+$('#g-rubric').addEventListener('input', () => { $('#g-total').textContent = gradeTotal(); });
+const f2 = setupFeature({
+  name: 'grade', btn: $('#g-run'), box: $('#g-box'), stagesEl: $('#g-stages'),
+  getInput: () => ({ content: $('#g-essay').value, task: TASK }),
+  focusInput: () => $('#g-essay').focus(),
+  onAccept: (d, edit) => {
+    d.scores.forEach((s) => { $(`#g-${s.key}`).value = s.score; });
+    $('#g-total').textContent = gradeTotal();
+    const c = $('#g-comment');
+    if (!c.value.trim()) c.value = d.warnings.slice(0, 5).map((w) => `• [${w.type}] ${w.text}`).join('\n');
+    if (edit) $(`#g-${TASK.rubric[0].key}`).focus();
+  },
+  onManual: () => $(`#g-${TASK.rubric[0].key}`).focus(),
+});
+$('#g-save').addEventListener('click', () => {
+  for (const r of TASK.rubric) {
+    const v = parseFloat($(`#g-${r.key}`).value);
+    if (!Number.isFinite(v) || v < 0 || v > r.max) return say($('#g-msg'), `Điểm “${r.name}” phải từ 0 đến ${r.max}.`, false);
+    if (Math.abs(v * 4 - Math.round(v * 4)) > 1e-9) return say($('#g-msg'), `Điểm “${r.name}” phải theo bước 0,25.`, false);
+  }
+  const total = gradeTotal();
+  if (total < 5 && !$('#g-comment').value.trim()) return say($('#g-msg'), 'Điểm dưới 5 (yêu cầu viết lại) bắt buộc phải có nhận xét.', false);
+  const ok = store.push('vf_grades', { total, comment: $('#g-comment').value, status: total < 5 ? 'revision' : 'graded', at: new Date().toISOString() });
+  say($('#g-msg'), ok ? `✅ Đã công bố ${total} điểm — giáo viên đã xác nhận (bản thật: PATCH /essaySubmissions/:id).` : 'Không lưu được: trình duyệt chặn bộ nhớ.', ok);
+  if (ok) f2.done();
+});
+
+// ---- AI-3
+$('#s-work').innerHTML = DB.works.map((w) => `<option value="${w.id}">${esc(w.title)}</option>`).join('');
+const summaryToText = (d) => `${d.headline}\n\n${d.summary}\n\nChủ đề:\n${d.themes.map((t) => `- ${t}`).join('\n')}\n\nNhân vật chính:\n${d.characters.map((c) => `- ${c}`).join('\n')}\n\nSự kiện chính:\n${d.events.map((e, i) => `${i + 1}. ${e}`).join('\n')}`;
+const f3 = setupFeature({
+  name: 'summary', btn: $('#s-run'), box: $('#s-box'), stagesEl: $('#s-stages'),
+  getInput: () => ({ workId: $('#s-work').value }),
+  focusInput: () => $('#s-work').focus(),
+  onAccept: (d, edit) => { const t = $('#s-draft'); t.value = summaryToText(d); if (edit) t.focus(); },
+  onManual: () => $('#s-draft').focus(),
+});
+$('#s-save').addEventListener('click', () => {
+  const v = $('#s-draft').value.trim();
+  if (v.length < 10) return say($('#s-msg'), 'Ghi chú còn trống hoặc quá ngắn.', false);
+  const ok = store.push('vf_notes', { workId: $('#s-work').value, content: v, at: new Date().toISOString() });
+  say($('#s-msg'), ok ? '✅ Đã lưu vào sổ tay ôn tập.' : 'Không lưu được: trình duyệt chặn bộ nhớ.', ok);
+  if (ok) f3.done();
+});
+
+/* =====================================================================
+   PHẦN 9 — KIỂM THỬ TỰ ĐỘNG
+   ===================================================================== */
+const stripText = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+const TESTS = [
+  ['AI-1 · Đề trống', 'outline', { prompt: '' }, {}, (r) => r.status === 'invalid'],
+  ['AI-1 · Đề quá ngắn “abc”', 'outline', { prompt: 'abc' }, {}, (r) => r.status === 'invalid'],
+  ['AI-1 · Đề chỉ có ký hiệu', 'outline', { prompt: '!!!!!!!!!!!!' }, {}, (r) => r.status === 'invalid'],
+  ['AI-1 · Đề rõ ràng: phân tích nhân vật Chí Phèo', 'outline', { prompt: 'Phân tích nhân vật Chí Phèo' }, {}, (r) => r.status === 'ok' && r.data.points.length >= 3],
+  ['AI-1 · Gõ không dấu vẫn nhận ra “Vợ nhặt”', 'outline', { prompt: 'phan tich gia tri nhan dao trong vo nhat' }, {}, (r) => r.status === 'ok' && r.data.intro.includes('Vợ nhặt')],
+  ['AI-1 · Đề so sánh hai nhân vật', 'outline', { prompt: 'So sánh nhân vật Chí Phèo và Tràng' }, {}, (r) => r.status === 'ok' && r.data.type === 'So sánh'],
+  ['AI-1 · So sánh nhưng thiếu đối tượng thứ hai', 'outline', { prompt: 'So sánh nhân vật Chí Phèo với một nhân vật khác' }, {}, (r) => r.status === 'insufficient'],
+  ['AI-1 · Đề chi tiết nghệ thuật', 'outline', { prompt: 'Cảm nhận về chi tiết bát cháo hành' }, {}, (r) => r.status === 'ok' && r.data.type.startsWith('Phân tích chi tiết')],
+  ['AI-1 · Có dạng đề, không rõ tác phẩm → chưa chắc chắn', 'outline', { prompt: 'Phân tích giá trị nhân đạo của một tác phẩm' }, {}, (r) => r.status === 'uncertain'],
+  ['AI-1 · Đề mơ hồ → chưa đủ dữ liệu', 'outline', { prompt: 'Hãy viết một bài văn thật hay nhé' }, {}, (r) => r.status === 'insufficient'],
+  ['AI-1 · Chèn mã HTML độc hại không chạy', 'outline', { prompt: '<img src=x onerror="window.__xss=1"> phân tích nhân vật Tràng' }, {}, (r, box) => r.status === 'ok' && !box.querySelector('img') && !window.__xss],
+  ['AI-2 · Bài trống', 'grade', { content: '   ', task: TASK }, {}, (r) => r.status === 'invalid'],
+  ['AI-2 · Bài quá ngắn → chưa đủ dữ liệu', 'grade', { content: SAMPLES.short, task: TASK }, {}, (r) => r.status === 'insufficient'],
+  ['AI-2 · Bài tốt → điểm cao nhưng không vượt trần 9', 'grade', { content: SAMPLES.good, task: TASK }, {}, (r) => r.status === 'ok' && r.data.total >= 7 && r.data.total <= 9],
+  ['AI-2 · Bài nhiều lỗi → bắt lỗi chính tả, lặp từ', 'grade', { content: SAMPLES.bad, task: TASK }, {}, (r) => r.status === 'uncertain' && r.data.warnings.some((w) => w.type === 'Chính tả') && r.data.warnings.some((w) => w.type === 'Lặp từ')],
+  ['AI-2 · Bài gõ không dấu → độ tin cậy thấp', 'grade', { content: stripText(SAMPLES.good), task: TASK }, {}, (r) => r.status === 'uncertain' && r.confidence <= 30],
+  ['AI-2 · Bài quá dài (> 3000 từ)', 'grade', { content: 'chữ '.repeat(3100), task: TASK }, {}, (r) => r.status === 'invalid'],
+  ['AI-3 · Tóm tắt “Chí Phèo”', 'summary', { workId: 'w1' }, {}, (r) => r.status === 'ok' && r.data.events.length === 3],
+  ['AI-3 · Mã tác phẩm không tồn tại', 'summary', { workId: 'w999' }, {}, (r) => r.status === 'invalid'],
+  ['AI-3 · Tác phẩm thiếu dữ liệu', 'summary', { workId: 'w3' }, {}, (r) => r.status === 'insufficient'],
+  ['Hệ thống · Mất kết nối → báo lỗi, không treo', 'summary', { workId: 'w1' }, { simulate: 'error' }, (r) => r.status === 'error'],
+  ['Hệ thống · Quá thời gian chờ → báo lỗi', 'summary', { workId: 'w1' }, { simulate: 'timeout', timeout: 200 }, (r) => r.status === 'error' && r.message.includes('quá lâu')],
+  ['Hệ thống · Kết quả sai định dạng bị chặn', 'outline', { prompt: 'Phân tích nhân vật Chí Phèo' }, { simulate: 'corrupt' }, (r) => r.status === 'error'],
+  ['Hệ thống · Cùng đầu vào → cùng kết quả', 'outline', { prompt: 'Phân tích nhân vật Chí Phèo' }, {}, null],
+];
+async function runTests() {
+  const body = $('#testBody'), box = $('#testBox');
+  body.innerHTML = ''; let pass = 0;
+  for (const [i, [label, feature, input, opts, expect]] of TESTS.entries()) {
+    let r, ok;
+    try {
+      r = await runAI(feature, input, { latency: 0, ...opts });
+      renderAI(box, feature, r);
+      if (expect) ok = expect(r, box);
+      else { const r2 = await runAI(feature, input, { latency: 0 }); ok = JSON.stringify(r) === JSON.stringify(r2); }
+    } catch (err) { r = { status: 'EXCEPTION', message: err.message }; ok = false; }
+    if (ok) pass++;
+    body.insertAdjacentHTML('beforeend', `<tr class="border-t border-[var(--card-border)]"><td class="py-1 pr-2">${i + 1}</td><td class="py-1 pr-2">${esc(label)}</td>
+      <td class="py-1 pr-2"><code>${esc(r.status)}</code>${r.message ? ` <span class="text-xs text-[var(--muted-foreground)]">${esc(r.message)}</span>` : ''}</td>
+      <td class="py-1" style="color:${ok ? 'var(--success)' : 'var(--error)'}">${ok ? '✓' : '✗'}</td></tr>`);
+  }
+  const s = $('#testSummary');
+  s.textContent = `${pass}/${TESTS.length} tình huống đạt`;
+  s.style.color = pass === TESTS.length ? 'var(--success)' : 'var(--error)';
+  s.dataset.result = `${pass}/${TESTS.length}`;
+}
+$('#runTests').addEventListener('click', runTests);
+
+/* ---- Tabs ---- */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(tab) {
+  tabs.forEach((t) => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute('aria-controls')).hidden = !on; });
+  tab.focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') selectTab(tabs[(i + 1) % tabs.length]);
+    if (e.key === 'ArrowLeft') selectTab(tabs[(i - 1 + tabs.length) % tabs.length]);
+  });
+});
+if (location.hash === '#autotest') { selectTab(tabs[3]); runTests(); }
+</script>
+</body>
+</html>
