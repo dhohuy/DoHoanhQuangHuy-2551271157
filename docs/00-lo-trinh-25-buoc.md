@@ -21,7 +21,7 @@
 - [x] **10.** Ma trận thực thể & CRUD gợi ý — *13 thực thể chính thức (9 theo đề + `studentOutlines`, `quizQuestions`, `topics`, `settings`); GV đăng ký → Chờ duyệt, Admin duyệt/từ chối — xem `ma-tran-thuc-the.md`*
 - [x] **11.** KĨ NĂNG TRUYỀN ĐẠT KIẾN THỨC — *4 cách: Bản đồ NV tương tác (`student-work-view`), Dàn ý từng bước (`student-outline`), Quiz kèm gợi ý phân tích (`student-quiz`), Phản hồi theo tiêu chí (`teacher-grading`); đã dựng bản mẫu tương tác `ban-mau-muc-11.html` (Chí Phèo)*
 - [-] **12.** (TÙY CHỌN NÂNG CAO) Ý TƯỞNG AI — *Tạm bỏ qua để tập trung phần cốt lõi trước (đã lưu sẵn bản nháp tham khảo `ban-mau-muc-12.html` nếu cần mở rộng sau)*
-- [ ] **13.** Dữ liệu giả lập / API
+- [x] **13.** Dữ liệu giả lập / API — *Đã tạo `data/db.json` (13 thực thể × 5–8 bản ghi = 78 bản ghi, đủ `id` & `timestamps`, khớp đúng tên trường mẫu Mục 13) + đặc tả tầng `api.js` kép (`JSON Server` + `LocalStorage` fallback) tại `docs/05-du-lieu-gia-lap-api-muc-13.md`*
 - [ ] **14.** GỢI Ý PROMPT CHO SINH VIÊN (dùng AI hiệu quả)
 
 ## Giai đoạn 3: Tổ chức nhóm, Quản lý dự án & Minh chứng (Kết hợp phần bạn tự thực hiện)
