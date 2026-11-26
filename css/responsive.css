@@ -1,0 +1,95 @@
+/* ==========================================================================
+   VĂNFLOW — GIAO DIỆN ĐÁP ỨNG ĐA THIẾT BỊ (css/responsive.css)
+   Phụ trách chính: SV1 (Responsive Mobile / Tablet / Desktop)
+   Ghi chú bảo vệ: Khi giảng viên yêu cầu đổi số cột hoặc hành vi mobile,
+   chỉ cần chỉnh trực tiếp tại 2 mốc @media (1024px và 768px) dưới đây.
+   ========================================================================== */
+
+/* 1. MÀN HÌNH TABLET (<= 1024px) */
+@media (max-width: 1024px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split-7-5,
+  .split-4-8 {
+    grid-template-columns: 1fr;
+  }
+
+  .app-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+/* 2. MÀN HÌNH ĐIỆN THOẠI DI ĐỘNG (<= 768px) */
+@media (max-width: 768px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  /* Sidebar chuyển thành ngăn kéo đóng/mở trên Mobile */
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 270px;
+    z-index: 120;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: var(--shadow-md);
+  }
+
+  .sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 110;
+  }
+
+  .grid-4,
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .app-content,
+  .container {
+    padding: 16px 14px 36px;
+  }
+
+  .topbar {
+    padding: 10px 14px;
+  }
+
+  .hero-banner {
+    padding: 24px 18px;
+  }
+
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-bar input,
+  .filter-bar select,
+  .filter-bar .btn {
+    width: 100%;
+  }
+
+  .stepper {
+    flex-direction: column;
+  }
+}
