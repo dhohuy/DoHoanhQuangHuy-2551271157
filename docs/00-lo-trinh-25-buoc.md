@@ -22,10 +22,10 @@
 - [x] **11.** KĨ NĂNG TRUYỀN ĐẠT KIẾN THỨC — *4 cách: Bản đồ NV tương tác (`student-work-view`), Dàn ý từng bước (`student-outline`), Quiz kèm gợi ý phân tích (`student-quiz`), Phản hồi theo tiêu chí (`teacher-grading`); đã dựng bản mẫu tương tác `ban-mau-muc-11.html` (Chí Phèo)*
 - [-] **12.** (TÙY CHỌN NÂNG CAO) Ý TƯỞNG AI — *Tạm bỏ qua để tập trung phần cốt lõi trước (đã lưu sẵn bản nháp tham khảo `ban-mau-muc-12.html` nếu cần mở rộng sau)*
 - [x] **13.** Dữ liệu giả lập / API — *Đã tạo `data/db.json` (13 thực thể × 5–8 bản ghi = 78 bản ghi, đủ `id` & `timestamps`, khớp đúng tên trường mẫu Mục 13) + đặc tả tầng `api.js` kép (`JSON Server` + `LocalStorage` fallback) tại `docs/05-du-lieu-gia-lap-api-muc-13.md`*
-- [ ] **14.** GỢI Ý PROMPT CHO SINH VIÊN (dùng AI hiệu quả)
+- [x] **14.** GỢI Ý PROMPT CHO SINH VIÊN — *Đã thực thi & kiểm chứng prompt tạo `db.json` hợp lệ*
 
 ## Giai đoạn 3: Tổ chức nhóm, Quản lý dự án & Minh chứng (Kết hợp phần bạn tự thực hiện)
-- [ ] **15.** Phân công nhóm 3 sinh viên *(có thể hỗ trợ lập bảng phân chia module cân bằng)*
+- [x] **15.** Phân công nhóm 3 sinh viên — *Đã chốt phương án đóng gói tách bạch 3 phần (`SV1`: Khách + HS + Responsive; `SV2`: Giáo viên + Mock API/JS; `SV3`: Admin + Điều hướng/Bố cục/Trang dùng chung) khi hoàn thiện để 2 bạn còn lại dễ làm tiếp (`docs/06-prompt-va-phan-cong-nhom-muc-14-15.md`)*
 - [ ] **16.** Kho mã nguồn GitHub *(hỗ trợ chuẩn bị repo local, nhánh, hướng dẫn push)*
 - [ ] **17.** Bảng công việc Trello / Jira / Notion *(hỗ trợ xuất danh sách backlog/card)*
 - [ ] **18.** Video OBS giảng giải – Minh chứng chính *(viết code sạch, dễ hiểu kèm kịch bản/ghi chú giải thích luồng code cho bạn quay)*
