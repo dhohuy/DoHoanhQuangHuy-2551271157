@@ -34,7 +34,7 @@
 - [x] **21.** Khai báo công cụ hỗ trợ (AI Usage Disclosure) — *Đã hoàn thiện đầy đủ 8 mục bắt buộc tại `docs/ai-usage-report.md`*
 
 ## Giai đoạn 4: Kiểm soát MVP & Đối chiếu thang điểm đầu ra
-- [ ] **22.** Phạm vi sản phẩm tối thiểu (MVP)
-- [ ] **23.** Tiêu chí duyệt đề
-- [ ] **24.** Đánh giá – Thang điểm gợi ý
+- [x] **22.** Phạm vi sản phẩm tối thiểu (MVP) — *Cam kết 100% mục Bắt buộc + 100% mục Nên có (Biểu đồ Dashboard, Toast, Rỗng/Tải/Lỗi, Component & Token, Chế độ Tối/Sáng) + cỡ chữ đọc cá nhân hóa*
+- [x] **23.** Tiêu chí duyệt đề — *Chuỗi 13 mắt xích: Ngữ cảnh → Vấn đề → Mục tiêu → Vai trò → Màn hình → Bản mô phỏng → Công việc → Nhánh → Commit → PR → Video OBS → Làm lại được → Sản phẩm*
+- [x] **24.** Đánh giá – Thang điểm gợi ý — *Nghiệp vụ & FE (30%) + Truyền đạt trực quan Mục 11 (25%) + Video OBS & Làm lại (30%) + Git/Trello/AI Disclosure (15%)*
 - [ ] **25.** Chuẩn đầu ra mong đợi
