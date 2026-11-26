@@ -1,0 +1,12 @@
+# Liên kết Thiết kế Giao diện — VănFlow (CSE122)
+
+Link Figma / Canva chính thức của nhóm:
+- Link xem (View): [Điền link Figma hoặc Canva của nhóm tại đây trước khi nộp]
+
+Danh mục các bản thiết kế bắt buộc kiểm tra trên Figma / Canva (xuất ảnh PNG/JPG lưu vào thư mục `design/mockups/`):
+1. Sơ đồ trang (Sitemap) & Luồng người dùng tổng quát (User Flow)
+2. Bảng hướng dẫn thành phần tối thiểu (Mini Style Guide: Màu sắc, Font chữ, Nút bấm, Badge 10 trạng thái, Thẻ Card, Bảng, Form + lỗi Validation)
+3. Thiết kế 3 trạng thái dùng chung: Đang tải (Skeleton/Spinner) · Rỗng (Empty State) · Lỗi (Error Banner + nút Thử lại)
+4. Wireframe & Mockup Desktop (1440px) + Mobile Responsive (375px) cho cụm Khách & Học sinh (SV1)
+5. Wireframe & Mockup Desktop (1440px) + Mobile Responsive (375px) cho cụm Giáo viên (SV2)
+6. Wireframe & Mockup Desktop (1440px) + Mobile Responsive (375px) cho cụm Quản trị viên & Trang dùng chung (SV3)

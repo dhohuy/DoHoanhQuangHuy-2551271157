@@ -29,9 +29,9 @@
 - [x] **16.** Kho mã nguồn GitHub — *Đã chuẩn hóa nhánh `main` & `dev`, tạo `.github/pull_request_template.md`, áp dụng Conventional Commits (`feat:`, `fix:`, `style:`, `refactor:`, `docs:`)*
 - [x] **17.** Bảng công việc Trello / Jira / Notion — *Đã lập sẵn bảng 24 Task (`TASK-01`–`TASK-24`) đủ 5 cột, 7 trường cho `SV1`/`SV2`/`SV3` tại `docs/07-github-trello-obs-muc-16-18.md`*
 - [x] **18.** Video OBS giảng giải – Minh chứng chính — *Đã lập kịch bản khung 7 bước bắt buộc (có sửa nhỏ tại chỗ + commit trực tiếp + làm lại thao tác) và chuẩn hóa tên file `.mp4`*
-- [ ] **19.** Figma / Canva *(hỗ trợ hệ thống màu sắc, typography, layout spec đồng bộ với code)*
-- [ ] **20.** Cấu trúc kho mã nguồn gợi ý
-- [ ] **21.** Khai báo công cụ hỗ trợ (AI Usage Disclosure)
+- [x] **19.** Figma / Canva — *Đã lập Sitemap, User Flow, Mini Component Guide, chuẩn Responsive & 3 trạng thái Tải/Rỗng/Lỗi tại `design/design-system-and-sitemap.md` + khung `design/figma-link.txt`*
+- [x] **20.** Cấu trúc kho mã nguồn gợi ý — *Đã dựng đúng 100% cây thư mục chuẩn (`docs/`, `design/`, `pages/`, `assets/`, `css/`, `js/modules/`, `db.json` tại gốc dự án)*
+- [x] **21.** Khai báo công cụ hỗ trợ (AI Usage Disclosure) — *Đã hoàn thiện đầy đủ 8 mục bắt buộc tại `docs/ai-usage-report.md`*
 
 ## Giai đoạn 4: Kiểm soát MVP & Đối chiếu thang điểm đầu ra
 - [ ] **22.** Phạm vi sản phẩm tối thiểu (MVP)
