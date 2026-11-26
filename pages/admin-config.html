@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cấu hình Hệ thống, Thể loại & Chủ đề — VănFlow</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
+  <div class="app-layout">
+    <aside id="appSidebar" class="sidebar"></aside>
+    <div class="app-main-wrap">
+      <header id="appTopbar" class="topbar"></header>
+      <main id="mainContent" class="app-content">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" class="tab-btn is-active" data-cfgtab="genres">🏷️ 1. Thể loại văn học</button>
+          <button type="button" role="tab" class="tab-btn" data-cfgtab="topics">📑 2. Chủ đề chương trình</button>
+          <button type="button" role="tab" class="tab-btn" data-cfgtab="settings">⚙️ 3. Tham số Cấu hình chung</button>
+        </div>
+
+        <div id="adminConfigHost"></div>
+      </main>
+      <footer id="appFooter" class="app-footer"></footer>
+    </div>
+  </div>
+
+  <script src="../assets/data/seed-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/modules/admin-config.js"></script>
+</body>
+</html>
