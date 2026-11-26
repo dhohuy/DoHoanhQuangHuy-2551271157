@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bảng điều khiển Giáo viên — VănFlow</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
+  <div class="app-layout">
+    <aside id="appSidebar" class="sidebar"></aside>
+    <div class="app-main-wrap">
+      <header id="appTopbar" class="topbar"></header>
+      <main id="mainContent" class="app-content">
+        <section id="teacherKpis" class="grid-4 mb-3" aria-label="Thống kê tổng quan lớp học"></section>
+
+        <div class="split-7-5">
+          <section class="card" aria-labelledby="stuTableTitle">
+            <div class="card__header">
+              <h2 id="stuTableTitle" class="card__title">Danh sách Học sinh &amp; Điểm viết trung bình</h2>
+              <div class="flex-gap">
+                <select id="classFilterSelect" class="form-control" style="width:auto;" aria-label="Lọc theo lớp">
+                  <option value="all">Tất cả các lớp</option>
+                </select>
+                <select id="sortScoreSelect" class="form-control" style="width:auto;" aria-label="Sắp xếp theo điểm">
+                  <option value="desc">Điểm TB: Cao → Thấp</option>
+                  <option value="asc">Điểm TB: Thấp → Cao</option>
+                </select>
+                <button type="button" id="toggleViewModeBtn" class="btn btn--sm">Chế độ: Bảng</button>
+              </div>
+            </div>
+            <div id="teacherStudentListHost"></div>
+          </section>
+
+          <aside style="display:flex; flex-direction:column; gap:18px;">
+            <section class="card" aria-labelledby="pendingSubTitle">
+              <div class="card__header">
+                <h2 id="pendingSubTitle" class="card__title">Bài nộp đang chờ chấm</h2>
+                <a href="teacher-grading.html" class="btn btn--primary btn--sm">Vào chấm ngay</a>
+              </div>
+              <div id="pendingSubmissionsHost"></div>
+            </section>
+
+            <section class="card" aria-labelledby="distChartTitle">
+              <h2 id="distChartTitle" class="card__title mb-2">Phân bố kết quả bài viết</h2>
+              <div id="gradeDistBars"></div>
+            </section>
+          </aside>
+        </div>
+      </main>
+      <footer id="appFooter" class="app-footer"></footer>
+    </div>
+  </div>
+
+  <script src="../assets/data/seed-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/modules/teacher-dashboard.js"></script>
+</body>
+</html>
