@@ -26,9 +26,9 @@
 
 ## Giai đoạn 3: Tổ chức nhóm, Quản lý dự án & Minh chứng (Kết hợp phần bạn tự thực hiện)
 - [x] **15.** Phân công nhóm 3 sinh viên — *Đã chốt phương án đóng gói tách bạch 3 phần (`SV1`: Khách + HS + Responsive; `SV2`: Giáo viên + Mock API/JS; `SV3`: Admin + Điều hướng/Bố cục/Trang dùng chung) khi hoàn thiện để 2 bạn còn lại dễ làm tiếp (`docs/06-prompt-va-phan-cong-nhom-muc-14-15.md`)*
-- [ ] **16.** Kho mã nguồn GitHub *(hỗ trợ chuẩn bị repo local, nhánh, hướng dẫn push)*
-- [ ] **17.** Bảng công việc Trello / Jira / Notion *(hỗ trợ xuất danh sách backlog/card)*
-- [ ] **18.** Video OBS giảng giải – Minh chứng chính *(viết code sạch, dễ hiểu kèm kịch bản/ghi chú giải thích luồng code cho bạn quay)*
+- [x] **16.** Kho mã nguồn GitHub — *Đã chuẩn hóa nhánh `main` & `dev`, tạo `.github/pull_request_template.md`, áp dụng Conventional Commits (`feat:`, `fix:`, `style:`, `refactor:`, `docs:`)*
+- [x] **17.** Bảng công việc Trello / Jira / Notion — *Đã lập sẵn bảng 24 Task (`TASK-01`–`TASK-24`) đủ 5 cột, 7 trường cho `SV1`/`SV2`/`SV3` tại `docs/07-github-trello-obs-muc-16-18.md`*
+- [x] **18.** Video OBS giảng giải – Minh chứng chính — *Đã lập kịch bản khung 7 bước bắt buộc (có sửa nhỏ tại chỗ + commit trực tiếp + làm lại thao tác) và chuẩn hóa tên file `.mp4`*
 - [ ] **19.** Figma / Canva *(hỗ trợ hệ thống màu sắc, typography, layout spec đồng bộ với code)*
 - [ ] **20.** Cấu trúc kho mã nguồn gợi ý
 - [ ] **21.** Khai báo công cụ hỗ trợ (AI Usage Disclosure)
