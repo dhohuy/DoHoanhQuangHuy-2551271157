@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký tài khoản — VănFlow</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div id="guestHeader"></div>
+
+  <main id="mainContent" class="container" style="max-width:640px;">
+    <section class="card" aria-labelledby="registerTitle">
+      <h1 id="registerTitle" style="margin-bottom:6px;">Đăng ký tài khoản VănFlow</h1>
+      <p class="text-muted text-sm mb-3">
+        Tạo tài khoản Học sinh để kích hoạt ngay, hoặc đăng ký tài khoản Giáo viên (sẽ qua bước Quản trị viên phê duyệt).
+      </p>
+
+      <div id="registerSuccessBox" hidden></div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-group">
+          <label for="regRole" class="form-label">Bạn đăng ký với vai trò nào? *</label>
+          <select id="regRole" name="role" class="form-control">
+            <option value="student">Học sinh THPT (Kích hoạt ngay)</option>
+            <option value="teacher">Giáo viên Ngữ văn (Chờ Quản trị viên duyệt)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="regName" class="form-label">Họ và tên *</label>
+          <input type="text" id="regName" name="name" class="form-control" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh">
+        </div>
+
+        <div class="form-group">
+          <label for="regEmail" class="form-label">Địa chỉ Email *</label>
+          <input type="email" id="regEmail" name="email" class="form-control" autocomplete="email" placeholder="tenban@vanflow.edu.vn">
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group" id="classGroup">
+            <label for="regClass" class="form-label">Lớp học *</label>
+            <select id="regClass" name="class" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label for="regSchool" class="form-label" id="schoolLabel">Trường THPT</label>
+            <input type="text" id="regSchool" name="school" class="form-control" value="THPT Chu Văn An" placeholder="Tên trường hoặc tổ chuyên môn">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="regPassword" class="form-label">Mật khẩu (tối thiểu 8 ký tự) *</label>
+            <input type="password" id="regPassword" name="password" class="form-control" autocomplete="new-password" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label for="regConfirm" class="form-label">Xác nhận mật khẩu *</label>
+            <input type="password" id="regConfirm" name="confirmPassword" class="form-control" autocomplete="new-password" placeholder="••••••••">
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <label class="text-sm" style="cursor:pointer;">
+            <input type="checkbox" id="togglePwdCheck"> Hiện mật khẩu
+          </label>
+        </div>
+
+        <div id="teacherPendingNotice" class="filter-bar text-sm" hidden>
+          ℹ️ <strong>Lưu ý dành cho Giáo viên:</strong> Sau khi gửi đăng ký, tài khoản sẽ ở trạng thái <strong>Chờ duyệt</strong>. Quản trị viên sẽ kiểm tra và kích hoạt trong màn hình Quản lý tài khoản.
+        </div>
+
+        <button type="submit" id="regSubmitBtn" class="btn btn--primary" style="width:100%;">Đăng ký tài khoản</button>
+      </form>
+
+      <p class="text-sm text-muted mt-3" style="text-align:center;">
+        Đã có tài khoản? <a href="login.html"><strong>Đăng nhập ngay</strong></a>
+      </p>
+    </section>
+  </main>
+
+  <div id="guestFooter"></div>
+
+  <script src="../assets/data/seed-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/modules/register.js"></script>
+</body>
+</html>
