@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Minh họa Tấm Cám: Hoa sen, quả thị vàng và không gian cổ tích dân gian">
+  <defs>
+    <linearGradient id="bgTC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FCF9F2"/>
+      <stop offset="65%" stop-color="#F1E5CE"/>
+      <stop offset="100%" stop-color="#DECAA5"/>
+    </linearGradient>
+    <radialGradient id="thiGold" cx="42%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#FCE38A"/>
+      <stop offset="65%" stop-color="#D99B26"/>
+      <stop offset="100%" stop-color="#9A5B13"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bgTC)"/>
+  <rect x="14" y="14" width="612" height="372" rx="10" fill="none" stroke="#8C2D19" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Mái đình cổ tích mờ phía xa -->
+  <path d="M56 194 Q146 154 236 194 L218 206 H74 Z" fill="#8C2D19" opacity="0.22"/>
+  <!-- Cành thị vươn ra với quả thị vàng thơm -->
+  <path d="M14 96 Q142 80 264 114 T446 92" fill="none" stroke="#5C3D2E" stroke-width="4" stroke-linecap="round"/>
+  <path d="M226 106 C204 82 214 66 238 72 C242 86 238 98 226 106 Z" fill="#4A5D4E"/>
+  <path d="M358 100 C376 74 398 74 402 92 C388 102 374 106 358 100 Z" fill="#4A5D4E"/>
+  <!-- Quả thị vàng tròn đầy -->
+  <circle cx="316" cy="158" r="46" fill="url(#thiGold)" stroke="#5C3D2E" stroke-width="2"/>
+  <path d="M298 114 Q316 124 334 114" fill="none" stroke="#4A5D4E" stroke-width="4" stroke-linecap="round"/>
+  <line x1="316" y1="98" x2="316" y2="115" stroke="#5C3D2E" stroke-width="3.5"/>
+  <!-- Đóa hoa sen vươn lên từ mặt hồ -->
+  <g transform="translate(360, 174)">
+    <path d="M110 26 C126 54 128 84 110 112 C92 84 94 54 110 26 Z" fill="#C95944" stroke="#8C2D19" stroke-width="1.6"/>
+    <path d="M108 110 C78 90 66 64 72 40 C92 54 104 80 108 110 Z" fill="#DA7D6A" stroke="#8C2D19" stroke-width="1.5"/>
+    <path d="M112 110 C142 90 154 64 148 40 C128 54 116 80 112 110 Z" fill="#DA7D6A" stroke="#8C2D19" stroke-width="1.5"/>
+    <ellipse cx="110" cy="118" rx="68" ry="11" fill="#4A5D4E" opacity="0.65"/>
+  </g>
+  <!-- Gợn nước mặt giếng/hồ -->
+  <path d="M84 294 Q210 282 336 294 T562 292" fill="none" stroke="#4A5D4E" stroke-opacity="0.4" stroke-width="2"/>
+  <!-- Chú thích -->
+  <rect x="34" y="318" width="572" height="50" rx="8" fill="#3B261D" fill-opacity="0.92"/>
+  <text x="54" y="341" fill="#FCF9F2" font-family="Cambria, 'Times New Roman', serif" font-size="16" font-weight="700">Tấm Cám — Quả thị thơm &amp; Khát vọng “Ở hiền gặp lành” (Ngữ văn 10)</text>
+  <text x="54" y="359" fill="#E6DAC3" font-family="Arial, Helvetica, sans-serif" font-size="12">Biểu tượng hóa thân kiên cường của cái thiện trong kho tàng truyện cổ tích dân gian</text>
+</svg>

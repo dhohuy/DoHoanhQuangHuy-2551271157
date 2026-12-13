@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Minh họa Vợ chồng A Phủ: Đêm đông ngọn lửa và khoảnh khắc cắt dây cởi trói">
+  <defs>
+    <linearGradient id="bgAP2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1410"/>
+      <stop offset="65%" stop-color="#3B261D"/>
+      <stop offset="100%" stop-color="#5C2617"/>
+    </linearGradient>
+    <radialGradient id="fireGlow" cx="50%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#F6C453" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#B8431D" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#1E1410" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bgAP2)"/>
+  <rect x="14" y="14" width="612" height="372" rx="10" fill="none" stroke="#C89B3C" stroke-opacity="0.5" stroke-width="1.5"/>
+  <!-- Vầng sáng bếp lửa đêm đông -->
+  <circle cx="240" cy="238" r="175" fill="url(#fireGlow)"/>
+  <!-- Ngọn lửa bập bùng -->
+  <path d="M240 132 C275 182 292 220 278 266 C268 292 212 292 202 266 C188 222 205 182 240 132 Z" fill="#C94B20"/>
+  <path d="M240 168 C262 204 270 232 260 264 C252 280 228 280 220 264 C210 232 218 204 240 168 Z" fill="#F2B84B"/>
+  <path d="M240 205 C252 228 254 246 248 262 C244 270 236 270 232 262 C226 246 228 228 240 205 Z" fill="#FCF9F2"/>
+  <!-- Củi cháy -->
+  <path d="M180 282 L302 262 M186 262 L296 284" stroke="#261C15" stroke-width="9" stroke-linecap="round"/>
+  <!-- Cột gỗ & Dây mây bị cắt đứt giải phóng -->
+  <rect x="448" y="64" width="28" height="236" rx="4" fill="#4A2E22" stroke="#C89B3C" stroke-opacity="0.4"/>
+  <!-- Vòng dây đứt thành hai mảnh -->
+  <path d="M438 148 Q462 138 486 150 M436 168 Q458 158 476 166" fill="none" stroke="#E2C792" stroke-width="4" stroke-linecap="round"/>
+  <path d="M434 192 Q410 218 394 236 M484 188 Q506 212 522 228" fill="none" stroke="#E2C792" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="10 4"/>
+  <!-- Lưỡi dao nhỏ sáng ánh lửa -->
+  <path d="M360 156 L422 174 L412 184 L356 166 Z" fill="#FCF9F2" stroke="#8C2D19" stroke-width="1.5"/>
+  <rect x="330" y="152" width="32" height="10" rx="3" transform="rotate(16 346 157)" fill="#6B3E26"/>
+  <!-- Chú thích -->
+  <rect x="34" y="318" width="572" height="50" rx="8" fill="#1A1412" fill-opacity="0.82" stroke="#C89B3C" stroke-opacity="0.45"/>
+  <text x="54" y="341" fill="#FCF9F2" font-family="Cambria, 'Times New Roman', serif" font-size="16" font-weight="700">Vợ chồng A Phủ — Đêm đông cắt dây cởi trói</text>
+  <text x="54" y="359" fill="#E6DAC3" font-family="Arial, Helvetica, sans-serif" font-size="12">Ánh lửa bếp thắp sáng lòng đồng cảm giai cấp và hành động tự giải phóng</text>
+</svg>

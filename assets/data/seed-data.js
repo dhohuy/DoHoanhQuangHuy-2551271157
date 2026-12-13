@@ -1,4 +1,8 @@
-// Du lieu khoi tao dong bo tu db.json (dung khi mo file tinh hoac chua bat JSON Server)
+/* ==========================================================================
+   VĂNFLOW — DỮ LIỆU KHỞI TẠO OFFLINE 100% (assets/data/seed-data.js)
+   Đồng bộ nguyên bản từ db.json để ứng dụng chạy mượt cả khi mở file://
+   hoặc triển khai tĩnh lên GitHub Pages mà không cần bật JSON Server.
+   ========================================================================== */
 window.VANFLOW_SEED_DB = {
   "users": [
     {
@@ -59,7 +63,7 @@ window.VANFLOW_SEED_DB = {
       "email": "nguyenthuha@vanflow.edu.vn",
       "password": "password123",
       "role": "teacher",
-      "class": "11A2",
+      "class": "10A1",
       "school": "THPT Nguyễn Gia Thiều",
       "essayAvg": 0,
       "status": "pending",
@@ -76,7 +80,7 @@ window.VANFLOW_SEED_DB = {
       "school": "THPT Tự Do",
       "essayAvg": 0,
       "status": "rejected",
-      "rejectReason": "Chưa cung cấp thông tin tổ chuyên môn xác thực.",
+      "rejectReason": "Chưa cung cấp thông tin tổ chuyên môn Ngữ văn xác thực.",
       "createdAt": "2026-11-15T13:45:00.000Z",
       "updatedAt": "2026-11-16T08:30:00.000Z"
     },
@@ -127,9 +131,9 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 4,
-      "name": "Tùy bút & Bút ký",
-      "slug": "tuy-but-but-ky",
-      "description": "Ghi chép sự thật đời sống giàu chất suy tư, liên tưởng tài hoa.",
+      "name": "Văn chính luận cổ",
+      "slug": "van-chinh-luan-co",
+      "description": "Chiếu, hịch, cáo bàn việc nước với lập luận đanh thép và khí phách sử thi.",
       "order": 4,
       "status": "visible",
       "createdAt": "2026-09-01T08:15:00.000Z",
@@ -137,9 +141,9 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 5,
-      "name": "Truyện thơ Nôm",
-      "slug": "truyen-tho-nom",
-      "description": "Tự sự bằng thơ viết bằng chữ Nôm tiêu biểu của văn học trung đại.",
+      "name": "Truyện cổ tích dân gian",
+      "slug": "truyen-co-tich-dan-gian",
+      "description": "Kho tàng tự sự dân gian giàu yếu tố kỳ ảo và triết lý ở hiền gặp lành.",
       "order": 5,
       "status": "visible",
       "createdAt": "2026-09-01T08:20:00.000Z",
@@ -147,9 +151,9 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 6,
-      "name": "Văn chính luận cổ",
-      "slug": "van-chinh-luan-co",
-      "description": "Chiếu, hịch, cáo bàn việc nước với lập luận đanh thép.",
+      "name": "Tùy bút & Bút ký",
+      "slug": "tuy-but-but-ky",
+      "description": "Ghi chép sự thật đời sống giàu chất suy tư, liên tưởng tài hoa.",
       "order": 6,
       "status": "archived",
       "createdAt": "2026-09-01T08:25:00.000Z",
@@ -186,8 +190,8 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 4,
-      "genreId": 2,
-      "name": "Vẻ đẹp tâm hồn người phụ nữ trong tình yêu",
+      "genreId": 4,
+      "name": "Tư tưởng nhân nghĩa và hào khí độc lập dân tộc",
       "order": 4,
       "status": "visible",
       "createdAt": "2026-09-02T08:30:00.000Z",
@@ -195,8 +199,8 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 5,
-      "genreId": 3,
-      "name": "Triết lý nhân sinh về sự thống nhất tâm hồn và thể xác",
+      "genreId": 5,
+      "name": "Mâu thuẫn thiện – ác và ước mơ công lý trong truyện dân gian",
       "order": 5,
       "status": "visible",
       "createdAt": "2026-09-02T08:40:00.000Z",
@@ -204,8 +208,8 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 6,
-      "genreId": 4,
-      "name": "Vẻ đẹp thiên nhiên Tây Bắc và chất vàng mười tâm hồn",
+      "genreId": 3,
+      "name": "Triết lý nhân sinh về sự thống nhất tâm hồn và thể xác",
       "order": 6,
       "status": "archived",
       "createdAt": "2026-09-02T08:50:00.000Z",
@@ -219,10 +223,17 @@ window.VANFLOW_SEED_DB = {
       "topicId": 1,
       "title": "Vợ chồng A Phủ",
       "author": "Tô Hoài",
-      "summary": "Hành trình từ cam chịu nô lệ đến sự trỗi dậy mãnh liệt của sức sống tiềm tàng nơi cô gái Mèo Mị và chàng trai A Phủ giữa núi rừng Tây Bắc.",
-      "content": "Ai ở xa về, có việc vào nhà thống lí Pá Tra thường trông thấy có một cô con gái ngồi quay sợi gai bên tảng đá trước cửa, cạnh tàu ngựa. Lúc nào cũng vậy, dù quay sợi, thái cỏ ngựa, dệt vải, chẻ củi hay đi cõng nước dưới khe suối lên, cô ấy cũng cúi mặt, mặt buồn rười rượi...",
-      "theme": "Số phận và khát vọng sống",
       "gradeLevel": 12,
+      "curriculumTrack": "Đọc hiểu",
+      "era": "Văn học kháng chiến",
+      "coverImage": "assets/images/gallery/work-a-phu-spring-night.svg",
+      "featuredQuote": {
+        "text": "Mị trẻ lắm. Mị vẫn còn trẻ. Mị muốn đi chơi. Bao nhiêu người có chồng cũng đi chơi ngày Tết.",
+        "source": "Tô Hoài — Vợ chồng A Phủ (Đêm tình mùa xuân)"
+      },
+      "summary": "Hành trình từ cam chịu nô lệ đến sự trỗi dậy mãnh liệt của sức sống tiềm tàng nơi cô gái Mèo Mị và chàng trai A Phủ giữa núi rừng Tây Bắc.",
+      "content": "Ai ở xa về, có việc vào nhà thống lí Pá Tra thường trông thấy có một cô con gái ngồi quay sợi gai bên tảng đá trước cửa, cạnh tàu ngựa. Lúc nào cũng vậy, dù quay sợi, thái cỏ ngựa, dệt vải, chẻ củi hay đi cõng nước dưới khe suối lên, cô ấy cũng cúi mặt, mặt buồn rười rượi.\n\nNhưng đêm tình mùa xuân ở Hồng Ngài đã đánh thức tất cả. Ngoài đầu núi đã có tiếng ai thổi sáo rủ bạn đi chơi. Mị nghe tiếng sáo vọng lại, thiết tha bổi hổi. Mị ngồi nhẩm thầm bài hát của người đang thổi. Tai Mị văng vẳng tiếng sáo gọi bạn đầu làng. Ngày trước Mị thổi sáo giỏi, mùa xuân này Mị uống rượu bên bếp và thổi sáo.\n\nĐêm đông trên núi cao dài và buồn, Mị vẫn trở dậy thổi lửa hơ tay. Đúng lúc ấy Mị lé mắt trông sang, thấy hai mắt A Phủ cũng vừa mở, một dòng nước mắt lấp lánh bò xuống hai hõm má đã xám đen lại. Nhìn thấy tình cảnh như thế, Mị chợt nhớ lại đêm năm trước A Sử trói Mị. Mị rút con dao nhỏ cắt lúa, cắt nút dây mây cởi trói cho A Phủ rồi vụt chạy theo anh rời khỏi Hồng Ngài.",
+      "theme": "Số phận và khát vọng sống",
       "featured": true,
       "createdBy": 2,
       "status": "published",
@@ -235,10 +246,17 @@ window.VANFLOW_SEED_DB = {
       "topicId": 2,
       "title": "Chí Phèo",
       "author": "Nam Cao",
-      "summary": "Bi kịch người nông dân lương thiện bị xã hội thực dân nửa phong kiến đẩy vào con đường lưu manh hóa và bị cự tuyệt quyền làm người.",
-      "content": "Hắn vừa đi vừa chửi. Bao giờ cũng thế, cứ rượu xong là hắn chửi. Bắt đầu hắn chửi trời. Có hề gì? Trời có của riêng nhà nào? Rồi hắn chửi đời...",
-      "theme": "Bi kịch tha hóa và khát vọng lương thiện",
       "gradeLevel": 11,
+      "curriculumTrack": "Nghị luận văn học",
+      "era": "Văn học hiện đại 1930–1945",
+      "coverImage": "assets/images/gallery/work-chi-pheo-onion-porridge.svg",
+      "featuredQuote": {
+        "text": "Tao muốn làm người lương thiện!... Không được! Ai cho tao lương thiện? Làm thế nào cho mất được những vết mảnh chai trên mặt này?",
+        "source": "Nam Cao — Chí Phèo"
+      },
+      "summary": "Bi kịch người nông dân lương thiện bị xã hội thực dân nửa phong kiến đẩy vào con đường lưu manh hóa và bị cự tuyệt quyền làm người.",
+      "content": "Hắn vừa đi vừa chửi. Bao giờ cũng thế, cứ rượu xong là hắn chửi. Bắt đầu hắn chửi trời. Có hề gì? Trời có của riêng nhà nào? Rồi hắn chửi đời. Thế cũng chẳng sao: đời là tất cả nhưng chẳng là ai.\n\nSáng hôm sau, khi tỉnh rượu sau cuộc gặp gỡ với Thị Nở, lần đầu tiên từ khi ra tù Chí Phèo nghe thấy tiếng chim hót ngoài kia vui vẻ quá, tiếng cười nói của những người đi chợ, tiếng anh thuyền chài gõ mái chèo đuổi cá. Những âm thanh quen thuộc ấy hôm nào chả có nhưng hôm nay hắn mới nghe thấy.\n\nKhi Thị Nở bưng bát cháo hành bốc khói sang, Chí Phèo ngạc nhiên rồi mắt hình như ươn ướt. Bởi vì đây là lần thứ nhất hắn được một người đàn bà cho. Hắn thèm lương thiện, hắn muốn làm hòa với mọi người biết bao. Thế nhưng lời ngăn cấm của bà cô Thị Nở đã đóng sập cánh cửa duy nhất trở về làm người của hắn.",
+      "theme": "Bi kịch tha hóa và khát vọng lương thiện",
       "featured": true,
       "createdBy": 2,
       "status": "published",
@@ -251,10 +269,17 @@ window.VANFLOW_SEED_DB = {
       "topicId": 1,
       "title": "Vợ nhặt",
       "author": "Kim Lân",
-      "summary": "Giữa thảm cảnh nạn đói năm 1945, anh cu Tràng nghèo khổ tình cờ nhặt được vợ, thắp lên tình người ấm áp và niềm tin hướng về tương lai.",
-      "content": "Cái xóm ngụ cư tồi tàn ấy mỗi chiều lại xôn xao lên một lúc. Nhưng chiều nay người trong xóm ngạc nhiên nhìn Tràng đi về cùng một người đàn bà lạ...",
-      "theme": "Tình người và niềm tin vào sự sống trong nạn đói",
       "gradeLevel": 12,
+      "curriculumTrack": "Nghị luận văn học",
+      "era": "Văn học hiện đại 1945–1975",
+      "coverImage": "assets/images/gallery/work-picked-wife-famine-meal.svg",
+      "featuredQuote": {
+        "text": "Chè khoán đây, ngon đáo để cơ. — Bà cụ Tứ lễ mễ bưng ra một nồi khói bốc lên nghi ngút, miệng cười nhưng hai con mắt rưng rưng.",
+        "source": "Kim Lân — Vợ nhặt"
+      },
+      "summary": "Giữa thảm cảnh nạn đói năm 1945, anh cu Tràng nghèo khổ tình cờ nhặt được vợ, thắp lên tình người ấm áp và niềm tin hướng về tương lai.",
+      "content": "Cái xóm ngụ cư tồi tàn ấy mỗi chiều lại xôn xao lên một lúc. Nhưng chiều nay người trong xóm ngạc nhiên nhìn Tràng đi về cùng một người đàn bà lạ. Tràng cũng chẳng hiểu sao giữa lúc người chết như ngả rạ, chỉ mấy câu hò đẩy xe bò và bốn bát bánh đúc mà thị theo không về làm vợ.\n\nSáng hôm sau, mặt trời lên bằng con sào, Tràng mới trở dậy. Trong người êm ái lửng lơ như vừa ở trong giấc mơ đi ra. Ngoài sân, người vợ mới đang quét tước sân vườn gọn gàng, quần áo phơi ngay ngắn. Bữa cơm đón nàng dâu mới chỉ có niêu cháo loãng, đĩa muối và nồi cháo cám mà bà cụ Tứ trìu mến gọi là 'chè khoán'.\n\nTrong bữa cơm đắng chát ấy, tiếng trống thúc thuế vang lên dồn dập. Người vợ kể chuyện trên mạn Thái Nguyên, Bắc Giang người ta không chịu đóng thuế nữa mà phá kho thóc Nhật chia cho người đói. Trong óc Tràng vẫn thấy đám người đói và lá cờ đỏ bay phấp phới.",
+      "theme": "Tình người và niềm tin vào sự sống trong nạn đói",
       "featured": true,
       "createdBy": 2,
       "status": "published",
@@ -267,10 +292,17 @@ window.VANFLOW_SEED_DB = {
       "topicId": 3,
       "title": "Tây Tiến",
       "author": "Quang Dũng",
-      "summary": "Bức tranh thiên nhiên Tây Bắc hùng vĩ, thơ mộng hòa quyện cùng tượng đài người lính Tây Tiến hào hoa, bi tráng.",
-      "content": "Sông Mã xa rồi Tây Tiến ơi! Nhớ về rừng núi, nhớ chơi vơi. Sài Khao sương lấp đoàn quân mỏi, Mường Lát hoa về trong đêm hơi...",
-      "theme": "Nỗi nhớ Tây Bắc và vẻ đẹp bi tráng của người lính",
       "gradeLevel": 12,
+      "curriculumTrack": "Đọc hiểu",
+      "era": "Văn học kháng chiến",
+      "coverImage": "assets/images/gallery/work-tay-tien-ma-river.svg",
+      "featuredQuote": {
+        "text": "Chiến trường đi chẳng tiếc đời xanh\nÁo bào thay chiếu anh về đất\nSông Mã gầm lên khúc độc hành.",
+        "source": "Quang Dũng — Tây Tiến (1948)"
+      },
+      "summary": "Bức tranh thiên nhiên Tây Bắc hùng vĩ, thơ mộng hòa quyện cùng tượng đài người lính Tây Tiến hào hoa, bi tráng.",
+      "content": "Sông Mã xa rồi Tây Tiến ơi!\nNhớ về rừng núi, nhớ chơi vơi\nSài Khao sương lấp đoàn quân mỏi\nMường Lát hoa về trong đêm hơi.\n\nTây Tiến đoàn binh không mọc tóc\nQuân xanh màu lá dữ oai hùm\nMắt trừng gửi mộng qua biên giới\nĐêm mơ Hà Nội dáng kiều thơm.\n\nRải rác biên cương mồ viễn xứ\nChiến trường đi chẳng tiếc đời xanh\nÁo bào thay chiếu anh về đất\nSông Mã gầm lên khúc độc hành.",
+      "theme": "Nỗi nhớ Tây Bắc và vẻ đẹp bi tráng của người lính",
       "featured": false,
       "createdBy": 2,
       "status": "published",
@@ -279,14 +311,67 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 5,
-      "genreId": 2,
+      "genreId": 4,
       "topicId": 4,
+      "title": "Bình Ngô đại cáo",
+      "author": "Nguyễn Trãi",
+      "gradeLevel": 10,
+      "curriculumTrack": "Soạn bài",
+      "era": "Văn học trung đại",
+      "coverImage": "assets/images/gallery/work-binh-ngo-imperial-scroll.svg",
+      "featuredQuote": {
+        "text": "Việc nhân nghĩa cốt ở yên dân,\nQuân điếu phạt trước lo trừ bạo.\nNhư nước Đại Việt ta từ trước,\nVốn xưng nền văn hiến đã lâu.",
+        "source": "Nguyễn Trãi — Bình Ngô đại cáo (1428)"
+      },
+      "summary": "Bản tuyên ngôn độc lập bất hủ tổng kết cuộc khởi nghĩa Lam Sơn hào hùng, khẳng định chân lý chủ quyền Đại Việt và tư tưởng nhân nghĩa vì dân.",
+      "content": "Từng nghe: Việc nhân nghĩa cốt ở yên dân, Quân điếu phạt trước lo trừ bạo.\n\nNhư nước Đại Việt ta từ trước, Vốn xưng nền văn hiến đã lâu. Núi sông bờ cõi đã chia, Phong tục Bắc Nam cũng khác. Từ Triệu, Đinh, Lý, Trần bao đời gây nền độc lập; Cùng Hán, Đường, Tống, Nguyên mỗi bên xưng đế một phương. Tuy mạnh yếu từng lúc khác nhau, Song hào kiệt đời nào cũng có.\n\nĐem đại nghĩa để thắng hung tàn, Lấy chí nhân để thay cường bạo. Xã tắc từ đây vững bền, Giang sơn từ đây đổi mới. Kiền khôn bĩ rồi lại thái, Nhật nguyệt hối rồi lại minh. Ngàn năm vết nhục nhã sạch làu, Muôn thuở nền thái bình vững chắc.",
+      "theme": "Tư tưởng nhân nghĩa và tuyên ngôn độc lập dân tộc",
+      "featured": true,
+      "createdBy": 2,
+      "status": "published",
+      "createdAt": "2026-09-22T08:00:00.000Z",
+      "updatedAt": "2026-11-16T09:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "genreId": 5,
+      "topicId": 5,
+      "title": "Tấm Cám (Trích đoạn)",
+      "author": "Văn học dân gian Việt Nam",
+      "gradeLevel": 10,
+      "curriculumTrack": "Soạn bài",
+      "era": "Văn học dân gian",
+      "coverImage": "assets/images/gallery/work-tam-cam-lotus-pond.svg",
+      "featuredQuote": {
+        "text": "Thị ơi thị rụng bị bà,\nBà để bà ngửi chứ bà không ăn.",
+        "source": "Truyện cổ tích Tấm Cám — Kho tàng Văn học dân gian"
+      },
+      "summary": "Truyện cổ tích thần kỳ tiêu biểu khắc họa cuộc đấu tranh bền bỉ giữa cái thiện và cái ác qua chuỗi hóa thân kỳ diệu của cô Tấm.",
+      "content": "Ngày xưa có hai chị em cùng cha khác mẹ là Tấm và Cám. Tấm hiền lành, chăm chỉ nhưng sớm mồ côi cả cha lẫn mẹ, phải sống cùng dì ghẻ cay nghiệt và em gái Cám lười biếng.\n\nNhờ lòng hiếu thảo và sự giúp đỡ của Bụt, từ giọt nước mắt bên bờ giếng đến chiếc hài thêu rơi trong lễ hội, Tấm trở thành hoàng hậu. Thế nhưng mâu thuẫn không dừng lại khi mẹ con Cám tìm cách hãm hại Tấm hết lần này đến lần khác.\n\nKhông chịu khuất phục trước cái ác, Tấm hóa thân thành chim vàng anh, cây xoan đào, khung cửi và cuối cùng là quả thị vàng thơm ngát rơi vào bị bà lão hàng nước. Từ miếng trầu têm cánh phượng năm xưa, nhà vua nhận ra hoàng hậu và đưa Tấm trở về cung trong niềm hân hoan của dân chúng.",
+      "theme": "Sức sống bền bỉ của cái thiện và triết lý ở hiền gặp lành",
+      "featured": false,
+      "createdBy": 2,
+      "status": "published",
+      "createdAt": "2026-09-24T08:00:00.000Z",
+      "updatedAt": "2026-11-17T09:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "genreId": 2,
+      "topicId": 3,
       "title": "Sóng",
       "author": "Xuân Quỳnh",
+      "gradeLevel": 11,
+      "curriculumTrack": "Đọc hiểu",
+      "era": "Văn học hiện đại 1945–1975",
+      "coverImage": "assets/images/gallery/work-waves-ocean-moon.svg",
+      "featuredQuote": {
+        "text": "Dữ dội và dịu êm\nỒn ào và lặng lẽ\nSông không hiểu nổi mình\nSóng tìm ra tận bể.",
+        "source": "Xuân Quỳnh — Sóng (1967)"
+      },
       "summary": "Mượn hình tượng con sóng đại dương để giãi bày tình yêu nồng nàn, thủy chung vừa truyền thống vừa hiện đại của người phụ nữ.",
-      "content": "Dữ dội và dịu êm, Ồn ào và lặng lẽ. Sông không hiểu nổi mình, Sóng tìm ra tận bể...",
+      "content": "Dữ dội và dịu êm, Ồn ào và lặng lẽ. Sông không hiểu nổi mình, Sóng tìm ra tận bể. Ôi con sóng ngày xưa và ngày sau vẫn thế, Nỗi khát vọng tình yêu bồi hồi trong ngực trẻ.",
       "theme": "Khát vọng tình yêu thủy chung, bất diệt",
-      "gradeLevel": 12,
       "featured": false,
       "createdBy": 2,
       "status": "draft",
@@ -294,20 +379,150 @@ window.VANFLOW_SEED_DB = {
       "updatedAt": "2026-11-22T10:00:00.000Z"
     },
     {
-      "id": 6,
+      "id": 8,
       "genreId": 3,
-      "topicId": 5,
+      "topicId": 6,
       "title": "Hồn Trương Ba, da hàng thịt",
       "author": "Lưu Quang Vũ",
-      "summary": "Cuộc đấu tranh nội tâm gay gắt của Hồn Trương Ba khi phải sống nhờ xác anh hàng thịt thô phàm, khẳng định quyền được sống là chính mình.",
-      "content": "Không! Tôi không thể tiếp tục mang cái thân xác này nữa! Sống nhờ vào đồ đạc, của cải người khác đã là chuyện không nên, đằng này đến cái thân tôi cũng phải sống nhờ...",
-      "theme": "Được sống làm người quý giá nhưng được sống đúng là mình còn quý giá hơn",
       "gradeLevel": 12,
+      "curriculumTrack": "Nghị luận văn học",
+      "era": "Văn học sau 1975",
+      "coverImage": "assets/images/gallery/work-truong-ba-chess.svg",
+      "featuredQuote": {
+        "text": "Không thể bên trong một đằng, bên ngoài một nẻo được. Tôi muốn được là tôi toàn vẹn.",
+        "source": "Lưu Quang Vũ — Hồn Trương Ba, da hàng thịt"
+      },
+      "summary": "Cuộc đấu tranh nội tâm gay gắt của Hồn Trương Ba khi phải sống nhờ xác anh hàng thịt thô phàm, khẳng định quyền được sống là chính mình.",
+      "content": "Không! Tôi không thể tiếp tục mang cái thân xác này nữa! Sống nhờ vào đồ đạc, của cải người khác đã là chuyện không nên, đằng này đến cái thân tôi cũng phải sống nhờ anh hàng thịt.",
+      "theme": "Được sống làm người quý giá nhưng được sống đúng là mình còn quý giá hơn",
       "featured": false,
       "createdBy": 2,
       "status": "archived",
       "createdAt": "2026-10-01T08:00:00.000Z",
       "updatedAt": "2026-11-12T16:00:00.000Z"
+    }
+  ],
+  "galleryItems": [
+    {
+      "id": 1,
+      "workId": 1,
+      "title": "Đêm tình mùa xuân Hồng Ngài",
+      "caption": "Tiếng sáo trúc gọi bạn tình dưới ánh trăng Tây Bắc đánh thức ký ức tuổi trẻ và sức sống tiềm tàng của Mị.",
+      "image": "assets/images/gallery/work-a-phu-spring-night.svg",
+      "category": "Không gian nghệ thuật",
+      "status": "active",
+      "createdAt": "2026-09-10T09:10:00.000Z",
+      "updatedAt": "2026-09-10T09:10:00.000Z"
+    },
+    {
+      "id": 2,
+      "workId": 1,
+      "title": "Đêm đông ngọn lửa & Cắt dây cởi trói",
+      "caption": "Ánh lửa bập bùng soi rõ dòng nước mắt A Phủ, thúc đẩy Mị cắt dây mây cứu người và tự giải phóng đời mình.",
+      "image": "assets/images/gallery/work-a-phu-winter-rescue.svg",
+      "category": "Chi tiết đắt giá",
+      "status": "active",
+      "createdAt": "2026-09-10T09:12:00.000Z",
+      "updatedAt": "2026-09-10T09:12:00.000Z"
+    },
+    {
+      "id": 3,
+      "workId": 2,
+      "title": "Bát cháo hành & Buổi sáng thức tỉnh",
+      "caption": "Bát cháo hành giản dị bốc khói bên ô cửa nắng mai là kết tinh tình thương chân thành lần đầu Chí Phèo nhận được.",
+      "image": "assets/images/gallery/work-chi-pheo-onion-porridge.svg",
+      "category": "Chi tiết đắt giá",
+      "status": "active",
+      "createdAt": "2026-09-12T09:10:00.000Z",
+      "updatedAt": "2026-09-12T09:10:00.000Z"
+    },
+    {
+      "id": 4,
+      "workId": 2,
+      "title": "Cái lò gạch cũ bỏ không",
+      "caption": "Hình ảnh mở đầu và khép lại truyện theo kết cấu vòng tròn, tố cáo bi kịch lặp lại của người nông dân trước 1945.",
+      "image": "assets/images/gallery/work-chi-pheo-old-kiln.svg",
+      "category": "Không gian nghệ thuật",
+      "status": "active",
+      "createdAt": "2026-09-12T09:12:00.000Z",
+      "updatedAt": "2026-09-12T09:12:00.000Z"
+    },
+    {
+      "id": 5,
+      "workId": 3,
+      "title": "Bữa cơm ngày đói & Nồi 'chè khoán'",
+      "caption": "Ánh đèn dầu nhỏ nhoi sưởi ấm mâm cơm đạm bạc, làm nổi bật lòng bao dung và niềm hy vọng của bà cụ Tứ.",
+      "image": "assets/images/gallery/work-picked-wife-famine-meal.svg",
+      "category": "Chi tiết đắt giá",
+      "status": "active",
+      "createdAt": "2026-09-15T10:10:00.000Z",
+      "updatedAt": "2026-09-15T10:10:00.000Z"
+    },
+    {
+      "id": 6,
+      "workId": 3,
+      "title": "Đoàn người phá kho thóc & Lá cờ đỏ",
+      "caption": "Hình ảnh kết thúc giàu ánh sáng cách mạng mở ra con đường sống mới trong tâm trí anh cu Tràng.",
+      "image": "assets/images/gallery/work-picked-wife-red-flag.svg",
+      "category": "Không gian nghệ thuật",
+      "status": "active",
+      "createdAt": "2026-09-15T10:12:00.000Z",
+      "updatedAt": "2026-09-15T10:12:00.000Z"
+    },
+    {
+      "id": 7,
+      "workId": 4,
+      "title": "Sông Mã sương lấp & Dốc núi Tây Bắc",
+      "caption": "Khung cảnh núi rừng hùng vĩ mà thơ mộng làm nền cho bức tượng đài người lính Tây Tiến bi tráng.",
+      "image": "assets/images/gallery/work-tay-tien-ma-river.svg",
+      "category": "Không gian nghệ thuật",
+      "status": "active",
+      "createdAt": "2026-09-20T08:15:00.000Z",
+      "updatedAt": "2026-09-20T08:15:00.000Z"
+    },
+    {
+      "id": 8,
+      "workId": 5,
+      "title": "Cuộn chiếu thư son Bình Ngô đại cáo",
+      "caption": "Tái hiện phong vị thư pháp và ấn triện trung đại khẳng định chủ quyền văn hiến nước Đại Việt.",
+      "image": "assets/images/gallery/work-binh-ngo-imperial-scroll.svg",
+      "category": "Chi tiết đắt giá",
+      "status": "active",
+      "createdAt": "2026-09-22T08:15:00.000Z",
+      "updatedAt": "2026-09-22T08:15:00.000Z"
+    },
+    {
+      "id": 9,
+      "workId": 6,
+      "title": "Quả thị vàng & Hoa sen cổ tích",
+      "caption": "Vẻ đẹp mộc mạc mang sắc màu tranh dân gian của cuộc hóa thân kiên cường bảo vệ hạnh phúc của cô Tấm.",
+      "image": "assets/images/gallery/work-tam-cam-lotus-pond.svg",
+      "category": "Chi tiết đắt giá",
+      "status": "active",
+      "createdAt": "2026-09-24T08:15:00.000Z",
+      "updatedAt": "2026-09-24T08:15:00.000Z"
+    },
+    {
+      "id": 10,
+      "workId": 7,
+      "title": "Con sóng đại dương dưới ánh trăng",
+      "caption": "Hình tượng sóng đối cực dữ dội – dịu êm soi chiếu khát vọng tình yêu thủy chung của người phụ nữ.",
+      "image": "assets/images/gallery/work-waves-ocean-moon.svg",
+      "category": "Không gian nghệ thuật",
+      "status": "active",
+      "createdAt": "2026-11-20T15:10:00.000Z",
+      "updatedAt": "2026-11-20T15:10:00.000Z"
+    },
+    {
+      "id": 11,
+      "workId": 8,
+      "title": "Bàn cờ tiên & Xung đột Hồn – Xác",
+      "caption": "Hai quân cờ đối lập biểu trưng cho bi kịch sống nhờ thân xác xa lạ của Hồn Trương Ba.",
+      "image": "assets/images/gallery/work-truong-ba-chess.svg",
+      "category": "Nhân vật",
+      "status": "active",
+      "createdAt": "2026-10-01T08:15:00.000Z",
+      "updatedAt": "2026-10-01T08:15:00.000Z"
     }
   ],
   "characters": [
@@ -339,19 +554,6 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 3,
-      "workId": 1,
-      "name": "Thống lí Pá Tra & A Sử",
-      "role": "Thế lực áp bức",
-      "traits": ["Tàn nhẫn", "Bóc lột bằng cường quyền và thần quyền"],
-      "relation": "Cha con chúa đất Hồng Ngài thống trị Mị và A Phủ",
-      "detail": "Đại diện cho giai cấp thống trị miền núi dùng món nợ truyền kiếp và hủ tục trình ma để trói buộc cuộc đời người nghèo.",
-      "quote": "Cho nó chết!",
-      "status": "active",
-      "createdAt": "2026-09-10T09:25:00.000Z",
-      "updatedAt": "2026-11-15T10:15:00.000Z"
-    },
-    {
-      "id": 4,
       "workId": 2,
       "name": "Chí Phèo",
       "role": "Nhân vật chính",
@@ -364,11 +566,11 @@ window.VANFLOW_SEED_DB = {
       "updatedAt": "2026-11-18T08:35:00.000Z"
     },
     {
-      "id": 5,
+      "id": 4,
       "workId": 2,
       "name": "Thị Nở",
       "role": "Nhân vật phụ quan trọng",
-      "traits": ["Mộc mạc", "Thương người", "Phụ thuộc định kiến bà cô"],
+      "traits": ["Mộc mạc", "Thương người", "Chịu ảnh hưởng định kiến bà cô"],
       "relation": "Cầu nối duy nhất kéo Chí Phèo trở về thế giới loài người",
       "detail": "Người đàn bà xấu xí, dở hơi nhưng mang bát cháo hành chứa đựng tình thương chân thành đến cho Chí Phèo.",
       "quote": "Bát cháo hành bốc khói thơm ngát.",
@@ -377,7 +579,7 @@ window.VANFLOW_SEED_DB = {
       "updatedAt": "2026-11-18T08:40:00.000Z"
     },
     {
-      "id": 6,
+      "id": 5,
       "workId": 3,
       "name": "Tràng",
       "role": "Nhân vật chính",
@@ -388,6 +590,45 @@ window.VANFLOW_SEED_DB = {
       "status": "active",
       "createdAt": "2026-09-15T10:15:00.000Z",
       "updatedAt": "2026-11-19T14:10:00.000Z"
+    },
+    {
+      "id": 6,
+      "workId": 3,
+      "name": "Bà cụ Tứ",
+      "role": "Nhân vật chính",
+      "traits": ["Nhân hậu", "Thấu hiểu", "Lạc quan gieo niềm tin sống"],
+      "relation": "Mẹ Tràng, đón nhận nàng dâu mới bằng tất cả tình thương",
+      "detail": "Người mẹ nông dân nghèo vừa xót xa trước cảnh ngộ của con vừa bao dung che chở cho người đàn bà khốn cùng.",
+      "quote": "Ai giàu ba họ, ai khó ba đời.",
+      "status": "active",
+      "createdAt": "2026-09-15T10:20:00.000Z",
+      "updatedAt": "2026-11-19T14:12:00.000Z"
+    },
+    {
+      "id": 7,
+      "workId": 5,
+      "name": "Lê Lợi & Nghĩa quân Lam Sơn",
+      "role": "Hình tượng trung tâm",
+      "traits": ["Kiên cường", "Trí dũng", "Lấy nhân nghĩa làm gốc"],
+      "relation": "Chủ thể làm nên chiến thắng vẻ vang quét sạch giặc Minh",
+      "detail": "Từ buổi đầu gian nan ở núi Lam Sơn thiếu lương thực, nghĩa quân đoàn kết trên dưới một lòng lập nên chiến công oanh liệt.",
+      "quote": "Đem đại nghĩa để thắng hung tàn, Lấy chí nhân để thay cường bạo.",
+      "status": "active",
+      "createdAt": "2026-09-22T08:20:00.000Z",
+      "updatedAt": "2026-11-16T09:10:00.000Z"
+    },
+    {
+      "id": 8,
+      "workId": 6,
+      "name": "Cô Tấm",
+      "role": "Nhân vật chính",
+      "traits": ["Hiền lành", "Chăm chỉ", "Đấu tranh kiên cường bảo vệ hạnh phúc"],
+      "relation": "Chị gái cùng cha khác mẹ với Cám, đối lập trực diện với mẹ con dì ghẻ",
+      "detail": "Đi qua nhiều lần hóa thân kỳ ảo từ chim vàng anh đến quả thị thơm để khẳng định sức sống bất diệt của cái thiện.",
+      "quote": "Giặt áo chồng tao thì giặt cho sạch, phơi áo chồng tao phơi bằng sào.",
+      "status": "active",
+      "createdAt": "2026-09-24T08:20:00.000Z",
+      "updatedAt": "2026-11-17T09:10:00.000Z"
     }
   ],
   "workNodes": [
@@ -399,8 +640,8 @@ window.VANFLOW_SEED_DB = {
       "label": "Mị",
       "detail": "Nhân vật chính mang sức sống tiềm tàng dưới vẻ ngoài lầm lũi như con rùa nuôi trong xó cửa.",
       "order": 1,
-      "x": 180,
-      "y": 160,
+      "x": 150,
+      "y": 170,
       "status": "active",
       "createdAt": "2026-09-10T09:30:00.000Z",
       "updatedAt": "2026-11-15T10:20:00.000Z"
@@ -413,8 +654,8 @@ window.VANFLOW_SEED_DB = {
       "label": "Đêm tình mùa xuân",
       "detail": "Tiếng sáo gọi bạn tình và men rượu ngày Tết đánh thức ý thức về tuổi trẻ, khiến Mị muốn đi chơi dù bị A Sử trói đứng.",
       "order": 2,
-      "x": 360,
-      "y": 80,
+      "x": 340,
+      "y": 82,
       "status": "active",
       "createdAt": "2026-09-10T09:35:00.000Z",
       "updatedAt": "2026-11-15T10:22:00.000Z"
@@ -427,8 +668,8 @@ window.VANFLOW_SEED_DB = {
       "label": "A Phủ",
       "detail": "Chàng trai gan góc bị phạt vạ làm nô lệ và bị trói đứng trước cái chết vì hổ ăn mất bò.",
       "order": 3,
-      "x": 520,
-      "y": 160,
+      "x": 530,
+      "y": 170,
       "status": "active",
       "createdAt": "2026-09-10T09:40:00.000Z",
       "updatedAt": "2026-11-15T10:25:00.000Z"
@@ -438,11 +679,11 @@ window.VANFLOW_SEED_DB = {
       "workId": 1,
       "type": "event",
       "characterId": 1,
-      "label": "Đêm đông cắt dây cởi trói cứu A Phủ",
+      "label": "Đêm đông cắt dây cứu A Phủ",
       "detail": "Giọt nước mắt của A Phủ đánh thức lòng đồng cảm giai cấp, thôi thúc Mị cắt dây mây cứu người và tự giải phóng đời mình.",
       "order": 4,
-      "x": 360,
-      "y": 250,
+      "x": 340,
+      "y": 265,
       "status": "active",
       "createdAt": "2026-09-10T09:45:00.000Z",
       "updatedAt": "2026-11-15T10:28:00.000Z"
@@ -453,11 +694,11 @@ window.VANFLOW_SEED_DB = {
       "type": "relation",
       "fromNodeId": 1,
       "toNodeId": 3,
-      "label": "Đồng cảm & cùng vùng lên giải phóng",
+      "label": "Đồng cảm & cùng tự giải phóng",
       "detail": "Từ hai kiếp người nô lệ cô độc kết nối thành sức mạnh phản kháng tìm đến tự do ở Phiềng Sa.",
       "order": 5,
-      "x": 350,
-      "y": 160,
+      "x": 340,
+      "y": 170,
       "status": "active",
       "createdAt": "2026-09-10T09:50:00.000Z",
       "updatedAt": "2026-11-15T10:30:00.000Z"
@@ -466,12 +707,12 @@ window.VANFLOW_SEED_DB = {
       "id": 6,
       "workId": 2,
       "type": "character",
-      "characterId": 4,
+      "characterId": 3,
       "label": "Chí Phèo",
       "detail": "Hình tượng điển hình cho bi kịch tha hóa và bi kịch bị cự tuyệt quyền làm người ở nông thôn trước 1945.",
       "order": 1,
-      "x": 200,
-      "y": 170,
+      "x": 165,
+      "y": 175,
       "status": "active",
       "createdAt": "2026-09-12T09:20:00.000Z",
       "updatedAt": "2026-11-18T08:45:00.000Z"
@@ -480,29 +721,140 @@ window.VANFLOW_SEED_DB = {
       "id": 7,
       "workId": 2,
       "type": "event",
-      "characterId": 5,
-      "label": "Bát cháo hành & buổi sáng thức tỉnh",
+      "characterId": 4,
+      "label": "Bát cháo hành & Buổi sáng tỉnh rượu",
       "detail": "Hương cháo hành của Thị Nở cùng âm thanh cuộc sống bình dị khơi dậy ước mơ làm hòa với mọi người trong Chí.",
       "order": 2,
-      "x": 440,
-      "y": 110,
+      "x": 365,
+      "y": 95,
       "status": "active",
       "createdAt": "2026-09-12T09:25:00.000Z",
       "updatedAt": "2026-11-18T08:48:00.000Z"
     },
     {
       "id": 8,
-      "workId": 3,
+      "workId": 2,
+      "type": "character",
+      "characterId": 4,
+      "label": "Thị Nở",
+      "detail": "Người đàn bà mộc mạc đem tình thương đánh thức phần người nhưng lại bị định kiến bà cô ngăn cản.",
+      "order": 3,
+      "x": 525,
+      "y": 175,
+      "status": "active",
+      "createdAt": "2026-09-12T09:30:00.000Z",
+      "updatedAt": "2026-11-18T08:50:00.000Z"
+    },
+    {
+      "id": 9,
+      "workId": 2,
       "type": "event",
-      "characterId": 6,
-      "label": "Bữa cơm ngày đói và nồi cháo cám",
-      "detail": "Bà cụ Tứ nghẹn ngào gọi cháo cám là 'chè khoán' để gieo niềm vui sống cho đôi vợ chồng trẻ.",
+      "characterId": 3,
+      "label": "Bi kịch 'Ai cho tao lương thiện?'",
+      "detail": "Bị cự tuyệt con đường hoàn lương, Chí Phèo đâm chết Bá Kiến rồi tự sát trước vòng luẩn quẩn của cái lò gạch cũ.",
+      "order": 4,
+      "x": 350,
+      "y": 265,
+      "status": "active",
+      "createdAt": "2026-09-12T09:35:00.000Z",
+      "updatedAt": "2026-11-18T08:52:00.000Z"
+    },
+    {
+      "id": 10,
+      "workId": 2,
+      "type": "relation",
+      "fromNodeId": 8,
+      "toNodeId": 6,
+      "label": "Đánh thức nhân tính",
+      "detail": "Bát cháo hành là nhịp cầu ngắn ngủi đưa Chí Phèo trở lại thế giới loài người.",
+      "order": 5,
+      "x": 345,
+      "y": 175,
+      "status": "active",
+      "createdAt": "2026-09-12T09:40:00.000Z",
+      "updatedAt": "2026-11-18T08:55:00.000Z"
+    },
+    {
+      "id": 11,
+      "workId": 3,
+      "type": "character",
+      "characterId": 5,
+      "label": "Tràng",
+      "detail": "Chàng trai xóm ngụ cư nghèo nhưng nhân hậu, sẵn sàng cưu mang người vợ nhặt giữa nạn đói.",
       "order": 1,
-      "x": 320,
-      "y": 170,
+      "x": 165,
+      "y": 175,
       "status": "active",
       "createdAt": "2026-09-15T10:30:00.000Z",
       "updatedAt": "2026-11-19T14:20:00.000Z"
+    },
+    {
+      "id": 12,
+      "workId": 3,
+      "type": "event",
+      "characterId": 6,
+      "label": "Bữa cơm ngày đói & Nồi cháo cám",
+      "detail": "Bà cụ Tứ nghẹn ngào gọi cháo cám là 'chè khoán' để gieo niềm vui sống cho đôi vợ chồng trẻ.",
+      "order": 2,
+      "x": 385,
+      "y": 110,
+      "status": "active",
+      "createdAt": "2026-09-15T10:35:00.000Z",
+      "updatedAt": "2026-11-19T14:22:00.000Z"
+    },
+    {
+      "id": 13,
+      "workId": 4,
+      "type": "event",
+      "label": "Chặng hành quân Sài Khao – Mường Lát",
+      "detail": "Thiên nhiên Tây Bắc hiểm trở, dốc khúc khuỷu và sương dày phủ lấp bước chân đoàn binh.",
+      "order": 1,
+      "x": 200,
+      "y": 135,
+      "status": "active",
+      "createdAt": "2026-09-20T08:30:00.000Z",
+      "updatedAt": "2026-11-05T11:20:00.000Z"
+    },
+    {
+      "id": 14,
+      "workId": 4,
+      "type": "event",
+      "label": "Tượng đài người lính bi tráng",
+      "detail": "'Áo bào thay chiếu anh về đất / Sông Mã gầm lên khúc độc hành' — cái chết hóa thành bất tử.",
+      "order": 2,
+      "x": 465,
+      "y": 215,
+      "status": "active",
+      "createdAt": "2026-09-20T08:35:00.000Z",
+      "updatedAt": "2026-11-05T11:22:00.000Z"
+    },
+    {
+      "id": 15,
+      "workId": 5,
+      "type": "event",
+      "characterId": 7,
+      "label": "Luận đề chính nghĩa & Chủ quyền Đại Việt",
+      "detail": "Năm yếu tố khẳng định quốc gia độc lập: văn hiến, lãnh thổ, phong tục, lịch sử và hào kiệt.",
+      "order": 1,
+      "x": 215,
+      "y": 150,
+      "status": "active",
+      "createdAt": "2026-09-22T08:30:00.000Z",
+      "updatedAt": "2026-11-16T09:15:00.000Z"
+    },
+    {
+      "id": 16,
+      "workId": 6,
+      "type": "character",
+      "characterId": 8,
+      "label": "Cô Tấm & Chuỗi hóa thân kỳ ảo",
+      "detail": "Từ chim vàng anh, cây xoan đào, khung cửi đến quả thị thơm — biểu tượng cái thiện không thể khuất phục.",
+      "order": 1,
+      "x": 340,
+      "y": 170,
+      "status": "active",
+      "createdAt": "2026-09-24T08:30:00.000Z",
+      "updatedAt": "2026-11-17T09:15:00.000Z"
     }
   ],
   "outlines": [
@@ -592,35 +944,30 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 4,
-      "workId": 4,
+      "workId": 5,
       "teacherId": 2,
-      "title": "Dàn ý: Hình tượng người lính trong đoạn 3 bài thơ Tây Tiến",
-      "introHint": "Giới thiệu Quang Dũng, bài thơ Tây Tiến và đoạn thơ khắc họa bức chân dung bi tráng của đoàn binh Tây Tiến.",
+      "title": "Dàn ý: Tư tưởng nhân nghĩa và chân lý độc lập trong Bình Ngô đại cáo",
+      "introHint": "Giới thiệu anh hùng dân tộc Nguyễn Trãi và vị thế 'thiên cổ hùng văn' của Bình Ngô đại cáo trong văn học trung đại.",
       "sections": [
         {
           "id": 1,
-          "point": "Ngoại hình độc đáo, phi thường vượt lên gian khổ bệnh tật",
-          "evidence": "'Tây Tiến đoàn binh không mọc tóc / Quân xanh màu lá dữ oai hùm' — bút pháp tả thực kết hợp cảm hứng lãng mạn."
+          "point": "Tư tưởng nhân nghĩa gắn liền với lý tưởng yên dân, trừ bạo",
+          "evidence": "'Việc nhân nghĩa cốt ở yên dân / Quân điếu phạt trước lo trừ bạo' — kế thừa tinh hoa Nho học và nâng lên tầm bảo vệ độc lập dân tộc."
         },
         {
           "id": 2,
-          "point": "Tâm hồn hào hoa, lãng mạn của những chàng trai Hà thành",
-          "evidence": "'Mắt trừng gửi mộng qua biên giới / Đêm mơ Hà Nội dáng kiều thơm' — trái tim chiến sĩ vừa sục sôi căm thù vừa đa tình."
-        },
-        {
-          "id": 3,
-          "point": "Lý tưởng xả thân cao cả và sự bất tử cùng non sông",
-          "evidence": "'Chiến trường đi chẳng tiếc đời xanh / Áo bào thay chiếu anh về đất / Sông Mã gầm lên khúc độc hành'."
+          "point": "Chân lý tồn tại độc lập khách quan của nước Đại Việt",
+          "evidence": "Đưa ra hệ thống tiêu chí toàn diện: văn hiến lâu đời, cương vực rõ ràng, phong tục riêng, lịch sử các triều đại sánh ngang phương Bắc và hào kiệt đời nào cũng có."
         }
       ],
-      "conclusionHint": "Nêu sức sống lâu bền của tượng đài người lính Tây Tiến mang âm hưởng sử thi cổ điển.",
+      "conclusionHint": "Khẳng định tầm vóc trí tuệ, bản lĩnh dân tộc và nghệ thuật chính luận sắc bén mẫu mực của Nguyễn Trãi.",
       "status": "published",
       "createdAt": "2026-10-02T08:30:00.000Z",
       "updatedAt": "2026-11-05T11:30:00.000Z"
     },
     {
       "id": 5,
-      "workId": 5,
+      "workId": 7,
       "teacherId": 2,
       "title": "Dàn ý: Hình tượng Sóng và Em trong thơ Xuân Quỳnh",
       "introHint": "Giới thiệu phong cách thơ nữ tính của Xuân Quỳnh và sự phân đôi – hòa nhập giữa Sóng và Em.",
@@ -633,7 +980,7 @@ window.VANFLOW_SEED_DB = {
         {
           "id": 2,
           "point": "Nỗi nhớ da diết và lòng thủy chung son sắt",
-          "evidence": "Nỗi nhớ bao trùm cả không gian (dưới lòng sâu – trên mặt nước) lẫn thời gian và tiềm thức ('còn thức' trong mơ)."
+          "evidence": "Nỗi nhớ bao trùm cả không gian (dưới lòng sâu – trên mặt nước) lẫn thời gian và tiềm thức."
         }
       ],
       "conclusionHint": "Khẳng định vẻ đẹp vừa truyền thống vừa táo bạo của khát vọng hóa thân thành trăm con sóng nhỏ.",
@@ -643,7 +990,7 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 6,
-      "workId": 6,
+      "workId": 8,
       "teacherId": 2,
       "title": "Dàn ý: Màn đối thoại giữa Hồn Trương Ba và Xác hàng thịt",
       "introHint": "Giới thiệu kịch Lưu Quang Vũ và bi kịch nghịch cảnh sống gửi của Hồn Trương Ba.",
@@ -651,12 +998,12 @@ window.VANFLOW_SEED_DB = {
         {
           "id": 1,
           "point": "Sự tha hóa đau đớn của Hồn Trương Ba thanh cao khi lệ thuộc Xác hàng thịt",
-          "evidence": "Dần nhiễm thói phàm ăn tục uống, thô bạo tát con trai đến chảy máu và bị chính người thân xa lánh."
+          "evidence": "Dần nhiễm thói phàm ăn tục uống, thô bạo và bị chính người thân xa lánh."
         },
         {
           "id": 2,
           "point": "Quyết định trả lại xác để giữ trọn nhân cách",
-          "evidence": "Thà chết hẳn còn hơn sống giả dối bên một đằng, ngoài một nẻo; nhường sự sống cho cu Tị."
+          "evidence": "Thà chết hẳn còn hơn sống giả dối bên trong một đằng, bên ngoài một nẻo."
         }
       ],
       "conclusionHint": "Rút ra thông điệp triết lý hiện sinh sâu sắc về lối sống trung thực và hài hòa.",
@@ -765,23 +1112,23 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 5,
       "studentId": 3,
-      "workId": 4,
+      "workId": 5,
       "outlineId": 4,
-      "title": "Dàn ý của Châu: Vẻ đẹp bi tráng trong Tây Tiến",
-      "intro": "Quang Dũng đã tạc nên bức tượng đài bất tử về người lính Tây Tiến qua cảm hứng lãng mạn và bi tráng.",
+      "title": "Dàn ý của Châu: Hào khí độc lập trong Bình Ngô đại cáo",
+      "intro": "Bình Ngô đại cáo của Nguyễn Trãi được xem là bản tuyên ngôn độc lập thứ hai đầy hào sảng của dân tộc Việt Nam.",
       "sections": [
         {
           "id": 1,
-          "point": "Cái bi không bi lụy mà hóa thành hào khí kiêu hùng",
-          "evidence": "Hiện thực sốt rét rừng khắc nghiệt được nhìn bằng ánh mắt kiêu hãnh 'dữ oai hùm', cái chết nhẹ tựa lông hồng."
+          "point": "Nền tảng nhân nghĩa vì dân của cuộc khởi nghĩa Lam Sơn",
+          "evidence": "Lấy mục tiêu yên dân, trừ bạo làm lẽ sống chính nghĩa cho toàn bộ cuộc kháng chiến."
         },
         {
           "id": 2,
-          "point": "Sự hòa quyện giữa chất lính oai phong và chất nghệ sĩ hào hoa",
-          "evidence": "Giữa biên cương khói lửa vẫn ấp ủ giấc mộng Hà Nội thanh lịch, trữ tình."
+          "point": "Khẳng định chủ quyền dân tộc toàn diện, vững chắc",
+          "evidence": "Đặt các triều đại Việt Nam sánh ngang phương Bắc bằng giọng văn biền ngẫu trang trọng, đanh thép."
         }
       ],
-      "conclusion": "Đoạn thơ mang vẻ đẹp cổ điển độc đáo trong thơ ca kháng chiến chống Pháp.",
+      "conclusion": "Đoạn mở đầu áng thiên cổ hùng văn mãi là niềm tự hào bất diệt của văn hóa và lịch sử Việt Nam.",
       "status": "done",
       "createdAt": "2026-11-21T19:30:00.000Z",
       "updatedAt": "2026-11-21T20:15:00.000Z"
@@ -796,7 +1143,7 @@ window.VANFLOW_SEED_DB = {
       "class": "12A1",
       "title": "Bài viết số 1: Sức sống tiềm tàng của nhân vật Mị",
       "prompt": "Phân tích vẻ đẹp sức sống tiềm tàng của nhân vật Mị trong truyện ngắn Vợ chồng A Phủ (Tô Hoài) qua hai đêm: đêm tình mùa xuân và đêm đông cứu A Phủ.",
-      "dueDate": "2026-12-10T23:59:00.000Z",
+      "dueDate": "2026-12-28T23:59:00.000Z",
       "minWords": 200,
       "rubric": [
         { "key": "content", "name": "Nội dung & Dẫn chứng", "max": 4 },
@@ -815,7 +1162,7 @@ window.VANFLOW_SEED_DB = {
       "class": "12A1",
       "title": "Bài viết số 2: Bi kịch tinh thần của Chí Phèo",
       "prompt": "Phân tích diễn biến tâm trạng của nhân vật Chí Phèo từ buổi sáng sau cuộc gặp Thị Nở đến khi kết thúc cuộc đời để làm rõ tư tưởng nhân đạo của Nam Cao.",
-      "dueDate": "2026-12-15T23:59:00.000Z",
+      "dueDate": "2026-12-30T23:59:00.000Z",
       "minWords": 200,
       "rubric": [
         { "key": "content", "name": "Nội dung & Dẫn chứng", "max": 4 },
@@ -834,7 +1181,7 @@ window.VANFLOW_SEED_DB = {
       "class": "12A1",
       "title": "Bài viết số 3: Khát vọng sống trong Vợ nhặt",
       "prompt": "Cảm nhận của anh/chị về vẻ đẹp tình người và niềm tin vào sự sống của ba nhân vật trong cảnh bữa cơm ngày đói (Vợ nhặt – Kim Lân).",
-      "dueDate": "2026-12-20T23:59:00.000Z",
+      "dueDate": "2027-01-05T23:59:00.000Z",
       "minWords": 180,
       "rubric": [
         { "key": "content", "name": "Nội dung & Dẫn chứng", "max": 4 },
@@ -848,7 +1195,7 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 4,
       "workId": 4,
-      "outlineId": 4,
+      "outlineId": 1,
       "createdBy": 2,
       "class": "12A1",
       "title": "Luyện tập ngắn: Chân dung người lính Tây Tiến",
@@ -867,11 +1214,11 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 5,
       "workId": 5,
-      "outlineId": 5,
+      "outlineId": 4,
       "createdBy": 2,
-      "class": "12A1",
-      "title": "Đề dự kiến: Vẻ đẹp nữ tính trong bài thơ Sóng",
-      "prompt": "Cảm nhận vẻ đẹp tâm hồn người phụ nữ đang yêu qua 4 khổ thơ đầu bài thơ Sóng (Xuân Quỳnh).",
+      "class": "10A1",
+      "title": "Đề dự kiến Văn 10: Tư tưởng nhân nghĩa trong Bình Ngô đại cáo",
+      "prompt": "Phân tích luận đề chính nghĩa ở đoạn mở đầu Bình Ngô đại cáo (Nguyễn Trãi).",
       "dueDate": "2026-12-28T23:59:00.000Z",
       "minWords": 180,
       "rubric": [
@@ -885,7 +1232,7 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 6,
-      "workId": 6,
+      "workId": 8,
       "outlineId": 6,
       "createdBy": 2,
       "class": "12A1",
@@ -961,8 +1308,8 @@ window.VANFLOW_SEED_DB = {
       "taskId": 1,
       "studentId": 3,
       "gradedBy": 2,
-      "content": "Đọc Vợ chồng A Phủ của Tô Hoài, người đọc không thể quên hình tượng cô Mị — đóa hoa ban giữa núi rừng Tây Bắc bị vùi dập trong bóng tối nhà thống lí Pá Tra nhưng vẫn giữ trọn hạt mầm khát vọng sống mãnh liệt.\n\nỞ chặng đầu tại Hồng Ngài, cường quyền và thần quyền biến Mị thành cái bóng câm lặng. Tuy nhiên, đêm tình mùa xuân đã chứng minh tâm hồn Mị chưa hề chết. Tiếng sáo gọi bạn tình đi qua từng bậc cảm xúc: từ lắng nghe, nhẩm hát theo đến hành động uống rượu và thắp đèn sáng căn buồng tối tăm. Dù bị trói đau đớn, hơi rượu và tiếng sáo vẫn nâng đỡ tâm hồn Mị bay bổng.\n\nNếu đêm xuân là sự thức tỉnh của khát vọng hạnh phúc cá nhân thì đêm đông cắt dây cứu A Phủ là sự bừng tỉnh của tình thương đồng loại và hành động tự giải phóng. Giọt nước mắt tuyệt vọng của A Phủ làm tan băng giá vô cảm, giúp Mị chiến thắng nỗi sợ thần quyền để cùng A Phủ chạy tới Phiềng Sa.\n\nVới ngòi bút phân tích tâm lý sắc sảo và tấm lòng nhân đạo mới mẻ, Tô Hoài đã khẳng định sức mạnh tự giải phóng tất yếu của người lao động bị áp bức.",
-      "wordCount": 226,
+      "content": "Đọc Vợ chồng A Phủ của Tô Hoài, người đọc không thể quên hình tượng cô Mị — đóa hoa ban giữa núi rừng Tây Bắc bị vùi dập trong bóng tối nhà thống lí Pá Tra nhưng vẫn giữ trọn hạt mầm khát vọng sống mãnh liệt.\n\nỞ chặng đầu tại Hồng Ngài, cường quyền và thần quyền biến Mị thành cái bóng câm lặng. Tuy nhiên, đêm tình mùa xuân đã chứng minh tâm hồn Mị chưa hề chết. Tiếng sáo gọi bạn tình đi qua từng bậc cảm xúc: từ lắng nghe, nhẩm hát theo đến hành động uống rượu và thắp đèn sáng căn buồng tối tăm.\n\nNếu đêm xuân là sự thức tỉnh của khát vọng hạnh phúc cá nhân thì đêm đông cắt dây cứu A Phủ là sự bừng tỉnh của tình thương đồng loại và hành động tự giải phóng. Giọt nước mắt tuyệt vọng của A Phủ làm tan băng giá vô cảm, giúp Mị chiến thắng nỗi sợ thần quyền để cùng A Phủ chạy tới Phiềng Sa.\n\nVới ngòi bút phân tích tâm lý sắc sảo và tấm lòng nhân đạo mới mẻ, Tô Hoài đã khẳng định sức mạnh tự giải phóng tất yếu của người lao động bị áp bức.",
+      "wordCount": 212,
       "rubricScores": [
         { "key": "content", "name": "Nội dung & Dẫn chứng", "score": 3.5, "max": 4 },
         { "key": "structure", "name": "Kết cấu & Lập luận", "score": 2.5, "max": 3 },
@@ -981,8 +1328,8 @@ window.VANFLOW_SEED_DB = {
       "taskId": 4,
       "studentId": 1,
       "gradedBy": 2,
-      "content": "Đoạn thơ Tây Tiến của Quang Dũng nói về những người lính gặp nhiều khó khăn gian khổ nơi rừng thiêng nước độc nhưng vẫn rất dũng cảm chiến đấu bảo vệ Tổ quốc. Em rất khâm phục tinh thần hy sinh của các anh bộ đội trong bài thơ này.",
-      "wordCount": 49,
+      "content": "Đoạn thơ Tây Tiến của Quang Dũng nói về những người lính gặp nhiều khó khăn gian khổ nơi rừng thiêng nước độc nhưng vẫn rất dũng cảm chiến đấu bảo vệ Tổ quốc.",
+      "wordCount": 34,
       "rubricScores": [
         { "key": "content", "name": "Nội dung & Dẫn chứng", "score": 1.5, "max": 4 },
         { "key": "structure", "name": "Kết cấu & Lập luận", "score": 1.25, "max": 3 },
@@ -1072,7 +1419,7 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 4,
       "workId": 2,
-      "question": "Hình ảnh 'cái lò gạch cũ bỏ không, xa nhà cửa và vắng người lại qua' lặp lại ở cuối truyện Chí Phèo mang ý nghĩa gì?",
+      "question": "Hình ảnh 'cái lò gạch cũ bỏ không' lặp lại ở cuối truyện Chí Phèo mang ý nghĩa nghệ thuật gì?",
       "options": [
         "Dự báo sự đổi thay tươi sáng của làng Vũ Đại",
         "Khép lại hoàn toàn bi kịch sau cái chết của Chí Phèo",
@@ -1089,7 +1436,7 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 5,
       "workId": 3,
-      "question": "Trong bữa cơm ngày đói (Vợ nhặt), bà cụ Tứ đã gọi nồi cháo cám đắng chát bằng tên gọi gì?",
+      "question": "Trong bữa cơm ngày đói (Vợ nhặt), bà cụ Tứ đã gọi nồi cháo cám đắng chát bằng tên gọi nào?",
       "options": [
         "Cơm mới đầu mùa",
         "Chè khoán",
@@ -1097,7 +1444,7 @@ window.VANFLOW_SEED_DB = {
         "Cháo hoa sườn non"
       ],
       "correctIndex": 1,
-      "hint": "Cách nói đùa mà rưng rưng nước mắt của người mẹ nghèo muốn giữ thể diện và niềm vui cho con dâu mới.",
+      "hint": "Cách nói đùa mà rưng rưng nước mắt của người mẹ nghèo muốn giữ niềm vui cho con dâu mới.",
       "explanation": "Hai chữ 'chè khoán' vừa che giấu nỗi tủi cực trước cái đói, vừa thể hiện tấm lòng nhân hậu, lạc quan sưởi ấm gia đình của bà cụ Tứ.",
       "status": "active",
       "createdAt": "2026-09-25T10:30:00.000Z",
@@ -1119,6 +1466,40 @@ window.VANFLOW_SEED_DB = {
       "status": "active",
       "createdAt": "2026-10-02T09:00:00.000Z",
       "updatedAt": "2026-10-02T09:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "workId": 5,
+      "question": "Theo đoạn mở đầu Bình Ngô đại cáo (Nguyễn Trãi), cốt lõi của 'việc nhân nghĩa' là gì?",
+      "options": [
+        "Mở rộng cương vực sang phương Bắc",
+        "Yên dân và trừ bạo",
+        "Xây dựng cung điện nguy nga",
+        "Thỏa hiệp với triều đình nhà Minh"
+      ],
+      "correctIndex": 1,
+      "hint": "Đọc ngay hai câu đầu tiên của tác phẩm.",
+      "explanation": "'Việc nhân nghĩa cốt ở yên dân / Quân điếu phạt trước lo trừ bạo' khẳng định mục đích tối thượng của cuộc khởi nghĩa Lam Sơn là hạnh phúc của nhân dân.",
+      "status": "active",
+      "createdAt": "2026-10-05T09:00:00.000Z",
+      "updatedAt": "2026-10-05T09:00:00.000Z"
+    },
+    {
+      "id": 8,
+      "workId": 6,
+      "question": "Chuỗi hóa thân liên tiếp của cô Tấm (chim vàng anh → cây xoan đào → khung cửi → quả thị) thể hiện ý nghĩa gì?",
+      "options": [
+        "Sự yếu đuối, cam chịu số phận",
+        "Sức sống mãnh liệt và tinh thần đấu tranh bền bỉ không khuất phục của cái thiện",
+        "Lòng tham muốn giàu sang phú quý",
+        "Ý muốn rời bỏ cuộc sống trần gian"
+      ],
+      "correctIndex": 1,
+      "hint": "Quan sát sự thay đổi từ thụ động chờ Bụt giúp sang chủ động giành lại hạnh phúc ở phần cuối truyện.",
+      "explanation": "Cái thiện có thể bị vùi dập nhưng luôn tái sinh mạnh mẽ hơn để đòi lại công lý đúng tinh thần 'ở hiền gặp lành' của nhân dân.",
+      "status": "active",
+      "createdAt": "2026-10-08T09:00:00.000Z",
+      "updatedAt": "2026-10-08T09:00:00.000Z"
     }
   ],
   "quizResults": [
@@ -1185,11 +1566,11 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 5,
       "studentId": 3,
-      "workId": 3,
+      "workId": 5,
       "score": 1,
       "total": 1,
       "answers": [
-        { "questionId": 5, "selectedIndex": 1, "isCorrect": true }
+        { "questionId": 7, "selectedIndex": 1, "isCorrect": true }
       ],
       "durationSec": 24,
       "status": "completed",
@@ -1242,6 +1623,15 @@ window.VANFLOW_SEED_DB = {
       "status": "active",
       "createdAt": "2026-08-20T08:00:00.000Z",
       "updatedAt": "2026-11-26T08:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "key": "defaultTheme",
+      "label": "Chủ đề giao diện mặc định",
+      "value": "vietnamese-heritage-light",
+      "status": "active",
+      "createdAt": "2026-08-20T08:00:00.000Z",
+      "updatedAt": "2026-12-14T00:00:00.000Z"
     }
   ]
 };

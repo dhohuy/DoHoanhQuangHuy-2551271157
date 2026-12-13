@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 48" width="480" height="48" role="img" aria-label="Vệt mực tàu thư pháp phân cách">
+  <defs>
+    <linearGradient id="inkFade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3B261D" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#3B261D" stop-opacity="0.72"/>
+      <stop offset="50%" stop-color="#8C2D19" stop-opacity="0.88"/>
+      <stop offset="78%" stop-color="#3B261D" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#3B261D" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Nét bút lông mực tàu -->
+  <path d="M18 26 C88 18 164 29 240 23 C316 17 392 28 462 22 C398 30 318 25 240 29 C162 33 88 26 18 26 Z" fill="url(#inkFade)"/>
+  <!-- Nét mảnh đồng hành -->
+  <path d="M96 33 Q240 27 384 34" fill="none" stroke="#C89B3C" stroke-opacity="0.6" stroke-width="1.2" stroke-linecap="round"/>
+  <!-- Hạt mực nhỏ -->
+  <circle cx="240" cy="24" r="3.5" fill="#8C2D19"/>
+  <circle cx="226" cy="24" r="1.6" fill="#C89B3C"/>
+  <circle cx="254" cy="24" r="1.6" fill="#C89B3C"/>
+</svg>
