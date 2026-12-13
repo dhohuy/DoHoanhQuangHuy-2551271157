@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Không gian viết bài nghị luận văn học THPT: tham chiếu dàn ý cá nhân, bộ đếm từ thời gian thực, lưu nháp, nộp bài và xem phản hồi Rubric từ Giáo viên.">
+  <title>Nghị luận &amp; Nộp bài — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
+  <div class="app-layout">
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng Học sinh"></aside>
+
+    <div class="app-main-wrap">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main id="mainContent" class="app-content">
+        <div class="split-4-8">
+          <aside class="card vf-reveal" aria-labelledby="wtListHeading">
+            <div class="card__header">
+              <h2 id="wtListHeading" class="card__title">Đề bài được giao</h2>
+              <label class="sr-only" for="wtStatusFilter">Lọc trạng thái đề bài</label>
+              <select id="wtStatusFilter" class="util-select">
+                <option value="all">Tất cả đề</option>
+                <option value="open">Đang mở nộp</option>
+                <option value="closed">Đã đóng đề</option>
+              </select>
+            </div>
+            <div id="writingTasksList"></div>
+          </aside>
+
+          <section class="vf-reveal" style="--stagger-index:1" aria-label="Khu vực soạn thảo và xem chấm điểm">
+            <div id="writingEditorHost"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer id="appFooter" class="app-footer"></footer>
+    </div>
+  </div>
+
+  <script src="../assets/data/seed-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/student-writing.js"></script>
+</body>
+</html>
