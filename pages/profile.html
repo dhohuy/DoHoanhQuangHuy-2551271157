@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý hồ sơ cá nhân, thông tin lớp học/trường THPT và đổi mật khẩu tài khoản VănFlow.">
+  <title>Hồ sơ cá nhân — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
+  <div class="app-layout">
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng chính"></aside>
+
+    <div class="app-main-wrap">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main id="mainContent" class="app-content">
+        <section class="card card--heritage mb-3 vf-reveal" aria-label="Tóm tắt hồ sơ cá nhân">
+          <div id="profileSummaryHost"></div>
+        </section>
+
+        <div class="grid-2">
+          <section class="card vf-reveal" style="--stagger-index:1" aria-labelledby="profileInfoHeading">
+            <h2 id="profileInfoHeading" class="card__title mb-2">Thông tin cá nhân</h2>
+            <form id="profileInfoForm" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="profName">Họ và tên</label>
+                <input class="form-control" id="profName" name="name" type="text" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profEmail">Email tài khoản (cố định)</label>
+                <input class="form-control" id="profEmail" name="email" type="email" readonly>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="profClass">Lớp học / Tổ bộ môn</label>
+                  <input class="form-control" id="profClass" name="className" type="text" placeholder="Ví dụ: 12A1">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profSchool">Trường THPT / Đơn vị</label>
+                  <input class="form-control" id="profSchool" name="school" type="text" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn--primary">Lưu cập nhật hồ sơ</button>
+            </form>
+          </section>
+
+          <section class="card vf-reveal" style="--stagger-index:2" aria-labelledby="profilePassHeading">
+            <h2 id="profilePassHeading" class="card__title mb-2">Đổi mật khẩu đăng nhập</h2>
+            <form id="profilePasswordForm" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="profCurPass">Mật khẩu hiện tại</label>
+                <input class="form-control" id="profCurPass" name="currentPassword" type="password" autocomplete="current-password" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profNewPass">Mật khẩu mới</label>
+                <input class="form-control" id="profNewPass" name="newPassword" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="profConfirmPass">Xác nhận mật khẩu mới</label>
+                <input class="form-control" id="profConfirmPass" name="confirmPassword" type="password" autocomplete="new-password" required>
+              </div>
+              <button type="submit" class="btn btn--secondary">Cập nhật mật khẩu</button>
+            </form>
+          </section>
+        </div>
+      </main>
+
+      <footer id="appFooter" class="app-footer"></footer>
+    </div>
+  </div>
+
+  <script src="../assets/data/seed-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/profile.js"></script>
+</body>
+</html>
