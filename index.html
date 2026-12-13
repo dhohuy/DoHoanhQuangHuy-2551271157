@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VănFlow — Nền tảng học tập và luyện viết môn Ngữ văn THPT với bản đồ tác phẩm SVG, lập dàn ý trực quan, bộ sưu tập minh họa và chế độ đọc giấy dó.">
+  <title>VănFlow — Nền tảng Học tập &amp; Luyện viết Ngữ văn THPT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="guestHeader"></div>
+
+  <main id="mainContent" class="container">
+    <section class="hero-banner vf-reveal" style="--stagger-index:0">
+      <div class="flex-between mb-2">
+        <span class="badge badge--primary">Ngữ văn THPT · Văn 10 · Văn 11 · Văn 12</span>
+        <span class="badge badge--success">Học liệu Trực quan · Bản đồ SVG · Dàn ý · Quiz</span>
+      </div>
+      <h1 style="font-size:2.1rem; margin-bottom:10px;">
+        Cảm thụ văn chương sâu sắc — Lập dàn ý mạch lạc — Viết nghị luận tự tin
+      </h1>
+      <p class="text-muted" style="max-width:740px; margin:0 0 18px;">
+        <strong>VănFlow</strong> kết hợp không gian đọc giấy dó ấm áp cùng 4 công cụ tương tác trực quan:
+        Bản đồ nhân vật &amp; sự kiện SVG, lập dàn ý 3 bước kéo-thả, Quiz ôn tập kèm gợi ý phân tích và chấm bài theo tiêu chí Rubric.
+      </p>
+      <div class="flex-gap">
+        <a class="btn btn--primary" href="pages/visitor-preview.html?workId=1">Trải nghiệm Đọc thử &amp; Bản đồ SVG</a>
+        <a class="btn btn--secondary" href="pages/register.html">Đăng ký tài khoản miễn phí</a>
+        <a class="btn" href="pages/login.html">Đăng nhập 4 vai trò</a>
+      </div>
+      <div id="homeFeaturedQuote"></div>
+    </section>
+
+    <section aria-labelledby="homeStatsTitle" class="mb-3">
+      <h2 id="homeStatsTitle" class="sr-only">Thống kê học liệu VănFlow</h2>
+      <div class="grid-4">
+        <div class="kpi-card vf-reveal" style="--stagger-index:1">
+          <div class="kpi-card__label">Tác phẩm trọng tâm</div>
+          <div class="kpi-card__value" id="statWorksCount">07</div>
+          <div class="kpi-card__hint">Phân luồng Văn 10 · 11 · 12</div>
+        </div>
+        <div class="kpi-card vf-reveal" style="--stagger-index:2">
+          <div class="kpi-card__label">Mắt xích Bản đồ SVG</div>
+          <div class="kpi-card__value" id="statNodesCount">16</div>
+          <div class="kpi-card__hint">Nhân vật · Sự kiện · Quan hệ</div>
+        </div>
+        <div class="kpi-card vf-reveal" style="--stagger-index:3">
+          <div class="kpi-card__label">Tranh minh họa Gallery</div>
+          <div class="kpi-card__value" id="statGalleryCount">11</div>
+          <div class="kpi-card__hint">Minh họa bối cảnh &amp; chi tiết</div>
+        </div>
+        <div class="kpi-card vf-reveal" style="--stagger-index:4">
+          <div class="kpi-card__label">Câu hỏi Quiz phân tích</div>
+          <div class="kpi-card__value" id="statQuizCount">08</div>
+          <div class="kpi-card__hint">Có gợi ý &amp; liên hệ tác phẩm</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ink-divider" aria-hidden="true"></div>
+
+    <section aria-labelledby="homeCatalogTitle" class="mb-3">
+      <div class="flex-between mb-2">
+        <div>
+          <h2 id="homeCatalogTitle" style="margin-bottom:4px;">Kho Tác phẩm Ngữ văn THPT</h2>
+          <p id="homeResultMeta" class="text-sm text-muted" style="margin:0;">Đang tải danh sách tác phẩm...</p>
+        </div>
+        <a class="btn btn--sm" href="pages/visitor-preview.html">Mở chế độ Tập trung đọc →</a>
+      </div>
+
+      <div class="filter-bar" role="search" aria-label="Bộ lọc kho tác phẩm Ngữ văn">
+        <label class="sr-only" for="filterSearch">Tìm kiếm tác phẩm, tác giả hoặc chủ đề</label>
+        <input id="filterSearch" class="form-control" type="search" placeholder="Tìm theo tên tác phẩm, tác giả, chủ đề..." style="flex:2; min-width:210px;">
+
+        <label class="sr-only" for="filterGrade">Lọc theo khối lớp</label>
+        <select id="filterGrade" class="form-control" style="flex:1; min-width:140px;">
+          <option value="all">Tất cả Khối lớp</option>
+          <option value="10">Ngữ văn 10</option>
+          <option value="11">Ngữ văn 11</option>
+          <option value="12">Ngữ văn 12</option>
+        </select>
+
+        <label class="sr-only" for="filterTrack">Lọc theo chuyên đề</label>
+        <select id="filterTrack" class="form-control" style="flex:1; min-width:165px;">
+          <option value="all">Tất cả Chuyên đề</option>
+          <option value="Soạn bài">Soạn bài</option>
+          <option value="Đọc hiểu">Đọc hiểu</option>
+          <option value="Nghị luận văn học">Nghị luận văn học</option>
+        </select>
+
+        <label class="sr-only" for="filterGenre">Lọc theo thể loại</label>
+        <select id="filterGenre" class="form-control" style="flex:1; min-width:155px;">
+          <option value="all">Tất cả Thể loại</option>
+        </select>
+
+        <button type="button" id="btnResetFilters" class="btn btn--sm">Đặt lại lọc</button>
+      </div>
+
+      <div id="homeWorksGrid"></div>
+    </section>
+
+    <div class="ink-divider" aria-hidden="true"></div>
+
+    <section aria-labelledby="homeMethodsTitle" class="mb-3">
+      <h2 id="homeMethodsTitle" class="mb-2">4 Cách truyền đạt kiến thức trực quan trên VănFlow</h2>
+      <div class="grid-4">
+        <article class="card card--heritage">
+          <span class="badge badge--primary mb-2">Công cụ 01</span>
+          <h3 class="card__title">Bản đồ Tác phẩm SVG</h3>
+          <p class="text-sm text-muted" style="margin:8px 0 0;">
+            Biểu diễn trực quan tuyến nhân vật, sự kiện và mối liên hệ; di chuột xem nhanh, bấm mở phân tích sâu.
+          </p>
+        </article>
+        <article class="card card--heritage">
+          <span class="badge badge--warning mb-2">Công cụ 02</span>
+          <h3 class="card__title">Lập dàn ý 3 bước kéo-thả</h3>
+          <p class="text-sm text-muted" style="margin:8px 0 0;">
+            Tách bài viết thành luận điểm và dẫn chứng rõ ràng, hỗ trợ kéo-thả sắp xếp và nạp khung gợi ý từ Giáo viên.
+          </p>
+        </article>
+        <article class="card card--heritage">
+          <span class="badge badge--success mb-2">Công cụ 03</span>
+          <h3 class="card__title">Quiz kèm gợi ý phân tích</h3>
+          <p class="text-sm text-muted" style="margin:8px 0 0;">
+            Kiểm tra nhanh kiến thức tác phẩm, nhân vật và nghệ thuật; mỗi câu đều kèm gợi ý và giải thích chi tiết.
+          </p>
+        </article>
+        <article class="card card--heritage">
+          <span class="badge badge--neutral mb-2">Công cụ 04</span>
+          <h3 class="card__title">Chấm Rubric theo tiêu chí</h3>
+          <p class="text-sm text-muted" style="margin:8px 0 0;">
+            Phân rã điểm theo Nội dung, Kết cấu và Diễn đạt để học sinh nhận diện chính xác điểm mạnh và điểm cần cải thiện.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="homeGalleryTitle">
+      <div class="flex-between mb-2">
+        <div>
+          <h2 id="homeGalleryTitle" style="margin-bottom:4px;">Bộ sưu tập Minh họa Văn học Việt Nam</h2>
+          <p class="text-sm text-muted" style="margin:0;">Nhấn vào nút <strong>Phóng to</strong> ở từng tranh để xem chi tiết bối cảnh và ý nghĩa nghệ thuật.</p>
+        </div>
+      </div>
+      <div id="homeGalleryGrid"></div>
+    </section>
+  </main>
+
+  <div id="guestFooter"></div>
+
+  <script src="assets/data/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/modules/home.js"></script>
+</body>
+</html>

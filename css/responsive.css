@@ -30,6 +30,7 @@
     grid-template-columns: 1fr;
   }
 
+  .btn.mobile-menu-btn,
   .mobile-menu-btn {
     display: inline-flex;
   }
