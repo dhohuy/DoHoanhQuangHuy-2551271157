@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220" role="img" aria-label="Họa tiết hoa sen truyền thống">
+  <g fill="none" stroke="#8C2D19" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Cánh sen giữa -->
+    <path d="M160 24 C182 62 186 108 160 154 C134 108 138 62 160 24 Z" fill="#8C2D19" fill-opacity="0.06" stroke-width="2"/>
+    <path d="M160 42 L160 144" stroke-opacity="0.35" stroke-width="1.2"/>
+    <!-- Cánh sen tầng trong -->
+    <path d="M156 152 C118 122 104 78 112 42 C136 62 152 102 156 152 Z" fill="#8C2D19" fill-opacity="0.05" stroke-width="1.8"/>
+    <path d="M164 152 C202 122 216 78 208 42 C184 62 168 102 164 152 Z" fill="#8C2D19" fill-opacity="0.05" stroke-width="1.8"/>
+    <!-- Cánh sen tầng ngoài -->
+    <path d="M152 156 C98 144 62 114 52 78 C88 84 126 112 152 156 Z" fill="#C89B3C" fill-opacity="0.07" stroke-width="1.6"/>
+    <path d="M168 156 C222 144 258 114 268 78 C232 84 194 112 168 156 Z" fill="#C89B3C" fill-opacity="0.07" stroke-width="1.6"/>
+    <!-- Cánh đài nâng đỡ -->
+    <path d="M148 160 C96 168 50 156 26 132 C66 126 112 138 148 160 Z" stroke-width="1.4" stroke-opacity="0.8"/>
+    <path d="M172 160 C224 168 270 156 294 132 C254 126 208 138 172 160 Z" stroke-width="1.4" stroke-opacity="0.8"/>
+    <!-- Đài sen & gợn nước -->
+    <ellipse cx="160" cy="172" rx="74" ry="12" stroke="#3B261D" stroke-opacity="0.45" stroke-width="1.4"/>
+    <path d="M58 192 Q109 182 160 192 T262 192" stroke="#3B261D" stroke-opacity="0.35" stroke-width="1.3"/>
+    <path d="M96 204 Q128 198 160 204 T224 204" stroke="#3B261D" stroke-opacity="0.25" stroke-width="1.1"/>
+  </g>
+</svg>

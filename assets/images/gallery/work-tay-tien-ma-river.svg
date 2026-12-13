@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Minh họa Tây Tiến: Sông Mã sương lấp và núi rừng Tây Bắc">
+  <defs>
+    <linearGradient id="bgTT" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ECE4D3"/>
+      <stop offset="50%" stop-color="#D4C7AF"/>
+      <stop offset="100%" stop-color="#4A5D4E"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bgTT)"/>
+  <rect x="14" y="14" width="612" height="372" rx="10" fill="none" stroke="#3B261D" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Núi cao dốc khúc khuỷu Tây Bắc (Sài Khao - Mường Lát) -->
+  <path d="M14 254 L128 112 L238 228 L368 88 L498 214 L626 122 L626 386 L14 386 Z" fill="#5D6B5E" opacity="0.58"/>
+  <path d="M14 282 L176 176 L310 262 L462 152 L626 244 L626 386 L14 386 Z" fill="#36423A"/>
+  <!-- Làn sương lấp đoàn quân mỏi -->
+  <path d="M40 166 Q180 144 320 168 T600 156" fill="none" stroke="#FCF9F2" stroke-opacity="0.7" stroke-width="18" stroke-linecap="round"/>
+  <path d="M74 198 Q220 182 364 202 T586 190" fill="none" stroke="#FCF9F2" stroke-opacity="0.48" stroke-width="12" stroke-linecap="round"/>
+  <!-- Dòng Sông Mã uốn lượn bạc ánh trăng -->
+  <path d="M240 246 C310 260 270 288 356 298 C442 308 460 330 560 342" fill="none" stroke="#F5EFE0" stroke-width="14" stroke-linecap="round" opacity="0.72"/>
+  <path d="M240 246 C310 260 270 288 356 298 C442 308 460 330 560 342" fill="none" stroke="#8C2D19" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="10 8"/>
+  <!-- Bông lau và ánh đuốc hoa -->
+  <g stroke="#FCF9F2" stroke-width="2" fill="none" opacity="0.8">
+    <path d="M98 310 Q110 246 132 204"/>
+    <path d="M118 310 Q134 256 154 218"/>
+  </g>
+  <ellipse cx="136" cy="196" rx="10" ry="22" transform="rotate(18 136 196)" fill="#FCF9F2" opacity="0.82"/>
+  <ellipse cx="158" cy="210" rx="8" ry="18" transform="rotate(22 158 210)" fill="#F5EFE0" opacity="0.75"/>
+  <!-- Bảng chú thích -->
+  <rect x="34" y="318" width="572" height="50" rx="8" fill="#1A1412" fill-opacity="0.86"/>
+  <text x="54" y="341" fill="#FCF9F2" font-family="Cambria, 'Times New Roman', serif" font-size="16" font-weight="700">Tây Tiến — Sông Mã sương lấp &amp; Khúc độc hành Tây Bắc</text>
+  <text x="54" y="359" fill="#E6DAC3" font-family="Arial, Helvetica, sans-serif" font-size="12">Thiên nhiên hùng vĩ thơ mộng và tượng đài người lính hào hoa, bi tráng · Quang Dũng</text>
+</svg>

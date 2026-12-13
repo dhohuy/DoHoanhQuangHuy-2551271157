@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Minh họa Vợ nhặt: Bữa cơm ngày đói và ngọn đèn dầu ấm áp">
+  <defs>
+    <linearGradient id="bgVN1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2A1D16"/>
+      <stop offset="60%" stop-color="#4A3224"/>
+      <stop offset="100%" stop-color="#231812"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="50%" cy="42%" r="44%">
+      <stop offset="0%" stop-color="#FCE3A8" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#D48C32" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#2A1D16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bgVN1)"/>
+  <circle cx="320" cy="176" r="220" fill="url(#lampGlow)"/>
+  <rect x="14" y="14" width="612" height="372" rx="10" fill="none" stroke="#C89B3C" stroke-opacity="0.5" stroke-width="1.5"/>
+  <!-- Mâm gỗ tròn đơn sơ -->
+  <ellipse cx="320" cy="264" rx="204" ry="42" fill="#5C3D2E" stroke="#C89B3C" stroke-opacity="0.5" stroke-width="2"/>
+  <!-- Nồi cháo cám "chè khoán" ở giữa -->
+  <ellipse cx="242" cy="242" rx="56" ry="18" fill="#8C5A3C" stroke="#261C15" stroke-width="2"/>
+  <path d="M186 242 C190 278 214 286 242 286 C270 286 294 278 298 242 Z" fill="#6E3F28" stroke="#261C15" stroke-width="2"/>
+  <ellipse cx="242" cy="242" rx="44" ry="11" fill="#C8A97E"/>
+  <!-- Ba chiếc bát mộc tượng trưng gia đình bà cụ Tứ, Tràng, Thị -->
+  <path d="M322 252 C325 272 340 278 356 278 C372 278 387 272 390 252 Z" fill="#FCF9F2" stroke="#3B261D" stroke-width="2"/>
+  <path d="M398 244 C401 264 416 270 432 270 C448 270 463 264 466 244 Z" fill="#FCF9F2" stroke="#3B261D" stroke-width="2"/>
+  <!-- Ngọn đèn dầu thắp sáng căn nhà tối -->
+  <rect x="306" y="176" width="28" height="34" rx="6" fill="#8C2D19" stroke="#C89B3C" stroke-width="1.8"/>
+  <ellipse cx="320" cy="144" rx="16" ry="30" fill="#FCF9F2" fill-opacity="0.22" stroke="#F5EFE0" stroke-opacity="0.6" stroke-width="1.5"/>
+  <path d="M320 124 C329 140 330 154 320 164 C310 154 311 140 320 124 Z" fill="#FCE3A8"/>
+  <!-- Chú thích -->
+  <rect x="34" y="318" width="572" height="50" rx="8" fill="#1A1412" fill-opacity="0.86" stroke="#C89B3C" stroke-opacity="0.45"/>
+  <text x="54" y="341" fill="#FCF9F2" font-family="Cambria, 'Times New Roman', serif" font-size="16" font-weight="700">Vợ nhặt — Bữa cơm ngày đói &amp; Nồi “chè khoán”</text>
+  <text x="54" y="359" fill="#E6DAC3" font-family="Arial, Helvetica, sans-serif" font-size="12">Ánh đèn dầu và tình thương bao dung sưởi ấm mái nhà giữa nạn đói 1945 · Kim Lân</text>
+</svg>
