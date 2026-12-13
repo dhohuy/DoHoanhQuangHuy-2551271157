@@ -680,6 +680,10 @@ textarea.form-control {
   background: var(--color-primary-soft);
 }
 
+.data-table .btn {
+  white-space: nowrap;
+}
+
 /* 10. KHỐI TRÍCH DẪN VĂN HỌC (LITERARY BLOCKQUOTE — ĐẶC TẢ MỤC 09) */
 .literary-quote {
   position: relative;
