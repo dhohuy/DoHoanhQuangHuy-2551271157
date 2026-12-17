@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý tài khoản và phê duyệt hồ sơ Giáo viên chờ duyệt (phê duyệt hoặc từ chối kèm lý do bắt buộc) trên hệ thống VănFlow.">
+  <title>Quản lý tài khoản &amp; Duyệt Giáo viên — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
+  <div class="app-layout">
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng Quản trị viên"></aside>
+
+    <div class="app-main-wrap">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main id="mainContent" class="app-content">
+        <div class="filter-bar" role="search" aria-label="Tìm kiếm và lọc tài khoản">
+          <label class="sr-only" for="auSearch">Tìm theo họ tên, email hoặc lớp</label>
+          <input id="auSearch" class="form-control" type="search" placeholder="Tìm họ tên, email, lớp học..." style="flex:2; min-width:200px;">
+
+          <label class="sr-only" for="auRoleFilter">Lọc theo vai trò</label>
+          <select id="auRoleFilter" class="form-control" style="flex:1; min-width:140px;">
+            <option value="all">Mọi vai trò</option>
+            <option value="student">Học sinh</option>
+            <option value="teacher">Giáo viên</option>
+            <option value="admin">Quản trị viên</option>
+          </select>
+
+          <label class="sr-only" for="auStatusFilter">Lọc theo trạng thái</label>
+          <select id="auStatusFilter" class="form-control" style="flex:1; min-width:160px;">
+            <option value="all">Mọi trạng thái</option>
+            <option value="pending">Chờ duyệt (pending)</option>
+            <option value="active">Hoạt động (active)</option>
+            <option value="rejected">Bị từ chối (rejected)</option>
+            <option value="disabled">Vô hiệu hóa (disabled)</option>
+          </select>
+
+          <button type="button" id="btnOpenCreateUser" class="btn btn--primary btn--sm">+ Tạo tài khoản</button>
+        </div>
+
+        <div id="adminUsersHost"></div>
+      </main>
+
+      <footer id="appFooter" class="app-footer"></footer>
+    </div>
+  </div>
+
+  <!-- Hộp thoại Tạo / Chỉnh sửa Tài khoản -->
+  <dialog id="userModal" class="vf-modal" aria-labelledby="userModalTitle">
+    <div class="flex-between mb-2">
+      <h2 id="userModalTitle" class="card__title">Tạo tài khoản mới</h2>
+      <button type="button" class="btn btn--sm" data-close-modal="1" aria-label="Đóng hộp thoại">✕ Đóng</button>
+    </div>
+    <form id="adminUserForm" novalidate>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="umName">Họ và tên</label>
+          <input id="umName" name="name" class="form-control" type="text" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="umEmail">Email</label>
+          <input id="umEmail" name="email" class="form-control" type="email" required>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label class="form-label" for="umRole">Vai trò</label>
+          <select id="umRole" name="role" class="form-control">
+            <option value="student">Học sinh</option>
+            <option value="teacher">Giáo viên</option>
+            <option value="admin">Quản trị viên</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="umClass">Lớp / Tổ</label>
+          <input id="umClass" name="className" class="form-control" type="text" placeholder="12A1">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="umSchool">Trường THPT</label>
+          <input id="umSchool" name="school" class="form-control" type="text" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="umPass">Mật khẩu (để trống nếu giữ nguyên khi sửa)</label>
+        <input id="umPass" name="password" class="form-control" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự">
+      </div>
+      <div class="flex-gap" style="justify-content:flex-end;">
+        <button type="button" class="btn btn--sm" data-close-modal="1">Hủy</button>
+        <button type="submit" class="btn btn--primary btn--sm">Lưu tài khoản</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Hộp thoại Từ chối Hồ sơ Giáo viên (Bắt buộc ghi lý do) -->
+  <dialog id="rejectModal" class="vf-modal" aria-labelledby="rejectModalTitle">
+    <div class="flex-between mb-2">
+      <h2 id="rejectModalTitle" class="card__title">Từ chối duyệt tài khoản Giáo viên</h2>
+      <button type="button" class="btn btn--sm" data-close-modal="1" aria-label="Đóng hộp thoại">✕ Đóng</button>
+    </div>
+    <p id="rejectTargetLabel" class="text-sm text-muted mb-2"></p>
+    <form id="rejectTeacherForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="rjReason">Lý do từ chối (bắt buộc — sẽ hiển thị cho Giáo viên khi đăng nhập)</label>
+        <textarea id="rjReason" name="rejectReason" class="form-control" style="min-height:92px;" placeholder="Ví dụ: Chưa xác minh được tổ chuyên môn Ngữ văn tại trường đăng ký..." required></textarea>
+      </div>
+      <div class="flex-gap" style="justify-content:flex-end;">
+        <button type="button" class="btn btn--sm" data-close-modal="1">Hủy</button>
+        <button type="submit" class="btn btn--danger btn--sm">Xác nhận Từ chối</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../assets/data/seed-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/admin-user-management.js"></script>
+</body>
+</html>

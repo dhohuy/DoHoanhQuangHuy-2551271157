@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tổng quan lớp học Giáo viên VănFlow: lọc theo lớp, theo dõi bài viết chờ chấm ưu tiên, phân bố điểm Rubric và kết quả học sinh.">
+  <title>Tổng quan lớp học — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
+  <div class="app-layout">
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng Giáo viên"></aside>
+
+    <div class="app-main-wrap">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main id="mainContent" class="app-content">
+        <div class="filter-bar" role="search" aria-label="Lọc và sắp xếp danh sách lớp học">
+          <label class="form-label" for="tdClassFilter" style="margin:0;">Lọc theo lớp:</label>
+          <select id="tdClassFilter" class="form-control" style="width:auto; min-width:160px;">
+            <option value="all">Tất cả các lớp</option>
+          </select>
+
+          <label class="form-label" for="tdSortSelect" style="margin:0;">Sắp xếp học sinh:</label>
+          <select id="tdSortSelect" class="form-control" style="width:auto; min-width:210px;">
+            <option value="avg-desc">Điểm viết TB: Cao → Thấp</option>
+            <option value="avg-asc">Điểm viết TB: Thấp → Cao</option>
+            <option value="name">Theo họ tên (A → Z)</option>
+          </select>
+        </div>
+
+        <div id="teacherDashboardHost"></div>
+      </main>
+
+      <footer id="appFooter" class="app-footer"></footer>
+    </div>
+  </div>
+
+  <script src="../assets/data/seed-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/teacher-dashboard.js"></script>
+</body>
+</html>

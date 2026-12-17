@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Biên soạn, nhân bản và lưu trữ khung dàn ý gợi ý nhiều luận điểm cho các tác phẩm Ngữ văn THPT trên hệ thống VănFlow.">
+  <title>Khung dàn ý gợi ý — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
+  <div class="app-layout">
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng Giáo viên"></aside>
+
+    <div class="app-main-wrap">
+      <header id="appTopbar" class="topbar"></header>
+
+      <main id="mainContent" class="app-content">
+        <div class="split-4-8">
+          <section class="card vf-reveal" aria-labelledby="toListHeading">
+            <div class="card__header">
+              <h2 id="toListHeading" class="card__title">Khung dàn ý đã soạn</h2>
+              <label class="sr-only" for="toStatusFilter">Lọc trạng thái khung dàn ý</label>
+              <select id="toStatusFilter" class="util-select">
+                <option value="all">Mọi trạng thái</option>
+                <option value="published">Đã xuất bản</option>
+                <option value="draft">Bản nháp</option>
+                <option value="archived">Đã lưu trữ</option>
+              </select>
+            </div>
+            <div id="toListHost"></div>
+          </section>
+
+          <section class="card card--heritage vf-reveal" style="--stagger-index:1" aria-label="Biểu mẫu soạn khung dàn ý">
+            <div id="toFormHost"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer id="appFooter" class="app-footer"></footer>
+    </div>
+  </div>
+
+  <script src="../assets/data/seed-data.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/teacher-outline-build.js"></script>
+</body>
+</html>
