@@ -1,9 +1,14 @@
 /* ==========================================================================
-   VĂNFLOW — THÀNH PHẦN HIỆU ỨNG & VI TƯƠNG TÁC ĐỘC LẬP (css/animations.css)
+   VĂNFLOW — HỆ THỐNG HIỆU ỨNG & VI TƯƠNG TÁC DI SẢN VIỆT (css/animations.css)
    --------------------------------------------------------------------------
-   Tệp này được tách riêng hoàn toàn khỏi style.css theo Yêu cầu #4 để bạn
-   (hoặc model Claude Opus) có thể tinh chỉnh trực tiếp View Transitions,
-   keyframes và micro-interactions mà không ảnh hưởng bố cục hay dữ liệu.
+   Tệp tách riêng hoàn toàn khỏi style.css theo Yêu cầu #4:
+   1. Cross-Document View Transitions & Thanh tiến độ đọc cuộn (Scroll-Driven)
+   2. Hơi thở nền Di sản (Hoa sen & Tre trúc chuyển động nhẹ nhàng GPU)
+   3. Nhịp xuất hiện Hero Banner, Trích dẫn văn học & Scroll Reveal tuần tự
+   4. Ánh đèn dầu dõi con trỏ (Pointer Lantern Glow) & phóng ảnh bìa mượt
+   5. Vi tương tác nút bấm, điều hướng, thẻ KPI, bản đồ SVG, thanh biểu đồ
+   6. Lightbox @starting-style, Toast mượt hai chiều & Nút Lên đầu trang
+   7. Tôn trọng tuyệt đối prefers-reduced-motion: reduce (WCAG a11y)
    ========================================================================== */
 
 /* 1. CROSS-DOCUMENT VIEW TRANSITIONS (Chuyển trang mượt giữa 20 trang HTML) */
@@ -19,21 +24,50 @@
   animation: vf-page-in var(--dur-base) var(--ease-heritage) both;
 }
 
-/* 2. KEYFRAMES MANG PHONG VỊ THƯ PHÁP & GIẤY DÓ */
+/* 2. THANH TIẾN ĐỘ ĐỌC LỤA SON — VÀNG ĐỒNG CỐ ĐỊNH MÉP TRÊN */
+.vf-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 1200;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(var(--vf-scroll-pct, 0));
+  background: linear-gradient(90deg, var(--color-primary), var(--color-gold) 70%, #e5bc67);
+  box-shadow: 0 1px 6px rgba(140, 45, 25, 0.28);
+  will-change: transform;
+}
+
+@supports (animation-timeline: scroll()) {
+  .vf-scroll-progress {
+    transform: scaleX(0);
+    animation: vf-scroll-bar linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes vf-scroll-bar {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* 3. KEYFRAMES MANG PHONG VỊ THƯ PHÁP, GIẤY DÓ & HƯƠNG SEN */
 @keyframes vf-page-out {
   from { opacity: 1; }
-  to   { opacity: 0.25; }
+  to   { opacity: 0.2; }
 }
 
 @keyframes vf-page-in {
-  from { opacity: 0.25; transform: translateY(4px); }
+  from { opacity: 0.2; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes vf-fade-up {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -44,18 +78,38 @@
 @keyframes vf-ink-unroll {
   from {
     opacity: 0;
-    transform: scaleX(0.45);
+    transform: scaleX(0.35);
   }
   to {
-    opacity: 0.85;
+    opacity: 0.88;
     transform: scaleX(1);
   }
 }
 
 @keyframes vf-seal-stamp {
-  0%   { opacity: 0; transform: scale(1.22) rotate(-6deg); }
-  70%  { opacity: 1; transform: scale(0.96) rotate(1deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0); }
+  0%   { opacity: 0; transform: scale(1.25) rotate(-7deg); }
+  65%  { opacity: 1; transform: scale(0.95) rotate(1.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes vf-lotus-float {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(-8px, 10px, 0) rotate(-1.6deg); }
+}
+
+@keyframes vf-bamboo-sway {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { transform: translate3d(6px, -8px, 0) rotate(1.4deg); }
+}
+
+@keyframes vf-bar-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes vf-dash-flow {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: -28; }
 }
 
 @keyframes vf-spin {
@@ -70,18 +124,29 @@
 @keyframes vf-toast-in {
   from {
     opacity: 0;
-    transform: translateX(20px);
+    transform: translateX(22px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes vf-toast-out {
+  from {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
   }
 }
 
 @keyframes vf-modal-pop {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(8px);
+    transform: scale(0.95) translateY(10px);
   }
   to {
     opacity: 1;
@@ -89,29 +154,217 @@
   }
 }
 
-/* 3. ÁP DỤNG HIỆU ỨNG TỰ ĐỘNG CHO CÁC THÀNH PHẦN CỐT LÕI */
+@keyframes vf-tooltip-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 4. HƠI THỞ NỀN DI SẢN (WATERMARK HOA SEN & TRE TRÚC LAY ĐỘNG NHẸ) */
+body::before {
+  animation: vf-lotus-float 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+body::after {
+  animation: vf-bamboo-sway 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* 5. NHỊP XUẤT HIỆN HERO BANNER, ẤN TRIỆN & PHÂN CÁCH NÉT MỰC */
 .spinner {
   animation: vf-spin 0.85s linear infinite;
 }
 
 .brand-logo__seal {
   animation: vf-seal-stamp var(--dur-slow) var(--ease-heritage) both;
+  transition: transform var(--dur-base) var(--ease-heritage), filter var(--dur-base) ease;
+}
+
+.brand-logo:hover .brand-logo__seal {
+  transform: rotate(-4deg) scale(1.06);
+  filter: drop-shadow(0 4px 10px rgba(140, 45, 25, 0.25));
 }
 
 .ink-divider {
   transform-origin: center;
-  animation: vf-ink-unroll 560ms var(--ease-heritage) both;
+  animation: vf-ink-unroll 620ms var(--ease-heritage) both;
 }
 
-.toast {
-  animation: vf-toast-in var(--dur-base) var(--ease-heritage) both;
+.hero-banner {
+  position: relative;
+  overflow: hidden;
+  transition:
+    box-shadow var(--dur-base) var(--ease-heritage),
+    border-color var(--dur-base) var(--ease-heritage);
 }
 
-dialog.vf-modal[open] {
-  animation: vf-modal-pop var(--dur-base) var(--ease-heritage) both;
+.hero-banner > * {
+  position: relative;
+  z-index: 1;
 }
 
-/* 4. VI TƯƠNG TÁC (MICRO-INTERACTIONS) */
+/* Hào quang giấy dó ấm dịu phản hồi theo con trỏ trên Hero, KPI và Thẻ nổi */
+.hero-banner::before,
+.kpi-card::before,
+.vf-card-lift::before,
+.gallery-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(200, 155, 60, 0.14),
+    transparent 62%
+  );
+  transition: opacity var(--dur-base) var(--ease-heritage);
+  z-index: 0;
+}
+
+:root[data-theme="dark"] .hero-banner::before,
+:root[data-theme="dark"] .kpi-card::before,
+:root[data-theme="dark"] .vf-card-lift::before,
+:root[data-theme="dark"] .gallery-card::before {
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(234, 140, 115, 0.14),
+    transparent 62%
+  );
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-banner:hover::before,
+  .kpi-card:hover::before,
+  .vf-card-lift:hover::before,
+  .gallery-card:hover::before {
+    opacity: 1;
+  }
+}
+
+.kpi-card,
+.vf-card-lift,
+.gallery-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card > *,
+.vf-card-lift > *,
+.gallery-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Viền vàng đồng lướt nhẹ ở cạnh trên thẻ KPI khi di chuột */
+.kpi-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16%;
+  right: 16%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--color-primary), var(--color-gold), transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 320ms var(--ease-heritage), opacity 260ms ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.kpi-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-gold);
+}
+
+.kpi-card:hover::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Khối trích dẫn văn học mượt mà hơn khi đọc & di chuột */
+.literary-quote {
+  transition:
+    transform var(--dur-base) var(--ease-heritage),
+    box-shadow var(--dur-base) var(--ease-heritage),
+    border-color var(--dur-base) var(--ease-heritage);
+}
+
+.literary-quote:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-gold);
+}
+
+/* 6. THẺ TÁC PHẨM, KHUNG ẢNH BÌA & GALLERY PHÓNG NHẸ CINEMATIC */
+.card,
+.kpi-card,
+.gallery-card {
+  transition:
+    transform var(--dur-base) var(--ease-heritage),
+    box-shadow var(--dur-base) var(--ease-heritage),
+    border-color var(--dur-base) var(--ease-heritage);
+}
+
+.vf-card-lift:hover,
+.gallery-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-gold);
+}
+
+.work-card__media {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  margin-bottom: 12px;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-subtle);
+}
+
+.work-card__media .work-card__cover {
+  width: 100%;
+  height: 100%;
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 0;
+  transition: transform 520ms var(--ease-heritage), filter 420ms ease;
+}
+
+.vf-card-lift:hover .work-card__media .work-card__cover {
+  transform: scale(1.055);
+  filter: contrast(1.03) saturate(1.06);
+}
+
+/* Ảnh bìa trực tiếp không nằm trong .work-card__media (vd: trang chi tiết tác phẩm) */
+.work-card__cover {
+  transition: transform 460ms var(--ease-heritage), box-shadow 360ms ease;
+}
+
+.work-card__cover:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.gallery-card__media img {
+  transition: transform 540ms var(--ease-heritage), filter 420ms ease;
+}
+
+.gallery-card:hover .gallery-card__media img {
+  transform: scale(1.06);
+  filter: contrast(1.04) saturate(1.06);
+}
+
+/* 7. VI TƯƠNG TÁC NÚT BẤM, ĐIỀU HƯỚNG, TAB, QUIZ & BẢNG */
 .btn,
 .tab-btn,
 .curriculum-pill,
@@ -127,47 +380,226 @@ dialog.vf-modal[open] {
     transform var(--dur-fast) var(--ease-heritage);
 }
 
+.btn--primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Ánh lụa nhẹ lướt ngang nút chính khi di chuột */
+.btn--primary::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -130%;
+  width: 55%;
+  height: 140%;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 248, 232, 0.28),
+    transparent
+  );
+  transform: skewX(-18deg);
+  transition: left 560ms var(--ease-heritage);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.btn--primary:hover:not(:disabled)::after {
+  left: 145%;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+}
+
 .btn:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
+  transform: translateY(1px) scale(0.98);
 }
 
-.card,
-.kpi-card,
-.gallery-card {
-  transition:
-    transform var(--dur-base) var(--ease-heritage),
-    box-shadow var(--dur-base) var(--ease-heritage),
-    border-color var(--dur-base) var(--ease-heritage);
+.guest-nav a:not(.btn) {
+  position: relative;
 }
 
-.vf-card-lift:hover,
-.gallery-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+.guest-nav a:not(.btn)::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-gold));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 240ms var(--ease-heritage);
+}
+
+.guest-nav a:not(.btn):hover::after,
+.guest-nav a:not(.btn).is-active::after {
+  transform: scaleX(1);
+}
+
+.curriculum-pill:hover,
+.tab-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: var(--shadow-sm);
+}
+
+.sidebar__link:hover {
+  transform: translateX(3px);
+}
+
+.quiz-option:hover {
+  transform: translateX(3px);
   border-color: var(--color-gold);
 }
 
-.gallery-card__media img {
-  transition: transform var(--dur-slow) var(--ease-heritage);
+.data-table tbody tr {
+  transition: background-color var(--dur-fast) ease;
 }
 
-.gallery-card:hover .gallery-card__media img {
-  transform: scale(1.035);
+/* 8. BẢN ĐỒ NHÂN VẬT SVG & THANH BIỂU ĐỒ SỐNG ĐỘNG */
+.map-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity var(--dur-base) ease, transform 220ms var(--ease-heritage), filter 220ms ease;
 }
 
-.map-node,
+.map-node:hover:not(.is-dimmed) {
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(0 5px 10px rgba(59, 38, 29, 0.24));
+}
+
+.map-node.is-selected rect[stroke-dasharray] {
+  animation: vf-dash-flow 1.4s linear infinite;
+}
+
 .map-edge {
-  transition: opacity var(--dur-base) ease, transform var(--dur-fast) var(--ease-heritage);
+  transition: opacity var(--dur-base) ease, stroke-width var(--dur-fast) ease;
+}
+
+.map-edge:not(.is-dimmed) {
+  stroke-dasharray: 7 4;
+  animation: vf-dash-flow 2.8s linear infinite;
+}
+
+.map-tooltip:not([hidden]) {
+  animation: vf-tooltip-pop 180ms var(--ease-heritage) both;
 }
 
 .bar-fill {
-  transition: width var(--dur-slow) var(--ease-heritage);
+  transform-origin: left center;
+  transition: width 640ms var(--ease-heritage);
+  animation: vf-bar-grow 720ms var(--ease-heritage) both;
 }
 
-/* 5. HIỆU ỨNG XUẤT HIỆN KHI CUỘN (SCROLL REVEAL + STAGGER) */
+/* 9. MODAL / LIGHTBOX (@starting-style) & TOAST HAI CHIỀU */
+dialog.vf-modal[open] {
+  animation: vf-modal-pop var(--dur-base) var(--ease-heritage) both;
+  transition: opacity var(--dur-base) var(--ease-heritage), transform var(--dur-base) var(--ease-heritage);
+}
+
+@starting-style {
+  dialog.vf-modal[open] {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+}
+
+dialog.vf-modal::backdrop {
+  transition: background-color var(--dur-base) ease, backdrop-filter var(--dur-base) ease;
+}
+
+.toast {
+  animation: vf-toast-in var(--dur-base) var(--ease-heritage) both;
+}
+
+.toast.is-leaving {
+  animation: vf-toast-out 240ms var(--ease-heritage) forwards;
+}
+
+/* 10. XUẤT HIỆN TUẦN TỰ & HIỆU ỨNG CUỘN HIỆN ĐẠI (SCROLL-DRIVEN VIEW TIMELINE) */
 .vf-reveal {
-  animation: vf-fade-up var(--dur-slow) var(--ease-heritage) both;
-  animation-delay: calc(var(--stagger-index, 0) * 65ms);
+  animation: vf-fade-up 320ms var(--ease-heritage) both;
+  animation-delay: calc(min(var(--stagger-index, 0), 5) * 32ms);
+}
+
+@keyframes vf-view-glide {
+  from {
+    opacity: 0.25;
+    transform: translateY(20px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .vf-scroll-glide {
+    animation: vf-view-glide linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+}
+
+.vf-scroll-wait {
+  opacity: 0.2;
+  transform: translateY(16px);
+}
+
+.vf-scroll-wait.is-in-view {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 440ms var(--ease-heritage) calc(min(var(--stagger-index, 0), 5) * 45ms),
+    transform 440ms var(--ease-heritage) calc(min(var(--stagger-index, 0), 5) * 45ms);
+}
+
+/* 11. NÚT "LÊN ĐẦU TRANG" PHONG VỊ ẤN TRIỆN GÓC PHẢI DƯỚI */
+.vf-back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-gold);
+  background: var(--color-primary-btn-bg);
+  color: var(--color-primary-btn-text);
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  z-index: 950;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(0.9);
+  transition:
+    opacity var(--dur-base) var(--ease-heritage),
+    transform var(--dur-base) var(--ease-heritage),
+    visibility var(--dur-base) ease,
+    background-color var(--dur-fast) ease;
+}
+
+.vf-back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.vf-back-to-top:hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-3px) scale(1.05);
+}
+
+.vf-back-to-top:active {
+  transform: translateY(0) scale(0.96);
 }
 
 /* Skeleton nhấp nháy ấm tông giấy dó */
@@ -183,7 +615,7 @@ dialog.vf-modal[open] {
   animation: vf-shimmer 1.5s linear infinite;
 }
 
-/* 6. TÔN TRỌNG TUYỆT ĐỐI NGƯỜI DÙNG GIẢM CHUYỂN ĐỘNG (a11y) */
+/* 12. TÔN TRỌNG TUYỆT ĐỐI NGƯỜI DÙNG GIẢM CHUYỂN ĐỘNG (a11y) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -191,13 +623,35 @@ dialog.vf-modal[open] {
 
   ::view-transition-old(root),
   ::view-transition-new(root),
+  body::before,
+  body::after,
+  .vf-scroll-progress,
   .brand-logo__seal,
   .ink-divider,
   .toast,
+  .toast.is-leaving,
   dialog.vf-modal[open],
   .vf-reveal,
-  .vf-skeleton {
+  .vf-scroll-glide,
+  .vf-skeleton,
+  .bar-fill,
+  .map-node.is-selected rect[stroke-dasharray],
+  .map-edge:not(.is-dimmed),
+  .map-tooltip:not([hidden]) {
     animation: none !important;
+  }
+
+  .vf-scroll-wait {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-banner::before,
+  .kpi-card::before,
+  .vf-card-lift::before,
+  .gallery-card::before,
+  .btn--primary::after {
+    display: none !important;
   }
 
   .spinner {
@@ -208,10 +662,28 @@ dialog.vf-modal[open] {
     transition-duration: 0.01ms !important;
   }
 
+  .kpi-card:hover,
+  .literary-quote:hover,
   .vf-card-lift:hover,
   .gallery-card:hover,
   .gallery-card:hover .gallery-card__media img,
-  .btn:active:not(:disabled) {
+  .vf-card-lift:hover .work-card__media .work-card__cover,
+  .brand-logo:hover .brand-logo__seal,
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .curriculum-pill:hover,
+  .tab-btn:hover,
+  .sidebar__link:hover,
+  .quiz-option:hover,
+  .map-node:hover:not(.is-dimmed),
+  .vf-back-to-top:hover {
     transform: none !important;
+  }
+}
+
+@media print {
+  .vf-scroll-progress,
+  .vf-back-to-top {
+    display: none !important;
   }
 }

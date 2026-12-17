@@ -117,7 +117,9 @@
                   const genreName = genreMap.get(Number(w.genreId)) || 'Ngữ văn THPT';
                   return `
                     <article class="card card--heritage vf-card-lift vf-reveal" style="--stagger-index:${idx}; display:flex; flex-direction:column;">
-                      <img class="work-card__cover" src="${window.VF.asset(w.coverImage)}" alt="Tranh minh họa tác phẩm ${window.VF.escapeHtml(w.title)}" loading="lazy">
+                      <div class="work-card__media">
+                        <img class="work-card__cover" src="${window.VF.asset(w.coverImage)}" alt="Tranh minh họa tác phẩm ${window.VF.escapeHtml(w.title)}" loading="lazy">
+                      </div>
                       <div class="flex-gap mb-2">
                         <span class="badge badge--primary">Văn ${window.VF.escapeHtml(w.gradeLevel)}</span>
                         <span class="badge badge--neutral">${window.VF.escapeHtml(w.curriculumTrack)}</span>
