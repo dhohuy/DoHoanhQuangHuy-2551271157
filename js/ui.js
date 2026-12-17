@@ -617,6 +617,7 @@
     item.className = `toast ${type === 'error' ? 'toast--error' : type === 'success' ? 'toast--success' : ''}`;
     item.textContent = message;
     stack.appendChild(item);
+    setTimeout(() => item.classList.add('is-leaving'), 2920);
     setTimeout(() => item.remove(), 3200);
   }
 
@@ -694,6 +695,217 @@
       return { valid: false, data };
     }
     return { valid: true, data };
+  }
+
+  /* 8. ĐỘNG CƠ HIỆU ỨNG DI SẢN (SCROLL PROGRESS · COUNT-UP · LANTERN GLOW · BACK-TO-TOP) */
+  function initMotionEnhancements() {
+    if (document.body.dataset.vfMotionInit) return;
+    document.body.dataset.vfMotionInit = '1';
+
+    const reducedMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 8.1 Thanh tiến độ đọc lụa son — vàng đồng mép trên
+    let progressEl = document.querySelector('.vf-scroll-progress');
+    if (!progressEl) {
+      progressEl = document.createElement('div');
+      progressEl.className = 'vf-scroll-progress';
+      progressEl.setAttribute('aria-hidden', 'true');
+      document.body.prepend(progressEl);
+    }
+
+    // 8.2 Nút ấn triện "Lên đầu trang" góc phải dưới
+    let topBtn = document.querySelector('.vf-back-to-top');
+    if (!topBtn) {
+      topBtn = document.createElement('button');
+      topBtn.type = 'button';
+      topBtn.className = 'vf-back-to-top';
+      topBtn.setAttribute('aria-label', 'Cuộn lên đầu trang');
+      topBtn.title = 'Lên đầu trang';
+      topBtn.textContent = '↑';
+      topBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      });
+      document.body.appendChild(topBtn);
+    }
+
+    const supportsScrollTimeline =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline: scroll()');
+
+    let scrollRaf = 0;
+    function syncScrollUi() {
+      scrollRaf = 0;
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      topBtn.classList.toggle('is-visible', y > 360);
+      if (!supportsScrollTimeline) {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const pct = Math.min(1, Math.max(0, y / maxScroll));
+        progressEl.style.setProperty('--vf-scroll-pct', pct.toFixed(4));
+      }
+    }
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!scrollRaf) scrollRaf = window.requestAnimationFrame(syncScrollUi);
+      },
+      { passive: true }
+    );
+    syncScrollUi();
+
+    if (reducedMotion) return;
+
+    // 8.3 Hào quang đèn dầu dịu dõi con trỏ trên thiết bị chuột
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let glowTarget = null;
+      document.addEventListener(
+        'pointermove',
+        (e) => {
+          const card = e.target.closest('.hero-banner, .kpi-card, .vf-card-lift, .gallery-card');
+          if (!card) return;
+          glowTarget = card;
+          const rect = glowTarget.getBoundingClientRect();
+          glowTarget.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+          glowTarget.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+        },
+        { passive: true }
+      );
+    }
+
+    // 8.4 Hiệu ứng đếm số mượt cho các thẻ KPI số học (bỏ qua lớp 12A1 / ngày tháng)
+    function animateKpiValue(el) {
+      const raw = (el.textContent || '').trim();
+      if (!raw || raw === el.dataset.vfLastWritten || raw === el.dataset.vfCountedRaw) return;
+      const m = raw.match(/^(\d+(?:\.\d+)?)(%|\/10)?$/);
+      if (!m) return;
+
+      if (el._vfCountRaf) {
+        window.cancelAnimationFrame(el._vfCountRaf);
+        el._vfCountRaf = 0;
+      }
+      if (el._vfCountTimer) {
+        window.clearTimeout(el._vfCountTimer);
+        el._vfCountTimer = 0;
+      }
+
+      const numStr = m[1];
+      const suffix = m[2] || '';
+      const target = parseFloat(numStr);
+      if (!Number.isFinite(target)) return;
+
+      const decimals = numStr.includes('.') ? numStr.split('.')[1].length : 0;
+      const padLen = !decimals && numStr.startsWith('0') && numStr.length > 1 ? numStr.length : 0;
+      const prev = parseFloat(el.dataset.vfCountedNum || '0');
+      const startVal = Number.isFinite(prev) ? prev : 0;
+
+      el.dataset.vfCountedRaw = raw;
+      el.dataset.vfCountedNum = String(target);
+
+      const duration = 420;
+      let startTime = 0;
+
+      function finishCount() {
+        if (el._vfCountRaf) {
+          window.cancelAnimationFrame(el._vfCountRaf);
+          el._vfCountRaf = 0;
+        }
+        if (el._vfCountTimer) {
+          window.clearTimeout(el._vfCountTimer);
+          el._vfCountTimer = 0;
+        }
+        el.dataset.vfLastWritten = raw;
+        el.textContent = raw;
+      }
+
+      function tick(now) {
+        if (!startTime) startTime = now;
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = startVal + (target - startVal) * eased;
+        if (t >= 1) {
+          finishCount();
+          return;
+        }
+        const out =
+          decimals > 0
+            ? cur.toFixed(decimals) + suffix
+            : (padLen ? String(Math.round(cur)).padStart(padLen, '0') : String(Math.round(cur))) + suffix;
+        el.dataset.vfLastWritten = out;
+        el.textContent = out;
+        el._vfCountRaf = window.requestAnimationFrame(tick);
+      }
+
+      el._vfCountRaf = window.requestAnimationFrame(tick);
+      el._vfCountTimer = window.setTimeout(finishCount, duration + 140);
+    }
+
+    // 8.5 Hiệu ứng cuộn Scroll-Driven (ưu tiên CSS view() gốc, dự phòng IntersectionObserver)
+    const supportsViewTimeline =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('animation-timeline: view()');
+
+    const revealObserver =
+      !supportsViewTimeline && 'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-in-view');
+                  revealObserver.unobserve(entry.target);
+                }
+              });
+            },
+            { rootMargin: '0px 0px -16px 0px', threshold: 0.04 }
+          )
+        : null;
+
+    function scanInteractiveElements() {
+      document.querySelectorAll('.kpi-card__value').forEach(animateKpiValue);
+
+      const candidates = document.querySelectorAll(
+        '.card, .gallery-card, .literary-quote, .timeline-item'
+      );
+      let stagger = 0;
+      candidates.forEach((el) => {
+        if (el.dataset.vfObserved || el.classList.contains('vf-reveal')) return;
+        el.dataset.vfObserved = '1';
+        const rect = el.getBoundingClientRect();
+        if (rect.top > window.innerHeight + 60) {
+          if (supportsViewTimeline) {
+            el.classList.add('vf-scroll-glide');
+          } else if (revealObserver) {
+            if (!el.style.getPropertyValue('--stagger-index')) {
+              el.style.setProperty('--stagger-index', String(stagger % 6));
+              stagger += 1;
+            }
+            el.classList.add('vf-scroll-wait');
+            revealObserver.observe(el);
+          }
+        }
+      });
+    }
+
+    let scanTimer = 0;
+    function scheduleScan() {
+      if (scanTimer) window.clearTimeout(scanTimer);
+      scanTimer = window.setTimeout(scanInteractiveElements, 60);
+    }
+
+    scanInteractiveElements();
+
+    if ('MutationObserver' in window) {
+      const mo = new MutationObserver(scheduleScan);
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMotionEnhancements);
+  } else {
+    initMotionEnhancements();
   }
 
   applySavedTheme();
