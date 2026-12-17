@@ -34,9 +34,23 @@
     `;
   }
 
+  function bindPasswordToggles() {
+    document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.togglePass);
+        if (!inp) return;
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', String(show));
+        btn.textContent = show ? '🙈 Ẩn mật khẩu' : '👁 Hiện mật khẩu';
+      });
+    });
+  }
+
   /* 1. TRANG ĐĂNG NHẬP (pages/login.html) */
   async function initLoginPage() {
     await window.VF.initGuestLayout('login');
+    bindPasswordToggles();
 
     const form = document.getElementById('loginForm');
     const feedbackHost = document.getElementById('loginFeedback');
@@ -105,6 +119,24 @@
   /* 2. TRANG ĐĂNG KÝ (pages/register.html) */
   async function initRegisterPage() {
     await window.VF.initGuestLayout('register');
+    bindPasswordToggles();
+
+    // Nạp danh sách lớp gợi ý từ settings.classes (Mục 09)
+    try {
+      const settings = await window.VF.api.getAll('settings', { ignoreDemoState: true, delay: 0 });
+      const clsSetting = settings.find((s) => s.key === 'classes');
+      const dl = document.getElementById('vfClassOptions');
+      if (dl && clsSetting && clsSetting.value) {
+        dl.innerHTML = String(clsSetting.value)
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean)
+          .map((c) => `<option value="${window.VF.escapeHtml(c)}"></option>`)
+          .join('');
+      }
+    } catch (_) {
+      // Giữ danh sách trống an toàn
+    }
 
     const form = document.getElementById('registerForm');
     const feedbackHost = document.getElementById('registerFeedback');

@@ -140,6 +140,33 @@
             </aside>
           </div>
 
+          <div class="card mb-3">
+            <div class="card__header">
+              <h3 class="card__title">Dòng sự kiện chính theo trình tự tác phẩm</h3>
+              <span class="badge badge--warning">${workNodes.filter((n) => n.type === 'event').length} sự kiện trọng tâm</span>
+            </div>
+            ${
+              workNodes.filter((n) => n.type === 'event').length
+                ? `
+              <ol style="margin:0; padding-left:20px;">
+                ${workNodes
+                  .filter((n) => n.type === 'event')
+                  .sort((a, b) => (a.order || 0) - (b.order || 0))
+                  .map(
+                    (ev) => `
+                  <li style="margin-bottom:8px;">
+                    <strong>${window.VF.escapeHtml(ev.label)}</strong>
+                    <div class="text-sm text-muted">${window.VF.escapeHtml(ev.detail)}</div>
+                  </li>
+                `
+                  )
+                  .join('')}
+              </ol>
+            `
+                : '<p class="text-sm text-muted" style="margin:0;">Các mắt xích đã được biểu diễn trực tiếp trên Bản đồ SVG phía trên.</p>'
+            }
+          </div>
+
           <div class="card">
             <div class="card__header">
               <h3 class="card__title">Hồ sơ nhân vật tiêu biểu (${workChars.length})</h3>
