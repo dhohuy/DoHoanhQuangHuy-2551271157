@@ -1,79 +1,49 @@
-# Báo Cáo Khai Báo Sử Dụng Công Cụ AI (AI Usage Disclosure — Mục 21)
+# Khai Báo Công Cụ Hỗ Trợ AI (AI Usage Disclosure — Mục 21)
 
-> Tài liệu này minh bạch hóa toàn bộ quá trình sử dụng công cụ AI hỗ trợ trong học phần **Phát triển ứng dụng Web cơ bản – CSE122** cho dự án **VănFlow**, tuân thủ nguyên tắc học thuật: **Sinh viên nắm quyền kiểm soát thiết kế, hiểu rõ từng dòng mã nguồn và tự tay giải mã, chỉnh sửa, làm lại được trong Video OBS cũng như khi vấn đáp trực tiếp.**
-
----
-
-## 1. Công cụ AI đã sử dụng
-- **Trợ lý lập trình & phân tích hệ thống:** Google Antigravity (sử dụng mô hình ngôn ngữ lớn Gemini / Claude).
-- **Mục đích sử dụng:** Hỗ trợ phân tích yêu cầu nghiệp vụ theo khung 25 mục của đề bài, chuẩn hóa cấu trúc dữ liệu mẫu môn Ngữ văn THPT (`db.json`), gợi ý khung giao diện HTML/CSS/JS thuần dễ đọc và rà soát checklist khả năng tiếp cận (Accessibility), Responsive, trạng thái biên.
+> **Dự án:** VănFlow — Hệ thống Học tập & Luyện viết Môn Ngữ văn THPT (`CSE122`)  
+> **Nguyên tắc minh bạch:** Ghi nhận trung thực công cụ AI đã sử dụng, prompt chính, phần AI sinh, phần tự rà soát/sửa lỗi, quy trình kiểm chứng thực tế trên trình duyệt và ranh giới giữa tính năng Mock và tính năng Thật.
 
 ---
 
-## 2. Các Prompt chính đã sử dụng
+## 1. Công cụ hỗ trợ đã sử dụng
+- **Google Antigravity (Gemini Agent):** Hỗ trợ phân tích yêu cầu 25 mục bài tập, thiết kế cấu trúc dữ liệu `db.json`, sinh khung mã HTML5/CSS3/Vanilla JS, viết kịch bản kiểm thử tự động trên Microsoft Edge Headless và tổng hợp tài liệu giải thích từng bước.
+- **Công cụ kiểm thử & kiểm soát phiên bản thực tế:** `Microsoft Edge Headless` (kiểm tra DOM, Console, tương phản WCAG AA, ảnh SVG và chụp PNG trên Desktop `1280px` & Mobile `390px`), `Git` / `GitHub Actions Pages`.
 
-1. **Prompt chuẩn hóa dữ liệu giả lập (`db.json` — Mục 13 & 14):**
-   > *"Tạo file `db.json` (JSON Server) cho hệ thống VănFlow, gồm các entity `users`, `genres`, `works`, `workNodes`, `outlines`, `writingTasks`, `essaySubmissions`, `quizResults`, mỗi entity 5–8 bản ghi mẫu theo môn Ngữ văn THPT, có `id`, `timestamps`, và trường phù hợp nghiệp vụ. Xuất dạng JSON hợp lệ."*
-2. **Prompt phân tích ma trận thực thể & vòng đời trạng thái (Mục 09 & 10):**
-   > *"Đối chiếu 16 màn hình bắt buộc của VănFlow với ma trận thực thể để phát hiện các bảng dữ liệu còn thiếu và thiết kế cơ chế thay thao tác Xóa cứng bằng Lưu trữ / Đóng / Hủy / Vô hiệu hóa."*
-3. **Prompt phác thảo điểm nhấn truyền đạt kiến thức trực quan (Mục 11):**
-   > *"Xây dựng giao diện HTML/CSS/JS thuần minh họa 4 cách truyền đạt kiến thức môn Ngữ văn: sơ đồ quan hệ nhân vật bằng SVG có tooltip, lập dàn ý từng bước kéo thả luận điểm, quiz có gợi ý liên hệ tác phẩm và chấm bài theo tiêu chí Rubric."*
-4. **Prompt tổ chức kiến trúc đa trang dễ giải thích theo 3 thành viên (Mục 15 & 20):**
-   > *"Tổ chức mã nguồn theo đúng cây thư mục `pages/`, `css/style.css`, `css/responsive.css`, `js/api.js`, `js/main.js`, `js/modules/` sao cho tách biệt rõ 3 lát cắt dọc của SV1, SV2, SV3 và dễ chỉnh sửa trực tiếp trong 5–10 phút."*
+## 2. Các nhóm Prompt chính đã sử dụng
+1. **Phân tích 25 mục bài tập & chốt phạm vi:** Yêu cầu đọc từng mục từ `01` đến `25`, lập bảng kiểm kê 20 màn hình, ma trận 14 thực thể CRUD và nguyên tắc xóa mềm.
+2. **Thiết kế Theme "Hoài Cổ & Truyền Thống":** Yêu cầu xây dựng bảng màu giấy dó/gỗ trầm/đỏ son, Dark Mode gỗ mun, phông chữ `Lora` + `Be Vietnam Pro` an toàn dấu tiếng Việt Windows (không dùng `Georgia`), tách riêng `css/animations.css`.
+3. **Xây dựng theo 7 bước có kiểm soát:** Yêu cầu làm từng bước tuần tự, viết tài liệu giải thích mã nguồn `docs/step-0N-*.md` sau mỗi bước và chạy kiểm thử đa vòng trên Edge Headless trước khi sang bước tiếp theo.
 
----
+## 3. Phân định phần AI hỗ trợ sinh & phần rà soát, tự chỉnh sửa
+- **Phần AI sinh khung ban đầu:** Bộ 7 họa tiết SVG di sản và 11 tranh minh họa SVG tác phẩm, 4 tệp CSS thiết kế, 3 tệp JS lõi (`api.js`, `auth.js`, `ui.js`), 20 trang HTML và 16 mô-đun `js/modules/*.js`.
+- **Phần sinh viên quyết định nghiệp vụ & chỉnh sửa kiểm soát:**
+  - Chốt 4 quyết định phạm vi: tự dựng đủ 3 gói rồi chia bàn giao cho `SV1`/`SV2`/`SV3`, giữ đúng 20 màn hình tối ưu quay OBS, bổ sung Gallery minh họa, và **tạm hoãn phần AI Mục 12** để tập trung 100% MVP ổn định.
+  - Chốt nghiệp vụ **Giáo viên đăng ký ở trạng thái `pending` chờ Quản trị viên duyệt** (và bắt buộc nhập lý do khi từ chối).
+  - Yêu cầu **tách riêng `css/animations.css`** để tinh chỉnh hiệu ứng độc lập.
 
-## 3. Phần do AI hỗ trợ sinh ban đầu
-- Khung tài liệu đặc tả hệ thống, sơ đồ quan hệ thực thể (Mermaid ER) và sơ đồ trang (Sitemap).
-- Bộ dữ liệu mẫu ban đầu trong `db.json` (các tác phẩm *Vợ chồng A Phủ*, *Chí Phèo*, *Vợ nhặt*, *Tây Tiến*, *Sóng*, *Hồn Trương Ba, da hàng thịt*) kèm `id` và `timestamps`.
-- Cấu trúc khung HTML ngữ nghĩa, hệ thống biến màu CSS (`:root` Design Tokens) và các hàm tiện ích cơ bản trong tầng giao tiếp dữ liệu `js/api.js`.
+## 4. Lỗi thực tế gặp phải & Cách đã phát hiện, khắc phục
+| STT | Lỗi phát hiện khi kiểm thử | Cách phát hiện | Giải pháp khắc phục |
+| :---: | :--- | :--- | :--- |
+| 1 | Nút `Đăng nhập` trong `.guest-nav` bị sai độ ưu tiên màu chữ | Rà mã & đo tương phản Edge Headless | Đổi selector thành `.guest-nav a:not(.btn)` |
+| 2 | `.badge--primary` trong Dark Mode chỉ đạt `4.27:1` (< `4.5:1`) | Đo WCAG 2.1 từ `getComputedStyle` | Điều chỉnh `--color-primary` Dark Mode thành `#ea8c73` (đạt `5.03:1`) |
+| 3 | Tự gọi `localhost:3000` gây lỗi Console `ERR_CONNECTION_REFUSED` khi không chạy Node.js | Chạy Edge Headless trên server tĩnh | Ưu tiên `LocalStorage` mặc định; chỉ gọi `JSON Server` khi bật `?api=json-server` |
+| 4 | `VF.renderBlockquote` in `[object Object]` khi nhận `work.featuredQuote` | Kiểm tra ảnh chụp PNG Bước 2 | Nâng cấp hàm nhận cả Object `{ text, source }` lẫn 2 tham số chuỗi |
+| 5 | Nút `☰ Menu` vẫn hiện trên Desktop `1280px` ở `profile.html` | Kiểm tra ảnh chụp PNG Bước 3 | Nâng độ ưu tiên `.btn.mobile-menu-btn { display: none }` trên Desktop |
+| 6 | Thanh Header Khách xuống 2 dòng ở `1280px` và tràn nút trên `390px` | Kiểm tra ảnh chụp PNG 1280px & 390px | Tinh chỉnh padding Desktop về 1 dòng và sắp `.toolbar-utilities` dạng lưới `2×2` trên `<= 480px` |
 
----
+## 5. Cách kiểm chứng & Minh chứng chất lượng
+- **Kiểm tra tĩnh:** Xác minh toàn bộ `20/20` tệp HTML có `0` liên kết/tài nguyên tương đối bị gãy (`brokenRefs = 0`), `db.json` đồng bộ 100% với `seed-data.js`.
+- **Kiểm thử trình duyệt tự động:** Chạy bộ kiểm thử trên **Microsoft Edge Headless** cho cả **20 trang × 2 mốc màn hình (`1280px` & `390px`) = 40 lượt dựng trang**, kết hợp kiểm thử luồng CRUD, kéo-thả dàn ý, nộp bài, chấm Rubric `recalcStudentEssayAvg`, duyệt/từ chối Giáo viên và chặn phân quyền `403`.
+- **Kiểm tra thị giác:** Đọc và rà từng ảnh chụp PNG ở mỗi bước để chỉnh kịp thời các lỗi thẩm mỹ.
 
-## 4. Phần nhóm sinh viên tự quyết định, chỉnh sửa và làm chủ
-- **Quyết định nghiệp vụ thực tế:**
-  - Bổ sung quy trình **Giáo viên đăng ký mới ở trạng thái `Chờ duyệt` (`pending`)** để Quản trị viên xét duyệt/từ chối nhằm khép kín hành trình liên thông vai trò ở Mục 07.
-  - Bổ sung 4 thực thể thiết yếu (`studentOutlines`, `quizQuestions`, `topics`, `settings`) để toàn bộ 16 màn hình đều có nơi lưu trữ CRUD thực sự.
-  - Chốt ưu tiên hoàn thiện 100% nghiệp vụ cốt lõi (MVP) thật chắc chắn trước, tách riêng phần AI nâng cao để tránh rủi ro lỗi không cần thiết.
-- **Tự kiểm tra, tinh chỉnh giao diện & thực hành code:**
-  - Thiết kế bản mô phỏng trên Figma/Canva, rà soát nội dung kiến thức Ngữ văn THPT cho chính xác với chương trình học.
-  - Tự thực hiện các thay đổi trực tiếp trên mã nguồn (thêm bộ lọc, thêm trường kiểm tra hợp lệ, điều chỉnh lưới Responsive, quản lý nhánh Git/PR và quay Video OBS chứng minh năng lực tự dựng lại).
-
----
-
-## 5. Các lỗi / hạn chế gặp phải khi dùng AI & cách khắc phục
-1. **Lệch tên trường giữa suy luận ban đầu và mẫu đề bài:**
-   - *Vấn đề:* Ở bước phân tích thực thể sớm (Mục 10), AI gợi ý tên trường `fullName`, `className` và `points[]`, nhưng sang Mục 13 đề bài quy định mẫu `name`, `class`, `essayAvg` và `sections[{ id, point, evidence }]`.
-   - *Khắc phục:* Nhóm đối chiếu trực tiếp từng trường với ảnh đề bài Mục 13 và chuẩn hóa lại toàn bộ `db.json` để khớp 100% với mẫu của học phần.
-2. **Đường dẫn tệp khi chưa có cấu trúc kho mã nguồn:**
-   - *Vấn đề:* Ban đầu `db.json` được đặt tạm trong `data/db.json`, trong khi cấu trúc chuẩn ở Mục 20 đặt `db.json` ngay tại thư mục gốc và tách các trang con vào `pages/`.
-   - *Khắc phục:* Di chuyển `db.json` ra thư mục gốc dự án và giữ thêm bản sao khởi tạo tại `assets/data/seed-db.json` để vừa đúng chuẩn `JSON Server`, vừa có dữ liệu khôi phục an toàn.
-3. **Môi trường máy cá nhân chưa cài sẵn Node.js:**
-   - *Vấn đề:* Khi máy chưa có Node.js thì lệnh `npx json-server` chưa chạy được ngay.
-   - *Khắc phục:* Thiết kế `js/api.js` hoạt động ở chế độ kép — ưu tiên gọi REST API `JSON Server` (`http://localhost:3000`) khi bật server, đồng thời tự động chuyển sang `LocalStorage` khởi tạo từ `db.json` khi chạy tĩnh bằng Live Server hoặc GitHub Pages.
-
----
-
-## 6. Cách kiểm chứng kết quả & Đảm bảo "Làm lại được"
-- **Kiểm tra dữ liệu:** Dùng script kiểm tra cú pháp JSON hợp lệ, xác minh đủ số lượng 5–8 bản ghi/thực thể và đầy đủ khóa ngoại (`workId`, `genreId`, `taskId`, `studentId`).
-- **Kiểm tra giao diện & trạng thái:** Lần lượt kiểm thử đủ 4 vai trò (*Khách, Học sinh, Giáo viên, Admin*), kiểm tra các kích thước màn hình (`1440px`, `768px`, `375px`), thử nghiệm cố tình nhập sai biểu mẫu (validation) và kiểm tra đủ các trạng thái *Đang tải, Rỗng, Lỗi, Chờ duyệt, Lưu trữ*.
-- **Đảm bảo năng lực tự làm lại:** Mã nguồn chỉ dùng HTML5, CSS3 (Flexbox/Grid/Variables) và Vanilla JavaScript tách hàm nhỏ theo đúng quy trình 4 bước (`Lấy dữ liệu → Kiểm tra trạng thái → Render HTML → Gắn sự kiện`), không dùng framework phức tạp để mọi thành viên đều đọc hiểu và gõ lại được trực tiếp.
-
----
-
-## 7. Những điều nhóm học được qua quá trình làm việc
-- Cách chuyển hóa một bài toán thực tế ngành Giáo dục (dạy và học Ngữ văn) thành kiến trúc dữ liệu liên thông giữa nhiều vai trò thay vì các trang tĩnh rời rạc.
-- Tầm quan trọng của nguyên tắc **xóa mềm (`Archive` / `Vô hiệu hóa` / `Đóng`)** trong hệ thống thực tế để bảo toàn toàn vẹn lịch sử điểm số và bài nộp.
-- Cách viết prompt có ràng buộc cụ thể (nêu rõ tên thực thể, số bản ghi, quy tắc không xóa cứng, cấu trúc tệp) giúp kết quả chính xác hơn nhiều so với prompt chung chung, đồng thời luôn phải kiểm chứng chéo với yêu cầu đề bài.
-
----
-
-## 8. Phân biệt rõ Tính năng Giả lập (Mock) vs Tính năng Hoạt động Thật (Real)
-
-| Hạng mục | Phần hoạt động thật 100% ở Frontend | Phần giả lập (Mock) theo phạm vi môn CSE122 |
+## 6. Tính năng Chạy thật (Client-side) vs Tính năng Mô phỏng (Mock)
+| Hạng mục | Thực hiện thật trên Frontend | Mô phỏng (Mock — không cần Backend/DB thật) |
 | :--- | :--- | :--- |
-| **Giao diện & Responsive** | HTML5 ngữ nghĩa, CSS Grid/Flexbox, tương thích Desktop/Tablet/Mobile, điều hướng bàn phím & khả năng tiếp cận cơ bản. | — |
-| **Tương tác học liệu Ngữ văn** | Vẽ sơ đồ nhân vật/sự kiện bằng SVG từ dữ liệu động, lập dàn ý theo bước + kéo thả sắp xếp, đếm từ bài viết, chấm Quiz tức thì, tính tổng điểm theo thanh kéo Rubric. | — |
-| **CRUD & Ràng buộc dữ liệu** | Tạo mới, đọc, tìm kiếm, lọc đa tiêu chí, cập nhật, lưu trữ mềm (`Archive`), kiểm tra hợp lệ biểu mẫu (Form Validation) chi tiết. | Lưu trữ qua **Mock API (`JSON Server` / `LocalStorage`)** từ `db.json` thay vì hệ quản trị CSDL Backend thực tế (SQL/NoSQL). |
-| **Xác thực & Phân quyền** | Kiểm tra đăng nhập, phân luồng điều hướng 4 vai trò, chặn truy cập trái quyền (`403.html`), luồng Admin duyệt Giáo viên. | Phiên đăng nhập lưu tại trình duyệt (`localStorage`), mật khẩu đối chiếu bản mẫu phục vụ học tập (chưa mã hóa JWT/Bcrypt phía Server). |
-| **Tính năng AI *(nếu bật bản mở rộng)*** | Luồng kiểm soát đầy đủ (`Input → Validation → Processing → Result → Explanation → Accept/Edit/Reject → Save`). | Xử lý bằng **tập quy tắc JavaScript + dữ liệu JSON** tại trình duyệt thay vì gọi API LLM trả phí bên ngoài. |
+| Giao diện, Responsive, Dark/Light, Reading Mode, Zen Mode | Chạy thật 100% bằng CSS Variables & DOM | — |
+| Bản đồ SVG, Lập dàn ý kéo-thả 3 bước, Đếm từ, Quiz, Chấm Rubric & tính `essayAvg` | Logic JavaScript & lưu trữ bền vững trên `LocalStorage` chạy thật 100% | Dữ liệu khởi tạo từ `db.json` / `seed-data.js` (hoặc `JSON Server` cục bộ) |
+| Xác thực 4 vai trò, Route Guard `403`, Duyệt/Từ chối Giáo viên | Luồng kiểm tra quyền & trạng thái chạy thật ở client | Lưu phiên trên `localStorage`, không dùng JWT/OAuth máy chủ |
+| Tính năng AI nâng cao (Mục 12) | Lưu riêng bản mẫu tham khảo tại `docs/prototypes/ban-mau-muc-12.html` | Không gắn vào luồng chính để bảo đảm ổn định 100% khi bảo vệ |
+
+## 7. Điều học được qua dự án
+- Hiểu rõ vai trò của kiến trúc tách lớp (Design Tokens → Layout → Isolated Animations → Responsive; Data API → Auth Guard → Shared UI → Page Modules).
+- Rút kinh nghiệm quan trọng về kiểm thử trực quan bằng ảnh chụp PNG và đo tương phản tự động (giúp phát hiện lỗi specificity, lỗi tràn ngang `390px`, lỗi đối tượng `featuredQuote` trước khi nộp bài).
