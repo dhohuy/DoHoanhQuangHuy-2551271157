@@ -7,17 +7,17 @@
   'use strict';
 
   const GALLERY_ART_OPTIONS = [
-    { path: 'assets/images/gallery/work-a-phu-spring-night.svg', label: 'Vợ chồng A Phủ — Đêm tình mùa xuân' },
-    { path: 'assets/images/gallery/work-a-phu-winter-rescue.svg', label: 'Vợ chồng A Phủ — Đêm đông cắt dây' },
-    { path: 'assets/images/gallery/work-chi-pheo-onion-porridge.svg', label: 'Chí Phèo — Bát cháo hành' },
-    { path: 'assets/images/gallery/work-chi-pheo-old-kiln.svg', label: 'Chí Phèo — Cái lò gạch cũ' },
-    { path: 'assets/images/gallery/work-picked-wife-famine-meal.svg', label: 'Vợ nhặt — Bữa cơm ngày đói' },
-    { path: 'assets/images/gallery/work-picked-wife-red-flag.svg', label: 'Vợ nhặt — Lá cờ đỏ' },
-    { path: 'assets/images/gallery/work-tay-tien-ma-river.svg', label: 'Tây Tiến — Sông Mã sương lấp' },
-    { path: 'assets/images/gallery/work-binh-ngo-imperial-scroll.svg', label: 'Bình Ngô đại cáo — Chiếu thư cổ' },
-    { path: 'assets/images/gallery/work-tam-cam-lotus-pond.svg', label: 'Tấm Cám — Quả thị thơm' },
-    { path: 'assets/images/gallery/work-waves-ocean-moon.svg', label: 'Sóng — Trăng biển xanh' },
-    { path: 'assets/images/gallery/work-truong-ba-chess.svg', label: 'Hồn Trương Ba — Bàn cờ tướng' },
+    { path: 'assets/images/gallery/work-a-phu-spring-night.jpg', label: 'Vợ chồng A Phủ — Đêm tình mùa xuân' },
+    { path: 'assets/images/gallery/work-a-phu-winter-rescue.jpg', label: 'Vợ chồng A Phủ — Đêm đông ngọn lửa' },
+    { path: 'assets/images/gallery/work-chi-pheo-onion-porridge.jpg', label: 'Chí Phèo — Bát cháo hành' },
+    { path: 'assets/images/gallery/work-chi-pheo-old-kiln.jpg', label: 'Chí Phèo — Cái lò gạch cũ' },
+    { path: 'assets/images/gallery/work-picked-wife-famine-meal.jpg', label: 'Vợ nhặt — Bát chè khoán ngày đói' },
+    { path: 'assets/images/gallery/work-picked-wife-red-flag.jpg', label: 'Vợ nhặt — Ánh bình minh đổi đời' },
+    { path: 'assets/images/gallery/work-tay-tien-ma-river.jpg', label: 'Tây Tiến — Sông Mã Mường Lát' },
+    { path: 'assets/images/gallery/work-binh-ngo-imperial-scroll.jpg', label: 'Bình Ngô đại cáo — Thư pháp & nghiên mực' },
+    { path: 'assets/images/gallery/work-tam-cam-lotus-pond.jpg', label: 'Tấm Cám — Đầm sen quê Việt' },
+    { path: 'assets/images/gallery/work-waves-ocean-moon.jpg', label: 'Sóng — Con sóng dưới ánh trăng' },
+    { path: 'assets/images/gallery/work-truong-ba-chess.jpg', label: 'Hồn Trương Ba — Bàn cờ tướng gỗ' },
   ];
 
   document.addEventListener('DOMContentLoaded', async () => {
