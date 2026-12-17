@@ -226,7 +226,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 12,
       "curriculumTrack": "Đọc hiểu",
       "era": "Văn học kháng chiến",
-      "coverImage": "assets/images/gallery/work-a-phu-spring-night.svg",
+      "coverImage": "assets/images/gallery/work-a-phu-spring-night.jpg",
       "featuredQuote": {
         "text": "Mị trẻ lắm. Mị vẫn còn trẻ. Mị muốn đi chơi. Bao nhiêu người có chồng cũng đi chơi ngày Tết.",
         "source": "Tô Hoài — Vợ chồng A Phủ (Đêm tình mùa xuân)"
@@ -249,7 +249,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 11,
       "curriculumTrack": "Nghị luận văn học",
       "era": "Văn học hiện đại 1930–1945",
-      "coverImage": "assets/images/gallery/work-chi-pheo-onion-porridge.svg",
+      "coverImage": "assets/images/gallery/work-chi-pheo-onion-porridge.jpg",
       "featuredQuote": {
         "text": "Tao muốn làm người lương thiện!... Không được! Ai cho tao lương thiện? Làm thế nào cho mất được những vết mảnh chai trên mặt này?",
         "source": "Nam Cao — Chí Phèo"
@@ -272,7 +272,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 12,
       "curriculumTrack": "Nghị luận văn học",
       "era": "Văn học hiện đại 1945–1975",
-      "coverImage": "assets/images/gallery/work-picked-wife-famine-meal.svg",
+      "coverImage": "assets/images/gallery/work-picked-wife-famine-meal.jpg",
       "featuredQuote": {
         "text": "Chè khoán đây, ngon đáo để cơ. — Bà cụ Tứ lễ mễ bưng ra một nồi khói bốc lên nghi ngút, miệng cười nhưng hai con mắt rưng rưng.",
         "source": "Kim Lân — Vợ nhặt"
@@ -295,7 +295,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 12,
       "curriculumTrack": "Đọc hiểu",
       "era": "Văn học kháng chiến",
-      "coverImage": "assets/images/gallery/work-tay-tien-ma-river.svg",
+      "coverImage": "assets/images/gallery/work-tay-tien-ma-river.jpg",
       "featuredQuote": {
         "text": "Chiến trường đi chẳng tiếc đời xanh\nÁo bào thay chiếu anh về đất\nSông Mã gầm lên khúc độc hành.",
         "source": "Quang Dũng — Tây Tiến (1948)"
@@ -318,7 +318,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 10,
       "curriculumTrack": "Soạn bài",
       "era": "Văn học trung đại",
-      "coverImage": "assets/images/gallery/work-binh-ngo-imperial-scroll.svg",
+      "coverImage": "assets/images/gallery/work-binh-ngo-imperial-scroll.jpg",
       "featuredQuote": {
         "text": "Việc nhân nghĩa cốt ở yên dân,\nQuân điếu phạt trước lo trừ bạo.\nNhư nước Đại Việt ta từ trước,\nVốn xưng nền văn hiến đã lâu.",
         "source": "Nguyễn Trãi — Bình Ngô đại cáo (1428)"
@@ -341,7 +341,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 10,
       "curriculumTrack": "Soạn bài",
       "era": "Văn học dân gian",
-      "coverImage": "assets/images/gallery/work-tam-cam-lotus-pond.svg",
+      "coverImage": "assets/images/gallery/work-tam-cam-lotus-pond.jpg",
       "featuredQuote": {
         "text": "Thị ơi thị rụng bị bà,\nBà để bà ngửi chứ bà không ăn.",
         "source": "Truyện cổ tích Tấm Cám — Kho tàng Văn học dân gian"
@@ -364,7 +364,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 11,
       "curriculumTrack": "Đọc hiểu",
       "era": "Văn học hiện đại 1945–1975",
-      "coverImage": "assets/images/gallery/work-waves-ocean-moon.svg",
+      "coverImage": "assets/images/gallery/work-waves-ocean-moon.jpg",
       "featuredQuote": {
         "text": "Dữ dội và dịu êm\nỒn ào và lặng lẽ\nSông không hiểu nổi mình\nSóng tìm ra tận bể.",
         "source": "Xuân Quỳnh — Sóng (1967)"
@@ -387,7 +387,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 12,
       "curriculumTrack": "Nghị luận văn học",
       "era": "Văn học sau 1975",
-      "coverImage": "assets/images/gallery/work-truong-ba-chess.svg",
+      "coverImage": "assets/images/gallery/work-truong-ba-chess.jpg",
       "featuredQuote": {
         "text": "Không thể bên trong một đằng, bên ngoài một nẻo được. Tôi muốn được là tôi toàn vẹn.",
         "source": "Lưu Quang Vũ — Hồn Trương Ba, da hàng thịt"
@@ -408,7 +408,7 @@ window.VANFLOW_SEED_DB = {
       "workId": 1,
       "title": "Đêm tình mùa xuân Hồng Ngài",
       "caption": "Tiếng sáo trúc gọi bạn tình dưới ánh trăng Tây Bắc đánh thức ký ức tuổi trẻ và sức sống tiềm tàng của Mị.",
-      "image": "assets/images/gallery/work-a-phu-spring-night.svg",
+      "image": "assets/images/gallery/work-a-phu-spring-night.jpg",
       "category": "Không gian nghệ thuật",
       "status": "active",
       "createdAt": "2026-09-10T09:10:00.000Z",
@@ -419,7 +419,7 @@ window.VANFLOW_SEED_DB = {
       "workId": 1,
       "title": "Đêm đông ngọn lửa & Cắt dây cởi trói",
       "caption": "Ánh lửa bập bùng soi rõ dòng nước mắt A Phủ, thúc đẩy Mị cắt dây mây cứu người và tự giải phóng đời mình.",
-      "image": "assets/images/gallery/work-a-phu-winter-rescue.svg",
+      "image": "assets/images/gallery/work-a-phu-winter-rescue.jpg",
       "category": "Chi tiết đắt giá",
       "status": "active",
       "createdAt": "2026-09-10T09:12:00.000Z",
@@ -430,7 +430,7 @@ window.VANFLOW_SEED_DB = {
       "workId": 2,
       "title": "Bát cháo hành & Buổi sáng thức tỉnh",
       "caption": "Bát cháo hành giản dị bốc khói bên ô cửa nắng mai là kết tinh tình thương chân thành lần đầu Chí Phèo nhận được.",
-      "image": "assets/images/gallery/work-chi-pheo-onion-porridge.svg",
+      "image": "assets/images/gallery/work-chi-pheo-onion-porridge.jpg",
       "category": "Chi tiết đắt giá",
       "status": "active",
       "createdAt": "2026-09-12T09:10:00.000Z",
@@ -441,7 +441,7 @@ window.VANFLOW_SEED_DB = {
       "workId": 2,
       "title": "Cái lò gạch cũ bỏ không",
       "caption": "Hình ảnh mở đầu và khép lại truyện theo kết cấu vòng tròn, tố cáo bi kịch lặp lại của người nông dân trước 1945.",
-      "image": "assets/images/gallery/work-chi-pheo-old-kiln.svg",
+      "image": "assets/images/gallery/work-chi-pheo-old-kiln.jpg",
       "category": "Không gian nghệ thuật",
       "status": "active",
       "createdAt": "2026-09-12T09:12:00.000Z",
@@ -452,7 +452,7 @@ window.VANFLOW_SEED_DB = {
       "workId": 3,
       "title": "Bữa cơm ngày đói & Nồi 'chè khoán'",
       "caption": "Ánh đèn dầu nhỏ nhoi sưởi ấm mâm cơm đạm bạc, làm nổi bật lòng bao dung và niềm hy vọng của bà cụ Tứ.",
-      "image": "assets/images/gallery/work-picked-wife-famine-meal.svg",
+      "image": "assets/images/gallery/work-picked-wife-famine-meal.jpg",
       "category": "Chi tiết đắt giá",
       "status": "active",
       "createdAt": "2026-09-15T10:10:00.000Z",
@@ -461,9 +461,9 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 6,
       "workId": 3,
-      "title": "Đoàn người phá kho thóc & Lá cờ đỏ",
-      "caption": "Hình ảnh kết thúc giàu ánh sáng cách mạng mở ra con đường sống mới trong tâm trí anh cu Tràng.",
-      "image": "assets/images/gallery/work-picked-wife-red-flag.svg",
+      "title": "Ánh bình minh trên cánh đồng & Niềm tin đổi đời",
+      "caption": "Tia nắng bình minh rạng rỡ xé tan mây xám trên đồng ruộng, gợi niềm tin tương lai tươi sáng cuối truyện Vợ nhặt.",
+      "image": "assets/images/gallery/work-picked-wife-red-flag.jpg",
       "category": "Không gian nghệ thuật",
       "status": "active",
       "createdAt": "2026-09-15T10:12:00.000Z",
@@ -472,9 +472,9 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 7,
       "workId": 4,
-      "title": "Sông Mã sương lấp & Dốc núi Tây Bắc",
+      "title": "Sông Mã Mường Lát & Núi rừng Tây Bắc sương giăng",
       "caption": "Khung cảnh núi rừng hùng vĩ mà thơ mộng làm nền cho bức tượng đài người lính Tây Tiến bi tráng.",
-      "image": "assets/images/gallery/work-tay-tien-ma-river.svg",
+      "image": "assets/images/gallery/work-tay-tien-ma-river.jpg",
       "category": "Không gian nghệ thuật",
       "status": "active",
       "createdAt": "2026-09-20T08:15:00.000Z",
@@ -483,9 +483,9 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 8,
       "workId": 5,
-      "title": "Cuộn chiếu thư son Bình Ngô đại cáo",
+      "title": "Bút lông, nghiên mực & Trang thư pháp cổ",
       "caption": "Tái hiện phong vị thư pháp và ấn triện trung đại khẳng định chủ quyền văn hiến nước Đại Việt.",
-      "image": "assets/images/gallery/work-binh-ngo-imperial-scroll.svg",
+      "image": "assets/images/gallery/work-binh-ngo-imperial-scroll.jpg",
       "category": "Chi tiết đắt giá",
       "status": "active",
       "createdAt": "2026-09-22T08:15:00.000Z",
@@ -494,9 +494,9 @@ window.VANFLOW_SEED_DB = {
     {
       "id": 9,
       "workId": 6,
-      "title": "Quả thị vàng & Hoa sen cổ tích",
-      "caption": "Vẻ đẹp mộc mạc mang sắc màu tranh dân gian của cuộc hóa thân kiên cường bảo vệ hạnh phúc của cô Tấm.",
-      "image": "assets/images/gallery/work-tam-cam-lotus-pond.svg",
+      "title": "Đầm sen quê Việt & Nét đẹp hiền hậu cô Tấm",
+      "caption": "Khung cảnh thôn nữ áo đỏ chèo thuyền hái sen giữa đầm quê Việt, gợi nét đẹp hiền hậu, thuần khiết của cô Tấm.",
+      "image": "assets/images/gallery/work-tam-cam-lotus-pond.jpg",
       "category": "Chi tiết đắt giá",
       "status": "active",
       "createdAt": "2026-09-24T08:15:00.000Z",
@@ -507,7 +507,7 @@ window.VANFLOW_SEED_DB = {
       "workId": 7,
       "title": "Con sóng đại dương dưới ánh trăng",
       "caption": "Hình tượng sóng đối cực dữ dội – dịu êm soi chiếu khát vọng tình yêu thủy chung của người phụ nữ.",
-      "image": "assets/images/gallery/work-waves-ocean-moon.svg",
+      "image": "assets/images/gallery/work-waves-ocean-moon.jpg",
       "category": "Không gian nghệ thuật",
       "status": "active",
       "createdAt": "2026-11-20T15:10:00.000Z",
@@ -518,7 +518,7 @@ window.VANFLOW_SEED_DB = {
       "workId": 8,
       "title": "Bàn cờ tiên & Xung đột Hồn – Xác",
       "caption": "Hai quân cờ đối lập biểu trưng cho bi kịch sống nhờ thân xác xa lạ của Hồn Trương Ba.",
-      "image": "assets/images/gallery/work-truong-ba-chess.svg",
+      "image": "assets/images/gallery/work-truong-ba-chess.jpg",
       "category": "Nhân vật",
       "status": "active",
       "createdAt": "2026-10-01T08:15:00.000Z",
