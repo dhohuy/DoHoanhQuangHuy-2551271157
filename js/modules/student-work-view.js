@@ -16,15 +16,164 @@
     if (!user) return;
 
     const gradeFilter = document.getElementById('swGradeFilter');
-    const workSelect = document.getElementById('swWorkSelect');
+    const searchWrap = document.getElementById('swSearchWrap');
+    const searchInput = document.getElementById('swWorkSearch');
+    const searchClear = document.getElementById('swSearchClear');
+    const searchCount = document.getElementById('swSearchCount');
+    const searchDropdown = document.getElementById('swSearchDropdown');
     const host = document.getElementById('studentWorkHost');
 
     const params = new URLSearchParams(window.location.search);
     let currentWorkId = Number(params.get('workId')) || 1;
     let activeTab = params.get('tab') || 'map'; // Mặc định nổi bật Bản đồ SVG hoặc Reading
-    if (!['read', 'map', 'gallery'].includes(activeTab)) activeTab = 'map';
+    if (!['read', 'map', 'gallery', 'compare', 'toolkit'].includes(activeTab)) activeTab = 'map';
 
     let cache = { works: [], genres: [], nodes: [], characters: [], gallery: [], outlines: [] };
+    let searchQuery = '';
+    let highlightedIdx = -1;
+    let lastFiltered = [];
+
+    function normalizeVN(str) {
+      return String(str || '')
+        .replace(/[đĐ]/g, 'd')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function highlightText(raw, query) {
+      const safe = window.VF.escapeHtml(raw);
+      const q = String(query || '').trim();
+      if (!q || q.length < 2) return safe;
+      const idx = normalizeVN(raw).indexOf(normalizeVN(q));
+      if (idx < 0) return safe;
+      const before = window.VF.escapeHtml(raw.slice(0, idx));
+      const match = window.VF.escapeHtml(raw.slice(idx, idx + q.length));
+      const after = window.VF.escapeHtml(raw.slice(idx + q.length));
+      return `${before}<mark>${match}</mark>${after}`;
+    }
+
+    function getFilteredWorks() {
+      const selectedGrade = gradeFilter.value;
+      const qNorm = normalizeVN(searchQuery);
+
+      return cache.works.filter((w) => {
+        const volMatch =
+          selectedGrade === 'all' ||
+          String(w.textbookVolume) === String(selectedGrade) ||
+          String(w.gradeLevel) === String(selectedGrade);
+        if (!volMatch) return false;
+        if (!qNorm) return true;
+
+        const workNodesTxt = cache.nodes
+          .filter((n) => Number(n.workId) === Number(w.id))
+          .map((n) => n.label)
+          .join(' ');
+        const workCharsTxt = cache.characters
+          .filter((c) => Number(c.workId) === Number(w.id))
+          .map((c) => c.name)
+          .join(' ');
+        const haystack = normalizeVN(
+          `${w.title} ${w.author} ${w.theme || ''} ${w.era || ''} ${w.textbookVolume || ''} van ${w.gradeLevel} ${workNodesTxt} ${workCharsTxt}`
+        );
+        return qNorm.split(/\s+/).every((tok) => haystack.includes(tok));
+      });
+    }
+
+    function openDropdown() {
+      renderSearchDropdown();
+      searchDropdown.hidden = false;
+      searchInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeDropdown() {
+      searchDropdown.hidden = true;
+      searchInput.setAttribute('aria-expanded', 'false');
+      highlightedIdx = -1;
+    }
+
+    function selectWorkById(workId) {
+      const target = cache.works.find((w) => Number(w.id) === Number(workId));
+      if (!target) return;
+      currentWorkId = Number(target.id);
+      window.history.replaceState({}, '', `${window.VF.url('student-work-view.html')}?workId=${currentWorkId}`);
+      searchQuery = '';
+      searchInput.value = '';
+      searchInput.placeholder = `Đang xem: ${target.title} — Gõ để tìm bài học khác...`;
+      searchClear.hidden = true;
+      closeDropdown();
+      updateSearchCount();
+      renderWorkDetail(target);
+    }
+
+    function updateSearchCount() {
+      lastFiltered = getFilteredWorks();
+      searchCount.textContent = searchQuery.trim()
+        ? `${lastFiltered.length} kết quả`
+        : `${lastFiltered.length} bài`;
+    }
+
+    function renderSearchDropdown() {
+      lastFiltered = getFilteredWorks();
+      updateSearchCount();
+
+      if (!lastFiltered.length) {
+        searchDropdown.innerHTML = `
+          <div class="work-search-empty">
+            Không tìm thấy bài học nào khớp với <strong>"${window.VF.escapeHtml(searchQuery)}"</strong>.<br>
+            Thử gõ không dấu (VD: <em>vo nhat</em>, <em>chi pheo</em>, <em>tay tien</em>, <em>to hoai</em>) hoặc chọn <strong>Tất cả 6 tập SGK</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      if (highlightedIdx >= lastFiltered.length) highlightedIdx = 0;
+
+      const itemsHtml = lastFiltered
+        .map((w, idx) => {
+          const isCurrent = Number(w.id) === currentWorkId;
+          const isHi = idx === highlightedIdx;
+          const shortVol = (w.textbookVolume || `Văn ${w.gradeLevel}`).replace('SGK Ngữ văn ', 'Văn ');
+          return `
+            <button
+              type="button"
+              role="option"
+              aria-selected="${isCurrent}"
+              class="work-search-item ${isCurrent ? 'is-current' : ''} ${isHi ? 'is-highlighted' : ''}"
+              data-pick-work="${w.id}"
+              data-idx="${idx}"
+            >
+              <div style="min-width:0; flex:1;">
+                <div class="work-search-item__title">${highlightText(w.title, searchQuery)}</div>
+                <div class="work-search-item__meta">
+                  ${highlightText(w.author, searchQuery)} · ${highlightText(w.theme || w.era || '', searchQuery)}
+                </div>
+              </div>
+              <div class="work-search-item__badges">
+                <span class="badge badge--neutral">${window.VF.escapeHtml(shortVol)}</span>
+                ${isCurrent ? '<span class="badge badge--primary">✓ Đang học</span>' : ''}
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      searchDropdown.innerHTML = `
+        <div class="work-search-dropdown__head">
+          <span>${searchQuery.trim() ? `Tìm thấy ${lastFiltered.length} bài học phù hợp` : `Danh sách ${lastFiltered.length} bài học (nhấp chọn để mở ngay)`}</span>
+          <span>↑↓ di chuyển · Enter mở</span>
+        </div>
+        ${itemsHtml}
+      `;
+
+      searchDropdown.querySelectorAll('[data-pick-work]').forEach((btn) => {
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault(); // Chọn mượt trước khi blur
+          selectWorkById(btn.dataset.pickWork);
+        });
+      });
+    }
 
     async function fetchAllData() {
       window.VF.renderLoading(host, 'Đang mở kho tác phẩm và dữ liệu bản đồ SVG...');
@@ -50,15 +199,11 @@
     }
 
     function syncSelectorAndRender() {
-      const selectedGrade = gradeFilter.value;
-      const filteredWorks =
-        selectedGrade === 'all'
-          ? cache.works
-          : cache.works.filter((w) => String(w.gradeLevel) === String(selectedGrade));
+      const filteredWorks = getFilteredWorks();
+      updateSearchCount();
 
       if (!filteredWorks.length) {
-        workSelect.innerHTML = '<option value="">Không có tác phẩm thuộc khối này</option>';
-        window.VF.renderEmpty(host, 'Không có tác phẩm phù hợp', 'Chọn khối lớp khác để tiếp tục đọc.');
+        window.VF.renderEmpty(host, 'Không có tác phẩm phù hợp', 'Chọn tập SGK khác hoặc xóa từ khóa tìm kiếm để tiếp tục đọc.');
         return;
       }
 
@@ -66,14 +211,11 @@
         currentWorkId = Number(filteredWorks[0].id);
       }
 
-      workSelect.innerHTML = filteredWorks
-        .map(
-          (w) =>
-            `<option value="${w.id}" ${Number(w.id) === currentWorkId ? 'selected' : ''}>Văn ${w.gradeLevel} · ${window.VF.escapeHtml(w.title)} — ${window.VF.escapeHtml(w.author)}</option>`
-        )
-        .join('');
-
-      renderWorkDetail(filteredWorks.find((w) => Number(w.id) === currentWorkId) || filteredWorks[0]);
+      const activeWork = filteredWorks.find((w) => Number(w.id) === currentWorkId) || filteredWorks[0];
+      if (searchInput && !searchQuery) {
+        searchInput.placeholder = `Đang xem: ${activeWork.title} — Gõ để tìm bài học khác...`;
+      }
+      renderWorkDetail(activeWork);
     }
 
     function renderWorkDetail(work) {
@@ -90,8 +232,8 @@
           <div class="split-7-5" style="align-items:center;">
             <div>
               <div class="flex-gap mb-2">
-                <span class="badge badge--primary">Văn ${window.VF.escapeHtml(work.gradeLevel)}</span>
-                <span class="badge badge--neutral">${window.VF.escapeHtml(work.curriculumTrack)}</span>
+                <span class="badge badge--primary">${window.VF.escapeHtml(work.textbookVolume || ('Văn ' + work.gradeLevel))}</span>
+                ${work.weekInfo ? `<span class="badge badge--neutral">${window.VF.escapeHtml(work.weekInfo)}</span>` : ''}
                 <span class="badge badge--warning">${window.VF.escapeHtml(genre ? genre.name : 'Ngữ văn')}</span>
                 <span class="badge badge--success">${workNodes.length} mắt xích SVG</span>
               </div>
@@ -116,13 +258,19 @@
 
         <div class="tabs zen-hide" role="tablist" aria-label="Chế độ học tác phẩm">
           <button type="button" class="tab-btn ${activeTab === 'map' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'map'}" data-sw-tab="map">
-            🗺️ Bản đồ Tác phẩm &amp; Nhân vật SVG (${workNodes.length})
+            🗺️ Bản đồ SVG (${workNodes.length})
           </button>
           <button type="button" class="tab-btn ${activeTab === 'read' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'read'}" data-sw-tab="read">
-            📖 Đọc văn bản (Reading Mode / Zen)
+            📖 Đọc phân tích sâu &amp; Zen
+          </button>
+          <button type="button" class="tab-btn ${activeTab === 'compare' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'compare'}" data-sw-tab="compare">
+            ⚖️ So sánh 2 tác phẩm
+          </button>
+          <button type="button" class="tab-btn ${activeTab === 'toolkit' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'toolkit'}" data-sw-tab="toolkit">
+            📝 Đọc hiểu 4đ &amp; Tu từ
           </button>
           <button type="button" class="tab-btn ${activeTab === 'gallery' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'gallery'}" data-sw-tab="gallery">
-            🖼️ Bộ sưu tập Minh họa (${workGallery.length})
+            🖼️ Minh họa (${workGallery.length})
           </button>
         </div>
 
@@ -205,9 +353,18 @@
         </section>
 
         <section id="panelRead" ${activeTab === 'read' ? '' : 'hidden'}>
-          <h2 class="sr-only">Văn bản tác phẩm trong Chế độ Tập trung đọc</h2>
-          <div id="swReadingToolbar"></div>
-          <article class="work-reader" aria-label="Nội dung tác phẩm ${window.VF.escapeHtml(work.title)}">${window.VF.escapeHtml(work.content)}</article>
+          <h2 class="sr-only">Văn bản tác phẩm trong Chế độ Đọc phân tích sâu và Tập trung đọc</h2>
+          <div id="swCloseReadHost"></div>
+        </section>
+
+        <section id="panelCompare" class="zen-hide" ${activeTab === 'compare' ? '' : 'hidden'}>
+          <h2 class="sr-only">So sánh song song 2 tác phẩm Ngữ văn THPT</h2>
+          <div id="swCompareHost"></div>
+        </section>
+
+        <section id="panelToolkit" class="zen-hide" ${activeTab === 'toolkit' ? '' : 'hidden'}>
+          <h2 class="sr-only">Từ điển Biện pháp tu từ và luyện Đọc hiểu 4 điểm ngoài SGK</h2>
+          <div id="swToolkitHost"></div>
         </section>
 
         <section id="panelGallery" class="zen-hide" ${activeTab === 'gallery' ? '' : 'hidden'}>
@@ -216,8 +373,12 @@
         </section>
       `;
 
-      // Gắn Reading Mode toolbar
-      window.VF.reading.mountReadingToolbar(document.getElementById('swReadingToolbar'));
+      // Gắn Close Reading (Genius + LitCharts) & Reading Mode toolbar
+      if (window.VFToolkit) {
+        window.VFToolkit.renderCloseReading(document.getElementById('swCloseReadHost'), work);
+        window.VFToolkit.renderCompareWorks(document.getElementById('swCompareHost'), cache.works, work.id);
+        window.VFToolkit.renderStudyToolkitHub(document.getElementById('swToolkitHost'));
+      }
 
       // Gắn Bản đồ SVG tương tác dùng chung
       window.VanFlowSvgMap.mountInteractiveMap({
@@ -247,16 +408,93 @@
           });
           document.getElementById('panelMap').hidden = activeTab !== 'map';
           document.getElementById('panelRead').hidden = activeTab !== 'read';
+          document.getElementById('panelCompare').hidden = activeTab !== 'compare';
+          document.getElementById('panelToolkit').hidden = activeTab !== 'toolkit';
           document.getElementById('panelGallery').hidden = activeTab !== 'gallery';
         });
       });
     }
 
-    gradeFilter.addEventListener('change', syncSelectorAndRender);
-    workSelect.addEventListener('change', () => {
-      currentWorkId = Number(workSelect.value);
-      window.history.replaceState({}, '', `${window.VF.url('student-work-view.html')}?workId=${currentWorkId}`);
-      syncSelectorAndRender();
+    gradeFilter.addEventListener('change', () => {
+      highlightedIdx = 0;
+      updateSearchCount();
+      if (searchQuery.trim()) {
+        openDropdown();
+      } else {
+        syncSelectorAndRender();
+        openDropdown();
+      }
+    });
+
+    searchInput.addEventListener('focus', () => {
+      openDropdown();
+    });
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      searchClear.hidden = !searchQuery.length;
+      highlightedIdx = 0;
+      openDropdown();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      searchClear.hidden = true;
+      highlightedIdx = -1;
+      openDropdown();
+      searchInput.focus();
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDropdown();
+        searchInput.blur();
+        return;
+      }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (searchDropdown.hidden) openDropdown();
+        if (lastFiltered.length) {
+          highlightedIdx = (highlightedIdx + 1) % lastFiltered.length;
+          renderSearchDropdown();
+          const el = searchDropdown.querySelector(`[data-idx="${highlightedIdx}"]`);
+          if (el) el.scrollIntoView({ block: 'nearest' });
+        }
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (lastFiltered.length) {
+          highlightedIdx = highlightedIdx <= 0 ? lastFiltered.length - 1 : highlightedIdx - 1;
+          renderSearchDropdown();
+          const el = searchDropdown.querySelector(`[data-idx="${highlightedIdx}"]`);
+          if (el) el.scrollIntoView({ block: 'nearest' });
+        }
+        return;
+      }
+      if (e.key === 'Enter') {
+        if (!searchDropdown.hidden && lastFiltered.length) {
+          e.preventDefault();
+          const pick = lastFiltered[highlightedIdx >= 0 ? highlightedIdx : 0];
+          if (pick) selectWorkById(pick.id);
+        }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (searchWrap && !searchWrap.contains(e.target) && e.target !== gradeFilter) {
+        closeDropdown();
+      }
+    });
+
+    // Phím tắt "/" để nhảy nhanh vào thanh tìm kiếm bài học
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) {
+        e.preventDefault();
+        searchInput.focus();
+        openDropdown();
+      }
     });
 
     await fetchAllData();

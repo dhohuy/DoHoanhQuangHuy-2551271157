@@ -8,9 +8,9 @@
   'use strict';
 
   const TYPE_META = {
-    character: { label: 'Nhân vật', icon: '👤', fill: '#8c2d19', stroke: '#c89b3c', badgeCls: 'badge--primary' },
-    event:     { label: 'Sự kiện',  icon: '📜', fill: '#3b261d', stroke: '#c89b3c', badgeCls: 'badge--warning' },
-    relation:  { label: 'Mối liên hệ', icon: '🔗', fill: '#3a5240', stroke: '#d4a359', badgeCls: 'badge--success' },
+    character: { label: 'Nhân vật',    icon: '👤', fill: '#1f635e', stroke: '#6bc4b8', badgeCls: 'badge--primary' },
+    event:     { label: 'Sự kiện',     icon: '📜', fill: '#8c6b3f', stroke: '#c9ad76', badgeCls: 'badge--warning' },
+    relation:  { label: 'Mối liên hệ', icon: '🔗', fill: '#2d7a67', stroke: '#52b79a', badgeCls: 'badge--success' },
   };
 
   function truncate(str, max) {
@@ -179,11 +179,11 @@
           <svg viewBox="0 0 680 350" role="img" aria-label="Bản đồ tương tác tác phẩm ${window.VF.escapeHtml(workTitle)}">
             <defs>
               <pattern id="vfMapGrid" width="34" height="34" patternUnits="userSpaceOnUse">
-                <path d="M 34 0 L 0 0 0 34" fill="none" stroke="#c89b3c" stroke-opacity="0.14" stroke-width="1"/>
+                <path d="M 34 0 L 0 0 0 34" fill="none" stroke="#64748b" stroke-opacity="0.14" stroke-width="1"/>
               </pattern>
             </defs>
             <rect width="680" height="350" rx="10" fill="url(#vfMapGrid)" />
-            <text x="16" y="24" font-size="11.5" font-weight="700" fill="#8c2d19" opacity="0.85" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">
+            <text x="16" y="24" font-size="11.5" font-weight="600" fill="#a6824b" opacity="0.92" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">
               SƠ ĐỒ CẤU TRÚC: ${window.VF.escapeHtml(workTitle.toUpperCase())}
             </text>
             <g class="map-edges-layer">${edgeSvg}</g>
@@ -192,9 +192,9 @@
           <div class="map-tooltip" id="vfMapTooltip" hidden></div>
         </div>
         <div class="flex-gap mt-2 text-sm text-muted">
-          <span><strong style="color:#8c2d19;">●</strong> Nhân vật</span>
-          <span><strong style="color:#3b261d;">■</strong> Sự kiện then chốt</span>
-          <span><strong style="color:#3a5240;">◆</strong> Mối liên hệ</span>
+          <span><strong style="color:var(--color-primary);">●</strong> Nhân vật</span>
+          <span><strong style="color:var(--color-gold);">■</strong> Sự kiện then chốt</span>
+          <span><strong style="color:var(--color-bamboo);">◆</strong> Mối liên hệ</span>
           <span>· Di chuột xem nhanh, nhấp hoặc nhấn Enter để mở phân tích chi tiết.</span>
         </div>
       `;

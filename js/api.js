@@ -10,7 +10,7 @@
   'use strict';
 
   const API_BASE_URL = 'http://localhost:3000';
-  const STORAGE_KEY = 'vanflow_db_v3';
+  const STORAGE_KEY = 'vanflow_db_v4_sgk';
   const DEMO_STATE_KEY = 'vanflow_demo_state';
   const API_PREF_KEY = 'vanflow_api_mode'; // 'localstorage' (mặc định, 0 lỗi mạng) | 'json-server'
 
@@ -46,6 +46,33 @@
       seed = await res.json();
     }
     const fresh = clone(seed);
+    // Hòa nhập tự động Gói dữ liệu đầy đủ 6 tập SGK Ngữ văn 10-11-12 (nếu đã nạp)
+    const pack = window.VANFLOW_SGK_PACK;
+    if (pack) {
+      if (Array.isArray(fresh.genres)) {
+        const g6 = fresh.genres.find((g) => Number(g.id) === 6);
+        if (g6) g6.status = 'visible';
+      }
+      if (Array.isArray(fresh.works) && pack.CORE_WORK_PATCHES) {
+        fresh.works.forEach((w) => {
+          const patch = pack.CORE_WORK_PATCHES[Number(w.id)];
+          if (patch) Object.assign(w, patch);
+        });
+      }
+      const appendUnique = (key, extras) => {
+        if (!Array.isArray(fresh[key]) || !Array.isArray(extras)) return;
+        const existing = new Set(fresh[key].map((item) => Number(item.id)));
+        extras.forEach((item) => {
+          if (!existing.has(Number(item.id))) fresh[key].push(clone(item));
+        });
+      };
+      appendUnique('works', pack.WORKS);
+      appendUnique('workNodes', pack.WORK_NODES);
+      appendUnique('characters', pack.CHARACTERS);
+      appendUnique('quizQuestions', pack.EXTRA_QUIZ_QUESTIONS);
+      appendUnique('outlines', pack.EXTRA_OUTLINES);
+      appendUnique('writingTasks', pack.EXTRA_WRITING_TASKS);
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
     return fresh;
   }

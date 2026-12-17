@@ -22,6 +22,27 @@
 
     const params = new URLSearchParams(window.location.search);
     const paramWork = params.get('workId') || 'all';
+    let activeMode = params.get('mode') === 'flashcards' ? 'flashcards' : 'quiz';
+    const quizModeSec = document.getElementById('quizModeSection');
+    const flashSec = document.getElementById('flashcardsSection');
+
+    function syncModeTabs() {
+      document.querySelectorAll('[data-quiz-mode]').forEach((b) => {
+        const on = b.dataset.quizMode === activeMode;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      if (quizModeSec) quizModeSec.hidden = activeMode !== 'quiz';
+      if (flashSec) flashSec.hidden = activeMode !== 'flashcards';
+    }
+
+    document.querySelectorAll('[data-quiz-mode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        activeMode = b.dataset.quizMode;
+        syncModeTabs();
+      });
+    });
+    syncModeTabs();
 
     let works = [];
     let allQuestions = [];
@@ -71,6 +92,9 @@
 
         startQuiz();
         renderHistory();
+        if (flashSec && window.VFToolkit) {
+          window.VFToolkit.renderFlashcardsDeck(flashSec, works, paramWork);
+        }
       } catch (err) {
         window.VF.renderError(stageHost, err.message, loadAll);
         historyHost.innerHTML = '';

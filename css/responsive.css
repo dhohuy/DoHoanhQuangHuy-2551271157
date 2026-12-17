@@ -15,7 +15,8 @@
   }
 
   .split-7-5,
-  .split-4-8 {
+  .split-4-8,
+  .hero-bento {
     grid-template-columns: 1fr;
   }
 

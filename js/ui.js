@@ -104,7 +104,7 @@
   function syncThemeButtons() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-      btn.textContent = isDark ? '☀️ Giấy sáng' : '🌙 Đọc đêm';
+      btn.textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
       btn.setAttribute('aria-pressed', String(isDark));
     });
   }
@@ -358,7 +358,7 @@
         </select>
         <button type="button" id="vfResetDbBtn" class="btn btn--sm" title="Khôi phục dữ liệu mẫu db.json">↺ Reset</button>
         <button type="button" class="btn btn--sm" data-theme-toggle="1" aria-pressed="${isDark}">
-          ${isDark ? '☀️ Giấy sáng' : '🌙 Đọc đêm'}
+          ${isDark ? '☀️ Sáng' : '🌙 Tối'}
         </button>
       </div>
     `;
@@ -418,8 +418,8 @@
         <header class="guest-header">
           <div class="guest-header__inner">
             <a class="brand-logo" href="${url('index.html')}">
-              <img class="brand-logo__seal" src="${asset('assets/icons/heritage/vanflow-seal.svg')}" alt="Biểu trưng ấn triện VănFlow" width="38" height="38">
-              <span>VănFlow<span class="brand-logo__sub">Di sản Văn học THPT</span></span>
+              <span class="brand-logo__mark" aria-hidden="true">V</span>
+              <span>VănFlow<span class="brand-logo__sub">Ôn thi Ngữ văn THPT</span></span>
             </a>
 
             <nav class="guest-nav" aria-label="Điều hướng chính">
@@ -478,15 +478,19 @@
     const footerHost = document.getElementById('appFooter');
 
     if (sidebarHost) {
+      const initial = String(user.name || 'U').trim().charAt(0).toUpperCase();
       sidebarHost.innerHTML = `
         <a class="brand-logo" href="${url('index.html')}">
-          <img class="brand-logo__seal" src="${asset('assets/icons/heritage/vanflow-seal.svg')}" alt="Biểu trưng VănFlow" width="38" height="38">
-          <span>VănFlow<span class="brand-logo__sub">Di sản Văn học THPT</span></span>
+          <span class="brand-logo__mark" aria-hidden="true">V</span>
+          <span>VănFlow<span class="brand-logo__sub">Ôn thi Ngữ văn THPT</span></span>
         </a>
         <div class="sidebar__role-box">
-          <div><strong>${escapeHtml(user.name)}</strong></div>
-          <div style="color:var(--text-sidebar-muted);">
-            ${escapeHtml(window.VanFlowAuth.ROLE_LABELS[user.role])}${user.class ? ` · Lớp ${escapeHtml(user.class)}` : ''}
+          <span class="sidebar__avatar" aria-hidden="true">${escapeHtml(initial)}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(user.name)}</div>
+            <div style="font-size:0.78rem; color:var(--text-sidebar-muted);">
+              ${escapeHtml(window.VanFlowAuth.ROLE_LABELS[user.role])}${user.class ? ` · Lớp ${escapeHtml(user.class)}` : ''}
+            </div>
           </div>
         </div>
         <div class="sidebar__section-label">Không gian ${escapeHtml(window.VanFlowAuth.ROLE_LABELS[user.role])}</div>
@@ -500,7 +504,7 @@
             )
             .join('')}
         </nav>
-        <div style="border-top:1px solid rgba(200,155,60,0.3); padding-top:12px;">
+        <div style="border-top:1px solid var(--border-color); padding-top:12px;">
           <button type="button" id="vfLogoutBtn" class="btn btn--sm" style="width:100%;">Đăng xuất</button>
         </div>
       `;
@@ -815,11 +819,22 @@
           window.clearTimeout(el._vfCountTimer);
           el._vfCountTimer = 0;
         }
+        // Nếu mã bên ngoài vừa ghi giá trị mới khác giá trị đang đếm -> chạy lại theo giá trị mới
+        const liveText = (el.textContent || '').trim();
+        if (el.dataset.vfLastWritten && liveText !== el.dataset.vfLastWritten && liveText !== raw) {
+          animateKpiValue(el);
+          return;
+        }
         el.dataset.vfLastWritten = raw;
         el.textContent = raw;
       }
 
       function tick(now) {
+        const liveText = (el.textContent || '').trim();
+        if (el.dataset.vfLastWritten && liveText !== el.dataset.vfLastWritten && liveText !== raw) {
+          animateKpiValue(el);
+          return;
+        }
         if (!startTime) startTime = now;
         const t = Math.min(1, (now - startTime) / duration);
         const eased = 1 - Math.pow(1 - t, 3);

@@ -27,6 +27,16 @@
     let works = [];
     let mySubs = [];
     let myOutlines = [];
+    let examTimerId = null;
+    let examRemainingSec = 60 * 60;
+    let examRunning = false;
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
 
     async function loadAll() {
       window.VF.renderLoading(editorHost, 'Đang tải danh sách đề viết và bài làm của bạn...');
@@ -214,10 +224,33 @@
 
         <section class="card" aria-labelledby="essayComposerTitle">
           <div class="flex-between mb-2">
-            <h3 id="essayComposerTitle" class="card__title">Khung soạn thảo bài nghị luận</h3>
+            <h3 id="essayComposerTitle" class="card__title">Khung soạn thảo &amp; Phòng thi bấm giờ THPT</h3>
             <span id="wordCounterBadge" class="badge ${wordsNow >= task.minWords ? 'badge--success' : 'badge--warning'}">
               ${wordsNow} / ${task.minWords} từ
             </span>
+          </div>
+
+          <div class="exam-timer-bar" role="region" aria-label="Đồng hồ bấm giờ luyện viết phòng thi">
+            <div class="flex-gap">
+              <span class="text-sm" style="font-weight:700;">⏱️ Phòng thi thử:</span>
+              <span id="examClockDisplay" class="exam-timer-clock">${formatClock(examRemainingSec)}</span>
+              <select id="examPresetSel" class="util-select" aria-label="Chọn chế độ thời gian thi">
+                <option value="20">Đoạn 200 chữ (20 phút)</option>
+                <option value="60" selected>Bài 600 chữ (60 phút)</option>
+                <option value="120">Đề thi THPT (120 phút)</option>
+              </select>
+            </div>
+            <div class="flex-gap">
+              <button type="button" id="btnExamTimerToggle" class="btn btn--sm btn--primary">${examRunning ? '⏸ Tạm dừng' : '▶ Bắt đầu bấm giờ'}</button>
+              <button type="button" id="btnExamTimerReset" class="btn btn--sm">↻ Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="writing-metrics-strip" id="writingMetricsStrip">
+            <div class="writing-metric-pill"><strong id="wmWords">${wordsNow}</strong><span>Số từ hiện tại</span></div>
+            <div class="writing-metric-pill"><strong id="wmParas">${currentText.trim() ? currentText.trim().split(/\n\s*\n/).filter(Boolean).length : 0}</strong><span>Số đoạn văn</span></div>
+            <div class="writing-metric-pill"><strong id="wmSents">${currentText.trim() ? currentText.trim().split(/[.!?…]+/).filter((s) => s.trim().length > 2).length : 0}</strong><span>Số câu văn</span></div>
+            <div class="writing-metric-pill"><strong id="wmPct">${wordPct}%</strong><span>Mục tiêu (${task.minWords} từ)</span></div>
           </div>
 
           <div class="bar-track mb-2" aria-hidden="true">
@@ -244,6 +277,7 @@
               <div class="flex-between">
                 <div class="flex-gap">
                   <button type="button" id="btnSaveEssayDraft" class="btn">Lưu bản nháp</button>
+                  <button type="button" id="btnCoachCheck" class="btn btn--secondary">🔎 Tự rà soát bài viết</button>
                   <button type="submit" id="btnSubmitEssay" class="btn btn--primary">
                     ${sub && sub.status === 'revision' ? 'Nộp lại bài đã sửa' : 'Nộp bài cho Giáo viên'}
                   </button>
@@ -253,7 +287,11 @@
             `
             }
           </form>
+
+          <div id="writingCoachHost"></div>
         </section>
+
+        <div id="writingAssistantHost"></div>
       `;
 
       // Hiển thị xem trước dàn ý tham chiếu
@@ -290,14 +328,156 @@
       const bar = document.getElementById('wordProgressBar');
 
       function updateWordCounter() {
-        const count = window.VF.countWords(textarea.value);
+        const val = textarea.value;
+        const count = window.VF.countWords(val);
         const pct = Math.min(100, Math.round((count / (task.minWords || 150)) * 100));
+        const paras = val.trim() ? val.trim().split(/\n\s*\n/).filter(Boolean).length : 0;
+        const sents = val.trim() ? val.trim().split(/[.!?…]+/).filter((s) => s.trim().length > 2).length : 0;
         badge.textContent = `${count} / ${task.minWords} từ`;
         badge.className = `badge ${count >= task.minWords ? 'badge--success' : 'badge--warning'}`;
         bar.style.width = `${pct}%`;
         bar.style.background = count >= task.minWords ? 'var(--color-success)' : 'var(--color-primary)';
+        const elW = document.getElementById('wmWords');
+        const elP = document.getElementById('wmParas');
+        const elS = document.getElementById('wmSents');
+        const elPct = document.getElementById('wmPct');
+        if (elW) elW.textContent = String(count);
+        if (elP) elP.textContent = String(paras);
+        if (elS) elS.textContent = String(sents);
+        if (elPct) elPct.textContent = `${pct}%`;
       }
       if (textarea) textarea.addEventListener('input', updateWordCounter);
+
+      // Đồng hồ bấm giờ phòng thi THPT
+      if (examTimerId) {
+        window.clearInterval(examTimerId);
+        examTimerId = null;
+      }
+      const clockEl = document.getElementById('examClockDisplay');
+      const presetSel = document.getElementById('examPresetSel');
+      const toggleTimerBtn = document.getElementById('btnExamTimerToggle');
+      const resetTimerBtn = document.getElementById('btnExamTimerReset');
+
+      function syncClockDom() {
+        if (!clockEl) return;
+        clockEl.textContent = formatClock(examRemainingSec);
+        clockEl.classList.toggle('is-urgent', examRemainingSec <= 300);
+        if (toggleTimerBtn) {
+          toggleTimerBtn.textContent = examRunning ? '⏸ Tạm dừng' : '▶ Bắt đầu bấm giờ';
+        }
+      }
+
+      function startTimerLoop() {
+        if (examTimerId) window.clearInterval(examTimerId);
+        examTimerId = window.setInterval(() => {
+          if (!examRunning) return;
+          if (examRemainingSec > 0) {
+            examRemainingSec -= 1;
+            syncClockDom();
+          } else {
+            examRunning = false;
+            window.clearInterval(examTimerId);
+            examTimerId = null;
+            syncClockDom();
+            window.VF.toast('⏰ Hết thời gian làm bài! Hãy rà soát nhanh và nộp bài.', 'error');
+          }
+        }, 1000);
+      }
+
+      if (examRunning) startTimerLoop();
+      syncClockDom();
+
+      if (presetSel) {
+        presetSel.addEventListener('change', () => {
+          examRunning = false;
+          if (examTimerId) {
+            window.clearInterval(examTimerId);
+            examTimerId = null;
+          }
+          examRemainingSec = Number(presetSel.value) * 60;
+          syncClockDom();
+        });
+      }
+
+      if (toggleTimerBtn) {
+        toggleTimerBtn.addEventListener('click', () => {
+          examRunning = !examRunning;
+          if (examRunning) startTimerLoop();
+          else if (examTimerId) {
+            window.clearInterval(examTimerId);
+            examTimerId = null;
+          }
+          syncClockDom();
+        });
+      }
+
+      if (resetTimerBtn && presetSel) {
+        resetTimerBtn.addEventListener('click', () => {
+          examRunning = false;
+          if (examTimerId) {
+            window.clearInterval(examTimerId);
+            examTimerId = null;
+          }
+          examRemainingSec = Number(presetSel.value) * 60;
+          syncClockDom();
+        });
+      }
+
+      // Công cụ Tự rà soát bài viết trước khi nộp (Writing Coach cục bộ 100%)
+      const coachBtn = document.getElementById('btnCoachCheck');
+      const coachHost = document.getElementById('writingCoachHost');
+      if (coachBtn && coachHost && window.VFToolkit) {
+        coachBtn.addEventListener('click', () => {
+          const rep = window.VFToolkit.analyzeEssay(textarea.value, task.minWords);
+          coachHost.innerHTML = `
+            <div class="coach-report" role="status">
+              <div class="flex-between mb-2">
+                <strong>🔎 Báo cáo Tự rà soát bài viết (Writing Coach)</strong>
+                <span class="badge ${rep.readinessPct >= 75 ? 'badge--success' : 'badge--warning'}">Mức độ sẵn sàng: ${rep.readinessPct}%</span>
+              </div>
+              <ul class="coach-check-list">
+                ${rep.checks
+                  .map(
+                    (c) =>
+                      `<li><span>${c.ok ? '✅' : '⚠️'}</span><span>${window.VF.escapeHtml(c.text)}</span></li>`
+                  )
+                  .join('')}
+              </ul>
+              ${
+                rep.repeated.length
+                  ? `<p class="text-sm text-muted mt-2" style="margin-bottom:0;"><strong>Từ lặp dày cần đa dạng hóa:</strong> ${rep.repeated.map(([w, n]) => `“${window.VF.escapeHtml(w)}” (${n} lần)`).join(', ')}.</p>`
+                  : ''
+              }
+              ${
+                rep.foundUpgrades.length
+                  ? `<div class="text-sm mt-2"><strong>✨ Gợi ý nâng cấp từ vựng văn chương:</strong> ${rep.foundUpgrades.map((u) => `<em>“${window.VF.escapeHtml(u.weak)}”</em> → <strong>${window.VF.escapeHtml(u.better)}</strong>`).join(' · ')}</div>`
+                  : ''
+              }
+            </div>
+          `;
+          window.VF.toast(`Đã rà soát nhanh bài viết (${rep.readinessPct}% tiêu chí đạt)!`, 'info');
+        });
+      }
+
+      // Trợ lý Chèn 1 chạm Lý luận, Dẫn chứng NLXH, Mở/Kết bài & Sổ tay
+      const waHost = document.getElementById('writingAssistantHost');
+      if (waHost && window.VFToolkit) {
+        window.VFToolkit.renderWritingAssistant(waHost, (snippet) => {
+          if (!textarea || isReadOnly) {
+            window.VFToolkit.copyText(snippet, 'Bài đang ở chế độ chỉ đọc — đã sao chép vào bộ nhớ tạm!');
+            return;
+          }
+          const start = textarea.selectionStart ?? textarea.value.length;
+          const end = textarea.selectionEnd ?? textarea.value.length;
+          const before = textarea.value.slice(0, start);
+          const after = textarea.value.slice(end);
+          const sep = before && !before.endsWith('\n') && !before.endsWith(' ') ? '\n\n' : '';
+          textarea.value = before + sep + snippet + after;
+          textarea.focus();
+          updateWordCounter();
+          window.VF.toast('Đã chèn trực tiếp vào khung soạn thảo bài viết!', 'success');
+        });
+      }
 
       const btnInsert = document.getElementById('btnInsertOutline');
       if (btnInsert && refSel && textarea) {

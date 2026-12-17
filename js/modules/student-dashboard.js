@@ -86,6 +86,10 @@
         });
 
         const revisionSubs = mySubs.filter((s) => s.status === 'revision');
+        const studySt = window.VFToolkit ? window.VFToolkit.touchStreak() : { bookmarks: [], masteredCards: [], completedDrills: [], streakDays: 1 };
+        const totalFlashcards = (window.VANFLOW_TOOLKIT && window.VANFLOW_TOOLKIT.FLASHCARDS ? window.VANFLOW_TOOLKIT.FLASHCARDS.length : 24);
+        const totalDrills = (window.VANFLOW_TOOLKIT && window.VANFLOW_TOOLKIT.READING_COMP_DRILLS ? window.VANFLOW_TOOLKIT.READING_COMP_DRILLS.length : 3);
+        const flashPct = totalFlashcards ? Math.round((studySt.masteredCards.length / totalFlashcards) * 100) : 0;
 
         host.innerHTML = `
           ${
@@ -130,6 +134,38 @@
                 <div class="kpi-card__label">Độ chính xác Quiz</div>
                 <div class="kpi-card__value">${quizPct}%</div>
                 <div class="kpi-card__hint">Qua ${myQuizzes.length} lượt ôn tập</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card card--heritage mb-3 vf-reveal" aria-labelledby="stRoadmapHeading">
+            <div class="flex-between mb-2">
+              <div>
+                <h2 id="stRoadmapHeading" class="card__title">Lộ trình 4 chặng Ôn thi Ngữ văn THPT (Chuẩn 2025–2026)</h2>
+                <p class="text-sm text-muted" style="margin:4px 0 0;">Theo dõi tiến độ xuyên suốt từ Đọc phân tích sâu, Flashcards ghi nhớ, Đọc hiểu ngoài SGK đến Luyện viết bấm giờ.</p>
+              </div>
+              <span class="streak-pill">🔥 Chuỗi ôn tập: ${studySt.streakDays} ngày</span>
+            </div>
+            <div class="roadmap-steps">
+              <div class="roadmap-step is-done">
+                <div class="flex-between mb-2"><strong>Chặng 1 · Tác phẩm</strong><span class="badge badge--success">Sẵn sàng</span></div>
+                <p class="text-sm text-muted" style="margin:0 0 8px;">Đọc phân tích sâu kiểu LitCharts &amp; Bản đồ SVG cho ${works.length} tác phẩm.</p>
+                <a class="btn btn--sm" href="${window.VF.url('student-work-view.html')}?tab=read">Đọc phân tích sâu →</a>
+              </div>
+              <div class="roadmap-step ${flashPct >= 50 ? 'is-done' : ''}">
+                <div class="flex-between mb-2"><strong>Chặng 2 · Flashcards</strong><span class="badge badge--primary">${studySt.masteredCards.length}/${totalFlashcards}</span></div>
+                <p class="text-sm text-muted" style="margin:0 0 8px;">Ghi nhớ nhanh tác giả, hoàn cảnh, nghệ thuật bằng thẻ lật 3D (${flashPct}%).</p>
+                <a class="btn btn--sm" href="${window.VF.url('student-quiz.html')}?mode=flashcards">Lật thẻ 3D →</a>
+              </div>
+              <div class="roadmap-step ${studySt.completedDrills.length >= 1 ? 'is-done' : ''}">
+                <div class="flex-between mb-2"><strong>Chặng 3 · Đọc hiểu 4đ</strong><span class="badge badge--warning">${studySt.completedDrills.length}/${totalDrills} đề</span></div>
+                <p class="text-sm text-muted" style="margin:0 0 8px;">Luyện 5 câu Nhận biết → Thông hiểu → Vận dụng trên ngữ liệu ngoài SGK.</p>
+                <a class="btn btn--sm" href="${window.VF.url('student-work-view.html')}?tab=toolkit">Luyện Đọc hiểu →</a>
+              </div>
+              <div class="roadmap-step ${mySubs.length >= 1 ? 'is-done' : ''}">
+                <div class="flex-between mb-2"><strong>Chặng 4 · Phòng thi 6đ</strong><span class="badge badge--success">${mySubs.length} bài</span></div>
+                <p class="text-sm text-muted" style="margin:0 0 8px;">Viết bấm giờ 20/60/120 phút, dùng Trợ lý Dẫn chứng &amp; Writing Coach.</p>
+                <a class="btn btn--sm btn--primary" href="${window.VF.url('student-writing.html')}">Vào phòng viết →</a>
               </div>
             </div>
           </section>
@@ -279,7 +315,54 @@
               }
             </section>
           </div>
+
+          <section class="card mt-3 vf-reveal" aria-labelledby="stNotebookHeading">
+            <div class="card__header">
+              <h2 id="stNotebookHeading" class="card__title">🔖 Sổ tay Ôn thi cá nhân (${studySt.bookmarks.length} mục đã lưu)</h2>
+              <a class="btn btn--sm" href="${window.VF.url('student-work-view.html')}?tab=toolkit">+ Khám phá thêm Lý luận &amp; Dẫn chứng</a>
+            </div>
+            ${
+              studySt.bookmarks.length
+                ? `
+              <div class="grid-2">
+                ${studySt.bookmarks
+                  .map(
+                    (b) => `
+                  <article class="toolkit-quote-card">
+                    <div class="flex-between mb-2">
+                      <span class="badge badge--primary">${window.VF.escapeHtml(b.kind)}</span>
+                      <strong class="text-sm">${window.VF.escapeHtml(b.title)}</strong>
+                    </div>
+                    <p class="text-sm" style="margin:0 0 8px;">${window.VF.escapeHtml(b.content)}</p>
+                    <div class="flex-gap">
+                      <button type="button" class="btn btn--sm" data-nb-copy="${window.VF.escapeHtml(b.content)}">📋 Sao chép</button>
+                      <button type="button" class="btn btn--sm" data-nb-del="${window.VF.escapeHtml(b.id)}">✕ Bỏ lưu</button>
+                    </div>
+                  </article>
+                `
+                  )
+                  .join('')}
+              </div>
+            `
+                : '<p class="text-sm text-muted" style="margin:0;">Chưa có mục nào được lưu. Khi đọc chú giải tác phẩm hoặc tra cứu kho Nhận định Lý luận / Dẫn chứng NLXH, hãy bấm <strong>🔖 Lưu Sổ tay</strong> để gom toàn bộ trích dẫn tâm đắc về đây!</p>'
+            }
+          </section>
         `;
+
+        host.querySelectorAll('[data-nb-copy]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (window.VFToolkit) window.VFToolkit.copyText(btn.dataset.nbCopy, 'Đã sao chép từ Sổ tay ôn thi!');
+          });
+        });
+        host.querySelectorAll('[data-nb-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (window.VFToolkit) {
+              window.VFToolkit.toggleBookmark({ id: btn.dataset.nbDel });
+              window.VF.toast('Đã gỡ mục khỏi Sổ tay cá nhân.', 'info');
+              loadDashboard();
+            }
+          });
+        });
       } catch (err) {
         window.VF.renderError(host, err.message, loadDashboard);
       }

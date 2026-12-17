@@ -61,8 +61,8 @@
             <div class="split-7-5" style="align-items:center;">
               <div>
                 <div class="flex-gap mb-2">
-                  <span class="badge badge--primary">Văn ${window.VF.escapeHtml(work.gradeLevel)}</span>
-                  <span class="badge badge--neutral">${window.VF.escapeHtml(work.curriculumTrack)}</span>
+                  <span class="badge badge--primary">${window.VF.escapeHtml(work.textbookVolume || ('Văn ' + work.gradeLevel))}</span>
+                  ${work.weekInfo ? `<span class="badge badge--neutral">${window.VF.escapeHtml(work.weekInfo)}</span>` : ''}
                   <span class="badge badge--warning">${window.VF.escapeHtml(genre ? genre.name : 'Ngữ văn')}</span>
                 </div>
                 <h2 style="font-size:1.65rem; margin-bottom:6px;">${window.VF.escapeHtml(work.title)}</h2>
@@ -80,9 +80,8 @@
           </section>
 
           <section class="mb-3" aria-labelledby="previewReadHeading">
-            <h2 id="previewReadHeading" class="mb-2">1. Trích đoạn &amp; Chế độ Tập trung đọc (Reading Mode)</h2>
-            <div id="previewReadingToolbar"></div>
-            <article class="work-reader" aria-label="Nội dung trích đoạn tác phẩm">${window.VF.escapeHtml(work.content)}</article>
+            <h2 id="previewReadHeading" class="mb-2">1. Trích đoạn &amp; Chế độ Đọc phân tích sâu (Close Reading + Zen Mode)</h2>
+            <div id="previewCloseReadHost"></div>
           </section>
 
           <section class="mb-3 zen-hide" aria-labelledby="previewMapHeading">
@@ -115,7 +114,9 @@
           </section>
         `;
 
-        window.VF.reading.mountReadingToolbar(document.getElementById('previewReadingToolbar'));
+        if (window.VFToolkit) {
+          window.VFToolkit.renderCloseReading(document.getElementById('previewCloseReadHost'), work);
+        }
 
         window.VanFlowSvgMap.mountInteractiveMap({
           stageEl: document.getElementById('previewMapStage'),

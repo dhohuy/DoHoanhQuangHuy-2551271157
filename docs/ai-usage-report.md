@@ -33,6 +33,8 @@
 | 4 | `VF.renderBlockquote` in `[object Object]` khi nhận `work.featuredQuote` | Kiểm tra ảnh chụp PNG Bước 2 | Nâng cấp hàm nhận cả Object `{ text, source }` lẫn 2 tham số chuỗi |
 | 5 | Nút `☰ Menu` vẫn hiện trên Desktop `1280px` ở `profile.html` | Kiểm tra ảnh chụp PNG Bước 3 | Nâng độ ưu tiên `.btn.mobile-menu-btn { display: none }` trên Desktop |
 | 6 | Thanh Header Khách xuống 2 dòng ở `1280px` và tràn nút trên `390px` | Kiểm tra ảnh chụp PNG 1280px & 390px | Tinh chỉnh padding Desktop về 1 dòng và sắp `.toolbar-utilities` dạng lưới `2×2` trên `<= 480px` |
+| 7 | Google ngừng hỗ trợ model `gemini-2.0-flash` trên API mới | Kiểm thử thực tế nút `Lưu & Kiểm tra` trên trình duyệt | Cập nhật mặc định sang `gemini-3.8-flash`, thêm cơ chế tự dò model sống qua `ListModels` và tự động fallback |
+| 8 | Thanh chọn 50 tác phẩm bằng `<select>` khó tìm nhanh; dropdown tìm kiếm hơi trong suốt bị lộ chữ nền | Kiểm tra trải nghiệm thực tế & ảnh chụp PNG `student-work-view` | Thay bằng thanh Live Search không dấu tiếng Việt, nền dropdown đặc 100%, hỗ trợ phím `/` và `↑/↓/Enter` |
 
 ## 5. Cách kiểm chứng & Minh chứng chất lượng
 - **Kiểm tra tĩnh:** Xác minh toàn bộ `20/20` tệp HTML có `0` liên kết/tài nguyên tương đối bị gãy (`brokenRefs = 0`), `db.json` đồng bộ 100% với `seed-data.js`.
@@ -45,7 +47,7 @@
 | Giao diện, Responsive, Dark/Light, Reading Mode, Zen Mode | Chạy thật 100% bằng CSS Variables & DOM | — |
 | Bản đồ SVG, Lập dàn ý kéo-thả 3 bước, Đếm từ, Quiz, Chấm Rubric & tính `essayAvg` | Logic JavaScript & lưu trữ bền vững trên `LocalStorage` chạy thật 100% | Dữ liệu khởi tạo từ `db.json` / `seed-data.js` (hoặc `JSON Server` cục bộ) |
 | Xác thực 4 vai trò, Route Guard `403`, Duyệt/Từ chối Giáo viên | Luồng kiểm tra quyền & trạng thái chạy thật ở client | Lưu phiên trên `localStorage`, không dùng JWT/OAuth máy chủ |
-| Tính năng AI nâng cao (Mục 12) | Lưu riêng bản mẫu tham khảo tại `docs/prototypes/ban-mau-muc-12.html` | Không gắn vào luồng chính để bảo đảm ổn định 100% khi bảo vệ |
+| Tính năng AI nâng cao (Mục 12 — Chatbot Gia sư Gemini) | Chatbot nổi góc phải dưới (`js/ai-chatbot.js`) gọi **trực tiếp Google Gemini REST API** (`gemini-3.8-flash` + tự dò `ListModels`) khi người dùng nhập API Key cá nhân (chỉ lưu cục bộ trong `localStorage`, không lưu cứng trong repo) | Tự động dự phòng sang **Trợ lý Ngữ văn cục bộ** (tra 50 tác phẩm SGK, 12 tu từ, đề thi 2025–2026, rà soát bài viết) khi chưa nhập API Key |
 
 ## 7. Điều học được qua dự án
 - Hiểu rõ vai trò của kiến trúc tách lớp (Design Tokens → Layout → Isolated Animations → Responsive; Data API → Auth Guard → Shared UI → Page Modules).
