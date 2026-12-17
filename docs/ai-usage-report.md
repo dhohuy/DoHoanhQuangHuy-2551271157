@@ -5,9 +5,12 @@
 
 ---
 
-## 1. Công cụ hỗ trợ đã sử dụng
+## 1. Công cụ hỗ trợ & nguồn tư liệu minh họa đã sử dụng
 - **Google Antigravity (Gemini Agent):** Hỗ trợ phân tích yêu cầu 25 mục bài tập, thiết kế cấu trúc dữ liệu `db.json`, sinh khung mã HTML5/CSS3/Vanilla JS, viết kịch bản kiểm thử tự động trên Microsoft Edge Headless và tổng hợp tài liệu giải thích từng bước.
-- **Công cụ kiểm thử & kiểm soát phiên bản thực tế:** `Microsoft Edge Headless` (kiểm tra DOM, Console, tương phản WCAG AA, ảnh SVG và chụp PNG trên Desktop `1280px` & Mobile `390px`), `Git` / `GitHub Actions Pages`.
+- **Bộ 11 ảnh minh họa tác phẩm chân thực (`assets/images/gallery/*.jpg`, chuẩn `960×600` offline 100%):**
+  - **3 tranh minh họa tả thực do AI (Nano Banana) dựng bối cảnh văn học Việt Nam:** `work-a-phu-spring-night.jpg` (*Đêm tình mùa xuân Hồng Ngài*), `work-chi-pheo-onion-porridge.jpg` (*Bát cháo hành Chí Phèo*), `work-chi-pheo-old-kiln.jpg` (*Cái lò gạch cũ*).
+  - **8 ảnh chụp tư liệu di sản & thiên nhiên Việt Nam nguồn mở (Wikimedia Commons — giấy phép `CC BY` / `CC BY-SA`, cắt khung & chỉnh sắc giấy ấm cục bộ):** `work-a-phu-winter-rescue.jpg` (*Campfire and sparks*), `work-picked-wife-famine-meal.jpg` (*Millet congee bowl*), `work-picked-wife-red-flag.jpg` (*Yuanyang sunrise over terraced paddies*), `work-tay-tien-ma-river.jpg` (*Sông Mã — Mường Lát, Thanh Hóa*), `work-binh-ngo-imperial-scroll.jpg` (*Văn phòng tứ bảo — Bút lông & nghiên mực*), `work-tam-cam-lotus-pond.jpg` (*Collecting lotus flowers, Vietnam*), `work-waves-ocean-moon.jpg` (*The Wave In The Moonlight*), `work-truong-ba-chess.jpg` (*Chinese Chess Board macro*).
+- **Công cụ kiểm thử & kiểm soát phiên bản thực tế:** `Microsoft Edge Headless` (kiểm tra DOM, Console, tương phản WCAG AA, tải ảnh `100%` và chụp PNG trên Desktop `1280px` & Mobile `390px`), `Git` / `GitHub Actions Pages`.
 
 ## 2. Các nhóm Prompt chính đã sử dụng
 1. **Phân tích 25 mục bài tập & chốt phạm vi:** Yêu cầu đọc từng mục từ `01` đến `25`, lập bảng kiểm kê 20 màn hình, ma trận 14 thực thể CRUD và nguyên tắc xóa mềm.
@@ -15,7 +18,7 @@
 3. **Xây dựng theo 7 bước có kiểm soát:** Yêu cầu làm từng bước tuần tự, viết tài liệu giải thích mã nguồn `docs/step-0N-*.md` sau mỗi bước và chạy kiểm thử đa vòng trên Edge Headless trước khi sang bước tiếp theo.
 
 ## 3. Phân định phần AI hỗ trợ sinh & phần rà soát, tự chỉnh sửa
-- **Phần AI sinh khung ban đầu:** Bộ 7 họa tiết SVG di sản và 11 tranh minh họa SVG tác phẩm, 4 tệp CSS thiết kế, 3 tệp JS lõi (`api.js`, `auth.js`, `ui.js`), 20 trang HTML và 16 mô-đun `js/modules/*.js`.
+- **Phần AI sinh khung ban đầu:** Bộ 7 họa tiết SVG di sản và 3 tranh minh họa tả thực AI (kết hợp 8 ảnh tư liệu Wikimedia Commons được cắt khung & chỉnh sắc giấy ấm đồng bộ), 4 tệp CSS thiết kế, 3 tệp JS lõi (`api.js`, `auth.js`, `ui.js`), 20 trang HTML và 16 mô-đun `js/modules/*.js`.
 - **Phần sinh viên quyết định nghiệp vụ & chỉnh sửa kiểm soát:**
   - Chốt 4 quyết định phạm vi: tự dựng đủ 3 gói rồi chia bàn giao cho `SV1`/`SV2`/`SV3`, giữ đúng 20 màn hình tối ưu quay OBS, bổ sung Gallery minh họa, và **tạm hoãn phần AI Mục 12** để tập trung 100% MVP ổn định.
   - Chốt nghiệp vụ **Giáo viên đăng ký ở trạng thái `pending` chờ Quản trị viên duyệt** (và bắt buộc nhập lý do khi từ chối).
