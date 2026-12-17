@@ -1,264 +1,344 @@
 /* ==========================================================================
-   MODULE MÀN HÌNH 08: QUIZ ÔN TẬP KÈM GỢI Ý PHÂN TÍCH TÁC PHẨM
-   (js/modules/student-quiz.js) — ĐIỂM NHẤN TRUYỀN ĐẠT #3 (MỤC 11)
-   Tệp HTML: pages/student-quiz.html | Vai trò: Học sinh | CRUD: C/R | SV1
+   VĂNFLOW — QUIZ ÔN TẬP KÈM GỢI Ý PHÂN TÍCH (js/modules/student-quiz.js)
+   Phụ trách chính: SV1 (Cách truyền đạt 3 — Mục 11 · student-quiz.html)
    ========================================================================== */
 
-(function () {
+(function (window, document) {
   'use strict';
 
-  const quizHost = document.getElementById('quizHost');
-  const historyHost = document.getElementById('quizHistoryHost');
-  const workSelect = document.getElementById('quizWorkSelect');
-  const timerBadge = document.getElementById('quizTimerBadge');
-  const restartBtn = document.getElementById('restartQuizBtn');
-
-  let currentUser = null;
-  let works = [];
-  let questions = [];
-  let results = [];
-  let answersMap = {}; // questionId -> selectedIndex
-  let startTime = Date.now();
-  let timerId = null;
-  let savedThisRound = false;
-
-  function startTimer() {
-    clearInterval(timerId);
-    startTime = Date.now();
-    timerBadge.textContent = '⏱️ 00:00';
-    timerId = setInterval(() => {
-      const sec = Math.floor((Date.now() - startTime) / 1000);
-      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-      const ss = String(sec % 60).padStart(2, '0');
-      timerBadge.textContent = `⏱️ ${mm}:${ss}`;
-    }, 1000);
-  }
-
-  async function initQuizPage() {
-    VF.renderLoading(quizHost, 'Đang tải ngân hàng câu hỏi đố nhanh...');
-    try {
-      const [wList, qList, rList] = await Promise.all([
-        VanFlowAPI.getAll('works', { filters: { status: 'published' } }),
-        VanFlowAPI.getAll('quizQuestions'),
-        VanFlowAPI.getAll('quizResults', { filters: { studentId: currentUser.id }, ignoreDemoState: true }),
-      ]);
-
-      works = wList;
-      questions = qList;
-      results = rList;
-
-      const params = new URLSearchParams(window.location.search);
-      const reqWorkId = params.get('workId') || 'all';
-
-      workSelect.innerHTML = [
-        `<option value="all">Tất cả tác phẩm (${questions.length} câu)</option>`,
-        ...works.map((w) => `<option value="${w.id}" ${String(w.id) === String(reqWorkId) ? 'selected' : ''}>${VF.escapeHtml(w.title)}</option>`),
-      ].join('');
-
-      resetQuizRound();
-      renderHistory();
-    } catch (err) {
-      VF.renderError(quizHost, err.message, initQuizPage);
-    }
-  }
-
-  function getActiveQuestions() {
-    const wId = workSelect.value;
-    return wId === 'all'
-      ? questions
-      : questions.filter((q) => String(q.workId) === String(wId));
-  }
-
-  function resetQuizRound() {
-    answersMap = {};
-    savedThisRound = false;
-    startTimer();
-    renderQuestions();
-  }
-
-  function renderQuestions() {
-    const list = getActiveQuestions();
-    if (!list.length) {
-      clearInterval(timerId);
-      VF.renderEmpty(
-        quizHost,
-        'Chưa có câu hỏi cho lựa chọn này',
-        'Hãy chọn "Tất cả tác phẩm" hoặc một tác phẩm khác có sẵn câu hỏi.',
-        'Ôn tất cả tác phẩm',
-        () => {
-          workSelect.value = 'all';
-          resetQuizRound();
-        }
-      );
-      return;
-    }
-
-    const workMap = Object.fromEntries(works.map((w) => [w.id, w.title]));
-    const answeredCount = Object.keys(answersMap).length;
-    const correctCount = list.filter((q) => answersMap[q.id] === q.correctIndex).length;
-
-    quizHost.innerHTML = `
-      <div class="card mb-2 flex-between">
-        <span>Đã trả lời: <strong>${answeredCount} / ${list.length}</strong> câu · Đúng: <strong>${correctCount}</strong> câu</span>
-        <button type="button" id="saveQuizResultBtn" class="btn btn--primary btn--sm" ${savedThisRound ? 'disabled' : ''}>
-          ${savedThisRound ? '✓ Đã lưu kết quả lượt này' : '💾 Nộp & Lưu kết quả ôn tập'}
-        </button>
-      </div>
-      <p id="quizWarnMsg" class="field-error mb-2" role="alert"></p>
-
-      <div class="grid-2">
-        ${list
-          .map((q, idx) => {
-            const picked = answersMap[q.id];
-            const isAnswered = picked !== undefined;
-            return `
-              <article class="card">
-                <div class="flex-between mb-2">
-                  <span class="badge badge--neutral">Câu ${idx + 1}</span>
-                  <span class="text-sm text-muted">${VF.escapeHtml(workMap[q.workId] || '')}</span>
-                </div>
-                <h3 class="card__title" style="font-size:1rem; margin-bottom:10px;">${VF.escapeHtml(q.question)}</h3>
-
-                <div>
-                  ${(q.options || [])
-                    .map((opt, optIdx) => {
-                      let cls = 'quiz-option';
-                      if (isAnswered) {
-                        if (optIdx === q.correctIndex) cls += ' is-correct';
-                        else if (optIdx === picked) cls += ' is-wrong';
-                      }
-                      return `<button type="button" class="${cls}" data-qid="${q.id}" data-opt="${optIdx}" ${isAnswered ? 'disabled' : ''}>
-                        ${String.fromCharCode(65 + optIdx)}. ${VF.escapeHtml(opt)}
-                      </button>`;
-                    })
-                    .join('')}
-                </div>
-
-                <details class="text-sm text-muted mt-1">
-                  <summary style="cursor:pointer;">💡 Xem gợi ý tư duy</summary>
-                  <p style="margin:6px 0 0;">${VF.escapeHtml(q.hint || 'Hãy liên hệ tình huống truyện và chi tiết nghệ thuật tiêu biểu.')}</p>
-                </details>
-
-                ${
-                  isAnswered
-                    ? `<div class="mt-2 text-sm" style="padding:10px; border-radius:var(--radius-sm); background:var(--bg-subtle); border-left:3px solid ${picked === q.correctIndex ? 'var(--color-success)' : 'var(--color-danger)'};">
-                        <strong>${picked === q.correctIndex ? '✅ Chính xác!' : '❌ Chưa đúng.'} Liên hệ tác phẩm:</strong>
-                        ${VF.escapeHtml(q.explanation)}
-                      </div>`
-                    : ''
-                }
-              </article>
-            `;
-          })
-          .join('')}
-      </div>
-    `;
-
-    quizHost.querySelectorAll('[data-qid]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        answersMap[Number(btn.dataset.qid)] = Number(btn.dataset.opt);
-        renderQuestions();
-      });
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = await window.VF.initRoleLayout({
+      pageKey: 'student-quiz',
+      allowedRoles: ['student'],
+      title: 'Quiz ôn tập kèm gợi ý phân tích',
+      subtitle: 'Kiểm tra nhanh kiến thức tác phẩm, nhân vật & biện pháp nghệ thuật; mỗi câu đều có gợi ý tư duy và giải thích chi tiết.',
     });
+    if (!user) return;
 
-    const saveBtn = document.getElementById('saveQuizResultBtn');
-    const warnMsg = document.getElementById('quizWarnMsg');
-    if (saveBtn) {
-      saveBtn.addEventListener('click', async () => {
-        if (Object.keys(answersMap).length < list.length) {
-          warnMsg.textContent = `Em mới trả lời ${Object.keys(answersMap).length}/${list.length} câu. Hãy hoàn thành tất cả các câu trước khi lưu kết quả nhé!`;
+    const workSel = document.getElementById('quizWorkFilter');
+    const startBtn = document.getElementById('btnStartQuiz');
+    const stageHost = document.getElementById('quizStageHost');
+    const historyHost = document.getElementById('quizHistoryHost');
+
+    const params = new URLSearchParams(window.location.search);
+    const paramWork = params.get('workId') || 'all';
+
+    let works = [];
+    let allQuestions = [];
+    let myHistory = [];
+
+    let session = null; // { workId, questions, idx, answers, startedAt, showHint, answered }
+
+    async function loadAll() {
+      window.VF.renderLoading(stageHost, 'Đang nạp ngân hàng câu hỏi Quiz Ngữ văn...');
+      try {
+        const [workList, qList, resList] = await Promise.all([
+          window.VF.api.getAll('works', { delay: 60 }),
+          window.VF.api.getAll('quizQuestions', { delay: 70 }),
+          window.VF.api.getAll('quizResults', { delay: 60 }),
+        ]);
+
+        works = workList;
+        allQuestions = qList.filter((q) => q.status !== 'archived');
+        myHistory = resList
+          .filter((r) => Number(r.studentId) === Number(user.id))
+          .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+
+        if (!allQuestions.length) {
+          window.VF.renderEmpty(
+            stageHost,
+            'Chưa có câu hỏi Quiz nào',
+            'Ngân hàng câu hỏi hiện đang trống (hoặc chế độ giả lập Rỗng đang bật).'
+          );
+          historyHost.innerHTML = '';
           return;
         }
-        warnMsg.textContent = '';
-        clearInterval(timerId);
-        const durationSec = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
-        const targetWorkId = workSelect.value === 'all' ? list[0].workId : Number(workSelect.value);
 
-        const created = await VanFlowAPI.create('quizResults', {
-          studentId: currentUser.id,
-          workId: targetWorkId,
-          score: correctCount,
-          total: list.length,
-          answers: list.map((q) => ({
+        // Nạp danh sách tác phẩm có câu hỏi
+        const worksWithQuiz = works.filter((w) => allQuestions.some((q) => Number(q.workId) === Number(w.id)));
+        workSel.innerHTML =
+          `<option value="all">Tổng hợp toàn bộ tác phẩm THPT (${allQuestions.length} câu)</option>` +
+          worksWithQuiz
+            .map((w) => {
+              const cnt = allQuestions.filter((q) => Number(q.workId) === Number(w.id)).length;
+              return `<option value="${w.id}">Văn ${w.gradeLevel} · ${window.VF.escapeHtml(w.title)} (${cnt} câu)</option>`;
+            })
+            .join('');
+
+        if (paramWork !== 'all' && worksWithQuiz.some((w) => String(w.id) === String(paramWork))) {
+          workSel.value = String(paramWork);
+        }
+
+        startQuiz();
+        renderHistory();
+      } catch (err) {
+        window.VF.renderError(stageHost, err.message, loadAll);
+        historyHost.innerHTML = '';
+      }
+    }
+
+    function startQuiz() {
+      const selected = workSel.value;
+      const pool =
+        selected === 'all'
+          ? allQuestions.slice()
+          : allQuestions.filter((q) => String(q.workId) === String(selected));
+
+      if (!pool.length) {
+        window.VF.renderEmpty(stageHost, 'Không có câu hỏi cho tác phẩm này', 'Chọn tác phẩm khác hoặc chế độ Tổng hợp.');
+        return;
+      }
+
+      session = {
+        workId: selected === 'all' ? Number(pool[0].workId) : Number(selected),
+        isCombined: selected === 'all',
+        questions: pool,
+        idx: 0,
+        answers: [],
+        startedAt: Date.now(),
+        showHint: false,
+        selectedOption: null,
+      };
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (!session) return;
+      const q = session.questions[session.idx];
+      const total = session.questions.length;
+      const work = works.find((w) => Number(w.id) === Number(q.workId));
+      const pct = Math.round(((session.idx + (session.selectedOption !== null ? 1 : 0)) / total) * 100);
+      const answered = session.selectedOption !== null;
+      const isLast = session.idx === total - 1;
+
+      stageHost.innerHTML = `
+        <div class="card card--heritage">
+          <div class="flex-between mb-2">
+            <div class="flex-gap">
+              <span class="badge badge--primary">Câu ${session.idx + 1} / ${total}</span>
+              <span class="badge badge--neutral">${window.VF.escapeHtml(work ? work.title : 'Ngữ văn THPT')}</span>
+            </div>
+            <button type="button" id="btnToggleHint" class="btn btn--sm" ${answered ? 'disabled' : ''}>
+              ${session.showHint ? 'Ẩn gợi ý' : '💡 Xem gợi ý phân tích'}
+            </button>
+          </div>
+
+          <div class="bar-track mb-3" aria-hidden="true">
+            <div class="bar-fill" style="width:${pct}%;"></div>
+          </div>
+
+          <h2 style="font-size:1.3rem; margin-bottom:14px;">${window.VF.escapeHtml(q.question)}</h2>
+
+          ${
+            session.showHint && !answered
+              ? `
+            <div style="padding:11px 14px; border-radius:var(--radius-sm); background:var(--color-warning-bg); color:var(--color-warning); border:1px solid var(--color-warning); margin-bottom:14px; font-size:0.9rem;">
+              <strong>💡 Gợi ý tư duy:</strong> ${window.VF.escapeHtml(q.hint || 'Hãy liên hệ trực tiếp diễn biến tâm lý nhân vật trong văn bản.')}
+            </div>
+          `
+              : ''
+          }
+
+          <div role="radiogroup" aria-label="Các phương án trả lời">
+            ${(q.options || [])
+              .map((opt, i) => {
+                const letter = ['A', 'B', 'C', 'D'][i] || String(i + 1);
+                let cls = 'quiz-option';
+                let suffix = '';
+                if (answered) {
+                  if (i === Number(q.correctIndex)) {
+                    cls += ' is-correct';
+                    suffix = ' · ✓ Đáp án đúng';
+                  } else if (i === session.selectedOption) {
+                    cls += ' is-wrong';
+                    suffix = ' · ✕ Bạn đã chọn';
+                  }
+                }
+                return `
+                  <button type="button" class="${cls}" data-opt-idx="${i}" ${answered ? 'disabled' : ''}>
+                    <strong>${letter}.</strong> ${window.VF.escapeHtml(opt)}${suffix}
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+
+          ${
+            answered
+              ? `
+            <div class="mt-2" role="status" style="padding:14px 16px; border-radius:var(--radius-md); background:var(--bg-subtle); border-left:4px solid ${session.selectedOption === Number(q.correctIndex) ? 'var(--color-success)' : 'var(--color-danger)'};">
+              <strong>
+                ${session.selectedOption === Number(q.correctIndex) ? '✓ Chính xác! Liên hệ phân tích tác phẩm:' : '✕ Chưa chính xác — Giải thích & Liên hệ tác phẩm:'}
+              </strong>
+              <p class="text-sm" style="margin:6px 0 0;">${window.VF.escapeHtml(q.explanation)}</p>
+            </div>
+            <div class="flex-between mt-3">
+              <a class="text-sm" href="${window.VF.url('student-work-view.html')}?workId=${q.workId}">📖 Mở lại tác phẩm &amp; Bản đồ SVG</a>
+              <button type="button" id="btnNextQuestion" class="btn btn--primary">
+                ${isLast ? 'Hoàn thành & Lưu kết quả Quiz →' : 'Câu tiếp theo →'}
+              </button>
+            </div>
+          `
+              : ''
+          }
+        </div>
+      `;
+
+      const hintBtn = document.getElementById('btnToggleHint');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          session.showHint = !session.showHint;
+          renderQuestion();
+        });
+      }
+
+      stageHost.querySelectorAll('[data-opt-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (session.selectedOption !== null) return;
+          const picked = Number(btn.dataset.optIdx);
+          session.selectedOption = picked;
+          session.answers.push({
             questionId: q.id,
-            selectedIndex: answersMap[q.id],
-            isCorrect: answersMap[q.id] === q.correctIndex,
-          })),
+            selectedIndex: picked,
+            isCorrect: picked === Number(q.correctIndex),
+          });
+          renderQuestion();
+        });
+      });
+
+      const nextBtn = document.getElementById('btnNextQuestion');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', async () => {
+          if (isLast) {
+            await finishQuiz();
+          } else {
+            session.idx += 1;
+            session.showHint = false;
+            session.selectedOption = null;
+            renderQuestion();
+          }
+        });
+      }
+    }
+
+    async function finishQuiz() {
+      const score = session.answers.filter((a) => a.isCorrect).length;
+      const total = session.questions.length;
+      const pct = total ? Math.round((score / total) * 100) : 0;
+      const durationSec = Math.max(1, Math.round((Date.now() - session.startedAt) / 1000));
+
+      try {
+        await window.VF.api.create('quizResults', {
+          studentId: Number(user.id),
+          workId: session.workId,
+          score,
+          total,
+          answers: session.answers,
           durationSec,
           status: 'completed',
         });
+        window.VF.toast(`Đã lưu kết quả Quiz: ${score}/${total} câu đúng (${pct}%)!`, 'success');
+      } catch (err) {
+        window.VF.toast(err.message || 'Không thể lưu lịch sử Quiz.', 'error');
+      }
 
-        savedThisRound = true;
-        results.unshift(created);
-        VF.toast(`Đã lưu kết quả: Đúng ${correctCount}/${list.length} câu!`, 'success');
-        renderQuestions();
-        renderHistory();
-      });
-    }
-  }
+      const freshRes = await window.VF.api.getAll('quizResults', { ignoreDemoState: true, delay: 0 });
+      myHistory = freshRes
+        .filter((r) => Number(r.studentId) === Number(user.id))
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      renderHistory();
 
-  function renderHistory() {
-    if (!results.length) {
-      historyHost.innerHTML = '<p class="text-sm text-muted">Em chưa có lượt lưu kết quả nào.</p>';
-      return;
-    }
-    const workMap = Object.fromEntries(works.map((w) => [w.id, w.title]));
-    historyHost.innerHTML = `
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Ngày làm</th>
-              <th>Tác phẩm</th>
-              <th>Kết quả</th>
-              <th>Thời gian</th>
-              <th>Trạng thái</th>
-              <th>Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${results
-              .map(
-                (r) => `
-              <tr>
-                <td>${VF.formatDate(r.createdAt)}</td>
-                <td>${VF.escapeHtml(workMap[r.workId] || 'Tổng hợp')}</td>
-                <td><strong>${r.score} / ${r.total}</strong> câu đúng</td>
-                <td>${r.durationSec || 0} giây</td>
-                <td>${VF.statusBadge(r.status)}</td>
-                <td>
-                  <button type="button" class="btn btn--sm" data-archiveres="${r.id}">Ẩn khỏi lịch sử</button>
-                </td>
-              </tr>`
-              )
+      stageHost.innerHTML = `
+        <div class="card card--heritage">
+          <div class="flex-between mb-2">
+            <span class="badge ${pct >= 70 ? 'badge--success' : 'badge--warning'}">Hoàn thành lượt ôn tập</span>
+            <span class="text-sm text-muted">Thời gian: <strong>${durationSec} giây</strong></span>
+          </div>
+          <h2 style="font-size:1.6rem; margin-bottom:8px;">
+            Kết quả của bạn: <span style="color:var(--color-primary);">${score} / ${total} câu đúng (${pct}%)</span>
+          </h2>
+          <p class="text-muted mb-3">
+            ${
+              pct >= 80
+                ? 'Xuất sắc! Bạn đã nắm rất vững hệ thống chi tiết nghệ thuật và tư tưởng của tác phẩm. Sẵn sàng lập dàn ý và viết bài nghị luận!'
+                : 'Hãy xem lại phần giải thích từng câu bên dưới và mở lại Bản đồ SVG để ghi nhớ sâu các chi tiết đắt giá.'
+            }
+          </p>
+
+          <div class="mb-3">
+            ${session.questions
+              .map((q, i) => {
+                const ans = session.answers[i];
+                const ok = ans && ans.isCorrect;
+                return `
+                  <div class="outline-item" style="border-left-color:${ok ? 'var(--color-success)' : 'var(--color-danger)'};">
+                    <div class="flex-between mb-2">
+                      <strong>Câu ${i + 1}: ${window.VF.escapeHtml(q.question)}</strong>
+                      <span class="badge ${ok ? 'badge--success' : 'badge--danger'}">${ok ? '✓ Đúng' : '✕ Cần ôn lại'}</span>
+                    </div>
+                    <p class="text-sm text-muted" style="margin:0;"><strong>Giải thích:</strong> ${window.VF.escapeHtml(q.explanation)}</p>
+                  </div>
+                `;
+              })
               .join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
+          </div>
 
-    historyHost.querySelectorAll('[data-archiveres]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const id = Number(btn.dataset.archiveres);
-        await VanFlowAPI.archive('quizResults', id, 'archived');
-        results = results.filter((r) => Number(r.id) !== id);
-        VF.toast('Đã lưu trữ lượt làm quiz cũ.');
-        renderHistory();
-      });
-    });
-  }
+          <div class="flex-gap">
+            <button type="button" id="btnRetryQuiz" class="btn btn--primary">↻ Làm lại lượt mới</button>
+            <a class="btn btn--secondary" href="${window.VF.url('student-outline.html')}?workId=${session.workId}">🌿 Chuyển sang Lập dàn ý</a>
+            <a class="btn" href="${window.VF.url('student-work-view.html')}?workId=${session.workId}">🗺️ Xem lại Bản đồ SVG</a>
+          </div>
+        </div>
+      `;
 
-  workSelect.addEventListener('change', resetQuizRound);
-  restartBtn.addEventListener('click', resetQuizRound);
+      document.getElementById('btnRetryQuiz').addEventListener('click', startQuiz);
+    }
 
-  VF.initRoleLayout({
-    pageKey: 'student-quiz',
-    allowedRoles: ['student'],
-    title: 'Quiz ôn tập tác phẩm nhanh',
-    subtitle: 'Tự đánh giá mức độ nắm vững chi tiết nghệ thuật, nhân vật và chủ đề tác phẩm',
-  }).then((user) => {
-    if (!user) return;
-    currentUser = user;
-    initQuizPage();
+    function renderHistory() {
+      const workMap = new Map(works.map((w) => [Number(w.id), w]));
+      if (!myHistory.length) {
+        historyHost.innerHTML = '<p class="text-sm text-muted" style="margin:0;">Chưa có lịch sử làm Quiz.</p>';
+        return;
+      }
+
+      historyHost.innerHTML = `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Lượt</th>
+                <th>Tác phẩm</th>
+                <th>Điểm số</th>
+                <th>Thời gian</th>
+                <th>Ngày hoàn thành</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${myHistory
+                .slice(0, 8)
+                .map((r, i) => {
+                  const w = workMap.get(Number(r.workId));
+                  const pct = r.total ? Math.round((r.score / r.total) * 100) : 0;
+                  return `
+                    <tr>
+                      <td>#${myHistory.length - i}</td>
+                      <td><strong>${window.VF.escapeHtml(w ? w.title : 'Tổng hợp THPT')}</strong></td>
+                      <td><span class="badge ${pct >= 70 ? 'badge--success' : 'badge--warning'}">${r.score}/${r.total} (${pct}%)</span></td>
+                      <td>${r.durationSec || 0}s</td>
+                      <td>${window.VF.formatDate(r.createdAt)}</td>
+                    </tr>
+                  `;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    startBtn.addEventListener('click', startQuiz);
+    workSel.addEventListener('change', startQuiz);
+
+    await loadAll();
   });
-})();
+})(window, document);

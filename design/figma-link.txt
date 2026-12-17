@@ -1,12 +1,17 @@
-# Liên kết Thiết kế Giao diện — VănFlow (CSE122)
+# Liên kết Bản mô phỏng Figma / Canva — Dự án VănFlow (CSE122)
 
-Link Figma / Canva chính thức của nhóm:
-- Link xem (View): [Điền link Figma hoặc Canva của nhóm tại đây trước khi nộp]
+1. Đường dẫn Figma / Canva của nhóm (cập nhật đường dẫn public view khi bạn dựng xong trên Figma/Canva):
+   FIGMA_URL=https://www.figma.com/ (thay bằng link thiết kế thật của bạn)
 
-Danh mục các bản thiết kế bắt buộc kiểm tra trên Figma / Canva (xuất ảnh PNG/JPG lưu vào thư mục `design/mockups/`):
-1. Sơ đồ trang (Sitemap) & Luồng người dùng tổng quát (User Flow)
-2. Bảng hướng dẫn thành phần tối thiểu (Mini Style Guide: Màu sắc, Font chữ, Nút bấm, Badge 10 trạng thái, Thẻ Card, Bảng, Form + lỗi Validation)
-3. Thiết kế 3 trạng thái dùng chung: Đang tải (Skeleton/Spinner) · Rỗng (Empty State) · Lỗi (Error Banner + nút Thử lại)
-4. Wireframe & Mockup Desktop (1440px) + Mobile Responsive (375px) cho cụm Khách & Học sinh (SV1)
-5. Wireframe & Mockup Desktop (1440px) + Mobile Responsive (375px) cho cụm Giáo viên (SV2)
-6. Wireframe & Mockup Desktop (1440px) + Mobile Responsive (375px) cho cụm Quản trị viên & Trang dùng chung (SV3)
+2. Tài liệu đặc tả Wireframe & Component Guide để đối chiếu:
+   - docs/wireframe-notes.md
+   - docs/09-chot-yeu-cau-va-theme-hoai-co.md
+
+3. Ảnh chụp giao diện thực tế Desktop 1280px & Mobile 390px đã lưu sẵn trong kho mã nguồn:
+   - docs/screenshots/home-desktop-1280.png
+   - docs/screenshots/home-dark-1280.png
+   - docs/screenshots/home-mobile-390.png
+   - docs/screenshots/student-work-view-1280.png
+   - docs/screenshots/student-outline-1280.png
+   - docs/screenshots/teacher-grading-1280.png
+   - docs/screenshots/admin-users-1280.png

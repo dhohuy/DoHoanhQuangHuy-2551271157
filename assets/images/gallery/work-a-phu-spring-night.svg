@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Minh họa Vợ chồng A Phủ: Đêm tình mùa xuân Hồng Ngài">
+  <defs>
+    <linearGradient id="bgAP1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D1E18"/>
+      <stop offset="55%" stop-color="#4A2E22"/>
+      <stop offset="100%" stop-color="#8C2D19"/>
+    </linearGradient>
+    <radialGradient id="moonAP1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FCF9F2"/>
+      <stop offset="70%" stop-color="#F5EFE0" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#C89B3C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bgAP1)"/>
+  <!-- Khung viền tranh khắc gỗ cổ -->
+  <rect x="14" y="14" width="612" height="372" rx="10" fill="none" stroke="#C89B3C" stroke-opacity="0.55" stroke-width="1.5"/>
+  <!-- Vầng trăng đêm xuân Tây Bắc -->
+  <circle cx="485" cy="108" r="68" fill="url(#moonAP1)"/>
+  <circle cx="485" cy="108" r="36" fill="#FCF9F2"/>
+  <!-- Lớp núi Hồng Ngài trùng điệp -->
+  <path d="M14 295 Q110 185 225 245 T460 220 T626 260 L626 386 L14 386 Z" fill="#3B261D" opacity="0.72"/>
+  <path d="M14 328 Q165 242 315 292 T626 276 L626 386 L14 386 Z" fill="#261C15"/>
+  <!-- Làn mây sương và âm vang tiếng sáo -->
+  <g fill="none" stroke="#F5EFE0" stroke-linecap="round">
+    <path d="M115 162 Q210 120 315 148 T515 130" stroke-opacity="0.48" stroke-width="2" stroke-dasharray="10 6"/>
+    <path d="M150 184 Q245 148 355 170 T535 152" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="6 8"/>
+  </g>
+  <!-- Cây sáo trúc đặt chéo -->
+  <g transform="rotate(-18 245 205)">
+    <rect x="112" y="198" width="268" height="14" rx="7" fill="#C89B3C" stroke="#3B261D" stroke-width="2"/>
+    <circle cx="152" cy="205" r="3" fill="#3B261D"/>
+    <circle cx="215" cy="205" r="2.8" fill="#3B261D"/>
+    <circle cx="240" cy="205" r="2.8" fill="#3B261D"/>
+    <circle cx="265" cy="205" r="2.8" fill="#3B261D"/>
+    <circle cx="290" cy="205" r="2.8" fill="#3B261D"/>
+    <circle cx="315" cy="205" r="2.8" fill="#3B261D"/>
+    <!-- Tua chỉ đỏ truyền thống -->
+    <path d="M376 208 Q392 232 384 252" fill="none" stroke="#8C2D19" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="378" cy="209" r="4" fill="#FCF9F2"/>
+  </g>
+  <!-- Cành hoa đào mùa xuân -->
+  <g fill="none" stroke="#F5EFE0" stroke-opacity="0.7" stroke-width="2.2">
+    <path d="M14 96 Q92 84 158 118"/>
+    <path d="M84 92 Q110 62 146 58"/>
+  </g>
+  <g fill="#E69A8D" stroke="#FCF9F2" stroke-width="1">
+    <circle cx="96" cy="84" r="7"/><circle cx="130" cy="64" r="6"/><circle cx="156" cy="116" r="7.5"/>
+    <circle cx="62" cy="94" r="5.5"/><circle cx="118" cy="104" r="6"/>
+  </g>
+  <!-- Bảng chú thích nghệ thuật -->
+  <rect x="34" y="318" width="572" height="50" rx="8" fill="#1A1412" fill-opacity="0.78" stroke="#C89B3C" stroke-opacity="0.45"/>
+  <text x="54" y="341" fill="#FCF9F2" font-family="Cambria, 'Times New Roman', serif" font-size="16" font-weight="700">Vợ chồng A Phủ — Đêm tình mùa xuân Hồng Ngài</text>
+  <text x="54" y="359" fill="#E6DAC3" font-family="Arial, Helvetica, sans-serif" font-size="12">Tiếng sáo gọi bạn tình đánh thức khát vọng tuổi trẻ của nhân vật Mị · Tô Hoài</text>
+</svg>

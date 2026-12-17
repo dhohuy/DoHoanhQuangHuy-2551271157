@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Minh họa bài thơ Sóng: Đại dương, vầng trăng và khát vọng tình yêu">
+  <defs>
+    <linearGradient id="bgSong" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#27323A"/>
+      <stop offset="55%" stop-color="#455661"/>
+      <stop offset="100%" stop-color="#1E282F"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bgSong)"/>
+  <rect x="14" y="14" width="612" height="372" rx="10" fill="none" stroke="#C89B3C" stroke-opacity="0.5" stroke-width="1.5"/>
+  <!-- Vầng trăng soi bóng mặt biển -->
+  <circle cx="320" cy="112" r="46" fill="#FCF9F2"/>
+  <circle cx="320" cy="112" r="64" fill="#FCF9F2" opacity="0.16"/>
+  <!-- Những lớp sóng dữ dội và dịu êm -->
+  <path d="M14 236 Q94 188 174 236 T334 236 T494 236 T626 226 L626 386 L14 386 Z" fill="#354854" opacity="0.82"/>
+  <path d="M14 268 Q110 226 206 268 T398 268 T626 258 L626 386 L14 386 Z" fill="#23323C"/>
+  <path d="M14 236 Q94 188 174 236 T334 236 T494 236 T626 226" fill="none" stroke="#F5EFE0" stroke-opacity="0.65" stroke-width="2.5"/>
+  <path d="M46 276 Q146 244 246 276 T446 276 T604 268" fill="none" stroke="#C89B3C" stroke-opacity="0.55" stroke-width="1.8"/>
+  <!-- Chú thích -->
+  <rect x="34" y="318" width="572" height="50" rx="8" fill="#1A1412" fill-opacity="0.86"/>
+  <text x="54" y="341" fill="#FCF9F2" font-family="Cambria, 'Times New Roman', serif" font-size="16" font-weight="700">Sóng — Dữ dội và dịu êm, Ồn ào và lặng lẽ (Ngữ văn 11)</text>
+  <text x="54" y="359" fill="#E6DAC3" font-family="Arial, Helvetica, sans-serif" font-size="12">Hình tượng sóng song hành cùng tâm trạng tình yêu thủy chung bất diệt · Xuân Quỳnh</text>
+</svg>

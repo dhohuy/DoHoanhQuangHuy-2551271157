@@ -3,62 +3,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đăng nhập hệ thống — VănFlow</title>
+  <meta name="description" content="Đăng nhập hệ thống VănFlow theo vai trò Học sinh, Giáo viên hoặc Quản trị viên, kèm kiểm tra trạng thái duyệt tài khoản Giáo viên.">
+  <title>Đăng nhập — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
-<body>
+<body data-auth-page="login">
   <div id="guestHeader"></div>
 
-  <main id="mainContent" class="container" style="max-width:920px;">
-    <div class="grid-2">
-      <!-- Khung đăng nhập chính thức -->
-      <section class="card" aria-labelledby="loginHeading">
-        <h1 id="loginHeading" style="margin-bottom:6px;">Đăng nhập VănFlow</h1>
-        <p class="text-sm text-muted mb-3">Truy cập đúng không gian Học sinh, Giáo viên hoặc Quản trị viên.</p>
+  <main id="mainContent" class="container">
+    <div class="split-7-5" style="max-width:1020px; margin:0 auto;">
+      <section class="card card--heritage vf-reveal" aria-labelledby="loginTitle">
+        <span class="badge badge--primary mb-2">Xác thực 4 vai trò · Phân quyền RBAC</span>
+        <h1 id="loginTitle" style="font-size:1.75rem; margin-bottom:6px;">Đăng nhập VănFlow</h1>
+        <p class="text-sm text-muted mb-3">
+          Nhập email và mật khẩu để truy cập đúng không gian Học sinh, Giáo viên hoặc Quản trị viên.
+        </p>
 
-        <div id="loginAlertBox" hidden class="mb-2"></div>
+        <div id="loginFeedback"></div>
 
         <form id="loginForm" novalidate>
           <div class="form-group">
-            <label for="loginEmail" class="form-label">Email đăng nhập *</label>
-            <input type="email" id="loginEmail" name="email" class="form-control" autocomplete="username" placeholder="nguyenvana@vanflow.edu.vn">
+            <label class="form-label" for="loginEmail">Email đăng nhập</label>
+            <input class="form-control" id="loginEmail" name="email" type="email" autocomplete="username" placeholder="nguyenvana@vanflow.edu.vn" required>
           </div>
-          <div class="form-group">
-            <label for="loginPwd" class="form-label">Mật khẩu *</label>
-            <input type="password" id="loginPwd" name="password" class="form-control" autocomplete="current-password" placeholder="••••••••">
-          </div>
-          <button type="submit" id="loginSubmitBtn" class="btn btn--primary" style="width:100%;">Đăng nhập</button>
-        </form>
 
-        <p class="text-sm text-muted mt-3" style="text-align:center;">
-          Chưa có tài khoản? <a href="register.html"><strong>Đăng ký ngay</strong></a>
-        </p>
+          <div class="form-group">
+            <div class="flex-between" style="margin-bottom:5px;">
+              <label class="form-label" for="loginPassword" style="margin:0;">Mật khẩu</label>
+              <button type="button" class="chip-btn" data-toggle-pass="loginPassword" aria-pressed="false">👁 Hiện mật khẩu</button>
+            </div>
+            <input class="form-control" id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)" required>
+          </div>
+
+          <div class="flex-between mt-3">
+            <button type="submit" class="btn btn--primary">Đăng nhập hệ thống</button>
+            <a class="text-sm" href="register.html">Chưa có tài khoản? Đăng ký ngay →</a>
+          </div>
+        </form>
       </section>
 
-      <!-- Khung điền nhanh tài khoản mẫu để demo & kiểm thử mọi trạng thái -->
-      <aside class="card" aria-label="Tài khoản mẫu phục vụ kiểm thử">
-        <h2 class="card__title mb-2">⚡ Tài khoản mẫu (Bấm để điền nhanh)</h2>
-        <p class="text-sm text-muted mb-2">Dùng khi quay Video OBS hoặc giảng viên kiểm thử nhanh đủ các trạng thái tài khoản:</p>
-        <div style="display:flex; flex-direction:column; gap:8px;" id="demoAccountsList">
-          <button type="button" class="btn btn--sm" style="justify-content:space-between;" data-email="nguyenvana@vanflow.edu.vn" data-pwd="password123">
-            <span>👨‍🎓 Học sinh: Nguyen Van A (12A1)</span><span class="badge badge--success">Hoạt động</span>
-          </button>
-          <button type="button" class="btn btn--sm" style="justify-content:space-between;" data-email="tranthib@vanflow.edu.vn" data-pwd="password123">
-            <span>👩‍🏫 Giáo viên: Tran Thi B</span><span class="badge badge--success">Hoạt động</span>
-          </button>
-          <button type="button" class="btn btn--sm" style="justify-content:space-between;" data-email="admin@vanflow.edu.vn" data-pwd="admin123">
-            <span>🏛️ Quản trị viên hệ thống</span><span class="badge badge--primary">Admin</span>
-          </button>
-          <button type="button" class="btn btn--sm" style="justify-content:space-between;" data-email="nguyenthuha@vanflow.edu.vn" data-pwd="password123">
-            <span>⏳ GV mới: Nguyễn Thu Hà</span><span class="badge badge--warning">Chờ duyệt</span>
-          </button>
-          <button type="button" class="btn btn--sm" style="justify-content:space-between;" data-email="doquanghuy@vanflow.edu.vn" data-pwd="password123">
-            <span>⛔ GV: Đỗ Quang Huy</span><span class="badge badge--danger">Bị từ chối</span>
-          </button>
-          <button type="button" class="btn btn--sm" style="justify-content:space-between;" data-email="phamhoangnam@vanflow.edu.vn" data-pwd="password123">
-            <span>🔒 HS: Phạm Hoàng Nam</span><span class="badge badge--neutral">Vô hiệu hóa</span>
-          </button>
+      <aside class="card vf-reveal" style="--stagger-index:1" aria-labelledby="demoAccountsTitle">
+        <h2 id="demoAccountsTitle" class="card__title mb-2">Tài khoản mẫu kiểm thử nhanh</h2>
+        <p class="text-sm text-muted mb-2">
+          Nhấn <strong>Điền sẵn</strong> để kiểm thử từng vai trò và các trạng thái nghiệp vụ (Chờ duyệt, Từ chối, Vô hiệu hóa).
+        </p>
+
+        <div id="demoAccountsList" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="outline-item" style="margin:0;">
+            <div class="flex-between">
+              <div>
+                <strong>Học sinh (12A1)</strong>
+                <div class="text-sm text-muted"><code>nguyenvana@vanflow.edu.vn</code> · <code>password123</code></div>
+              </div>
+              <button type="button" class="btn btn--primary btn--sm" data-fill-email="nguyenvana@vanflow.edu.vn" data-fill-pass="password123" data-fill-label="Học sinh 12A1">Điền sẵn</button>
+            </div>
+          </div>
+
+          <div class="outline-item" style="margin:0;">
+            <div class="flex-between">
+              <div>
+                <strong>Giáo viên (Đã duyệt)</strong>
+                <div class="text-sm text-muted"><code>tranthib@vanflow.edu.vn</code> · <code>password123</code></div>
+              </div>
+              <button type="button" class="btn btn--secondary btn--sm" data-fill-email="tranthib@vanflow.edu.vn" data-fill-pass="password123" data-fill-label="Giáo viên">Điền sẵn</button>
+            </div>
+          </div>
+
+          <div class="outline-item" style="margin:0;">
+            <div class="flex-between">
+              <div>
+                <strong>Quản trị viên (Admin)</strong>
+                <div class="text-sm text-muted"><code>admin@vanflow.edu.vn</code> · <code>admin123</code></div>
+              </div>
+              <button type="button" class="btn btn--sm" data-fill-email="admin@vanflow.edu.vn" data-fill-pass="admin123" data-fill-label="Quản trị viên">Điền sẵn</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px dashed var(--border-strong); padding-top:10px;">
+            <div class="text-sm text-muted mb-2"><strong>Kiểm thử trạng thái chặn đăng nhập:</strong></div>
+            <div class="flex-gap">
+              <button type="button" class="chip-btn" data-fill-email="nguyenthuha@vanflow.edu.vn" data-fill-pass="password123" data-fill-label="GV Chờ duyệt">GV Chờ duyệt (pending)</button>
+              <button type="button" class="chip-btn" data-fill-email="doquanghuy@vanflow.edu.vn" data-fill-pass="password123" data-fill-label="GV Bị từ chối">GV Bị từ chối (rejected)</button>
+              <button type="button" class="chip-btn" data-fill-email="phamhoangnam@vanflow.edu.vn" data-fill-pass="password123" data-fill-label="HS Vô hiệu hóa">HS Vô hiệu hóa</button>
+            </div>
+          </div>
         </div>
       </aside>
     </div>
@@ -68,7 +102,8 @@
 
   <script src="../assets/data/seed-data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/modules/login.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/auth-pages.js"></script>
 </body>
 </html>

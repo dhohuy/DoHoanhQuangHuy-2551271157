@@ -1,263 +1,286 @@
 /* ==========================================================================
-   MODULE MÀN HÌNH 12: GIAO & THEO DÕI BÀI TẬP VIẾT
-   (js/modules/teacher-assignment.js)
-   Tệp HTML: pages/teacher-assignment.html | Vai trò: Giáo viên | CRUD: C/R/U (Đóng/Hủy/Lưu trữ) | SV2
+   VĂNFLOW — GIAO ĐỀ NGHỊ LUẬN & THEO DÕI NỘP BÀI (js/modules/teacher-assignment.js)
+   Phụ trách chính: SV2 (teacher-assignment.html · Tạo/Sửa/Đóng/Hủy/Lưu trữ mềm)
    ========================================================================== */
 
-(function () {
+(function (window, document) {
   'use strict';
 
-  const host = document.getElementById('assignmentHost');
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = await window.VF.initRoleLayout({
+      pageKey: 'teacher-assignment',
+      allowedRoles: ['teacher'],
+      title: 'Giao đề nghị luận & Theo dõi nộp bài',
+      subtitle: 'Tạo đề văn gắn tác phẩm, khung dàn ý gợi ý, hạn nộp và tiêu chí Rubric; theo dõi tiến độ nộp của từng lớp.',
+    });
+    if (!user) return;
 
-  let currentUser = null;
-  let works = [];
-  let outlines = [];
-  let tasks = [];
-  let submissions = [];
-  let classes = ['10A1', '11A2', '12A1'];
-  let editingTaskId = null;
-  let statusFilter = 'all';
+    const listHost = document.getElementById('taTasksListHost');
+    const formHost = document.getElementById('taFormHost');
+    const filterSel = document.getElementById('taStatusFilter');
 
-  async function initPage() {
-    VF.renderLoading(host, 'Đang tải danh sách bài tập viết và tiến độ nộp bài...');
-    try {
-      const [wList, oList, tList, sList, settings] = await Promise.all([
-        VanFlowAPI.getAll('works', { filters: { status: 'published' }, ignoreDemoState: true }),
-        VanFlowAPI.getAll('outlines', { filters: { status: 'published' }, ignoreDemoState: true }),
-        VanFlowAPI.getAll('writingTasks', { includeArchived: true }),
-        VanFlowAPI.getAll('essaySubmissions', { ignoreDemoState: true }),
-        VanFlowAPI.getAll('settings', { ignoreDemoState: true }),
-      ]);
+    let cache = { tasks: [], works: [], outlines: [], users: [], submissions: [], settings: [] };
+    let editingId = null;
 
-      works = wList;
-      outlines = oList;
-      tasks = tList;
-      submissions = sList;
-
-      const clsCfg = settings.find((s) => s.key === 'classes');
-      if (clsCfg) classes = clsCfg.value.split(',').map((c) => c.trim()).filter(Boolean);
-
-      renderPage();
-    } catch (err) {
-      VF.renderError(host, err.message, initPage);
+    function getSetting(key, fallback) {
+      const row = cache.settings.find((s) => s.key === key);
+      return row ? row.value : fallback;
     }
-  }
 
-  function renderPage() {
-    const editing = tasks.find((t) => Number(t.id) === Number(editingTaskId)) || null;
-    const workMap = Object.fromEntries(works.map((w) => [w.id, w.title]));
+    async function loadAll() {
+      window.VF.renderLoading(listHost, 'Đang tải danh sách đề viết đã giao...');
+      try {
+        const [tasks, works, outlines, users, submissions, settings] = await Promise.all([
+          window.VF.api.getAll('writingTasks', { includeArchived: true, delay: 70 }),
+          window.VF.api.getAll('works', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('outlines', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('users', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('essaySubmissions', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('settings', { ignoreDemoState: true, delay: 0 }),
+        ]);
 
-    const filtered = tasks.filter((t) =>
-      statusFilter === 'all' ? t.status !== 'archived' : t.status === statusFilter
-    );
+        cache = {
+          tasks: tasks.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))),
+          works,
+          outlines,
+          users,
+          submissions,
+          settings,
+        };
 
-    const defaultDue = editing?.dueDate
-      ? editing.dueDate.slice(0, 10)
-      : '2026-12-25';
+        if (!tasks.length && window.VF.api.getDemoState() === 'empty') {
+          window.VF.renderEmpty(listHost, 'Chưa có đề viết nào', 'Hãy tạo đề viết mới ở biểu mẫu bên cạnh.');
+          renderForm();
+          return;
+        }
 
-    host.innerHTML = `
-      <div class="split-7-5">
-        <section class="card">
-          <div class="card__header">
-            <h2 class="card__title">Danh sách Đề đã giao (${filtered.length})</h2>
-            <select id="taStatusFilter" class="form-control" style="width:auto;">
-              <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>Tất cả (Ẩn Lưu trữ)</option>
-              <option value="open" ${statusFilter === 'open' ? 'selected' : ''}>Đang mở nộp</option>
-              <option value="closed" ${statusFilter === 'closed' ? 'selected' : ''}>Đã đóng đề</option>
-              <option value="cancelled" ${statusFilter === 'cancelled' ? 'selected' : ''}>Đã hủy</option>
-              <option value="archived" ${statusFilter === 'archived' ? 'selected' : ''}>Kho lưu trữ</option>
-            </select>
+        renderList();
+        renderForm();
+      } catch (err) {
+        window.VF.renderError(listHost, err.message, loadAll);
+        formHost.innerHTML = '';
+      }
+    }
+
+    function renderList() {
+      const workMap = new Map(cache.works.map((w) => [Number(w.id), w]));
+      const fv = filterSel.value;
+      const visible = fv === 'all' ? cache.tasks : cache.tasks.filter((t) => t.status === fv);
+
+      if (!visible.length) {
+        window.VF.renderEmpty(listHost, 'Không có đề viết khớp bộ lọc', 'Thử chọn trạng thái khác để xem toàn bộ đề.');
+        return;
+      }
+
+      listHost.innerHTML = visible
+        .map((t) => {
+          const w = workMap.get(Number(t.workId));
+          const classStudents = cache.users.filter((u) => u.role === 'student' && u.status === 'active' && u.class === t.class);
+          const taskSubs = cache.submissions.filter((s) => Number(s.taskId) === Number(t.id) && s.status !== 'draft');
+          const gradedCnt = taskSubs.filter((s) => s.status === 'graded').length;
+          const totalStu = Math.max(1, classStudents.length);
+          const pct = Math.min(100, Math.round((taskSubs.length / totalStu) * 100));
+
+          return `
+            <article class="outline-item">
+              <div class="flex-between mb-2">
+                <strong>${window.VF.escapeHtml(t.title)}</strong>
+                <div class="flex-gap">
+                  <span class="badge badge--neutral">Lớp ${window.VF.escapeHtml(t.class)}</span>
+                  ${window.VF.statusBadge(t.status)}
+                </div>
+              </div>
+              <p class="text-sm text-muted" style="margin:0 0 8px;">
+                Tác phẩm: <strong>${window.VF.escapeHtml(w ? w.title : 'Tác phẩm #' + t.workId)}</strong> ·
+                Hạn nộp: <strong>${window.VF.formatDate(t.dueDate)}</strong> · Tối thiểu ${t.minWords} từ
+              </p>
+              <div class="bar-row">
+                <div class="bar-row__meta">
+                  <span>Tiến độ nộp bài lớp ${window.VF.escapeHtml(t.class)}</span>
+                  <strong>${taskSubs.length}/${classStudents.length} HS nộp · ${gradedCnt} đã chấm</strong>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+              </div>
+              <div class="flex-gap mt-2">
+                <button type="button" class="btn btn--sm" data-edit-task="${t.id}">Chỉnh sửa</button>
+                <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-grading.html')}?taskId=${t.id}">Chấm bài (${taskSubs.length})</a>
+                ${
+                  t.status === 'open'
+                    ? `<button type="button" class="btn btn--secondary btn--sm" data-task-status="${t.id}" data-next="closed">Đóng đề</button>
+                       <button type="button" class="btn btn--danger btn--sm" data-task-status="${t.id}" data-next="cancelled">Hủy đề</button>`
+                    : t.status === 'closed' || t.status === 'cancelled'
+                      ? `<button type="button" class="btn btn--sm" data-task-status="${t.id}" data-next="open">Mở lại</button>
+                         <button type="button" class="btn btn--danger btn--sm" data-task-status="${t.id}" data-next="archived">Lưu trữ</button>`
+                      : `<button type="button" class="btn btn--sm" data-task-status="${t.id}" data-next="open">Khôi phục</button>`
+                }
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      listHost.querySelectorAll('[data-edit-task]').forEach((b) =>
+        b.addEventListener('click', () => {
+          editingId = Number(b.dataset.editTask);
+          renderForm();
+        })
+      );
+
+      listHost.querySelectorAll('[data-task-status]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          const id = Number(b.dataset.taskStatus);
+          const next = b.dataset.next;
+          await window.VF.api.archive('writingTasks', id, next);
+          const msgMap = {
+            closed: 'Đã đóng đề viết (ngừng nhận bài mới).',
+            cancelled: 'Đã chuyển đề viết sang trạng thái Hủy.',
+            archived: 'Đã lưu trữ mềm đề viết.',
+            open: 'Đã mở lại đề viết cho học sinh nộp bài.',
+          };
+          window.VF.toast(msgMap[next] || 'Đã cập nhật trạng thái đề viết.', 'success');
+          await loadAll();
+        })
+      );
+    }
+
+    function renderForm() {
+      const editing = editingId ? cache.tasks.find((t) => Number(t.id) === Number(editingId)) : null;
+      const classesList = String(getSetting('classes', '10A1, 11A1, 12A1'))
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean);
+      const defaultMinWords = Number(getSetting('defaultMinWords', '200')) || 200;
+
+      // Mặc định hạn nộp +10 ngày từ hôm nay
+      const defaultDue = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+      const dueVal = editing && editing.dueDate ? String(editing.dueDate).slice(0, 10) : defaultDue;
+
+      formHost.innerHTML = `
+        <div class="flex-between mb-2">
+          <h2 class="card__title">${editing ? 'Chỉnh sửa đề #' + editing.id : 'Giao đề nghị luận mới'}</h2>
+          ${editing ? '<button type="button" id="btnCancelTaskEdit" class="btn btn--sm">+ Tạo đề mới</button>' : ''}
+        </div>
+        <form id="assignmentForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="afTitle">Tiêu đề đề viết</label>
+            <input id="afTitle" name="title" class="form-control" type="text" value="${window.VF.escapeHtml(editing ? editing.title : '')}" placeholder="Ví dụ: Bài viết số 4: Cảm nhận đoạn thơ Tây Tiến" required>
           </div>
 
-          ${
-            !filtered.length
-              ? '<div class="state-box"><p class="text-muted">Chưa có đề bài nào trong trạng thái này.</p></div>'
-              : `<div class="table-wrap">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Đề bài &amp; Tác phẩm</th>
-                        <th>Lớp / Hạn nộp</th>
-                        <th>Tiến độ nộp</th>
-                        <th>Trạng thái</th>
-                        <th>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${filtered
-                        .map((t) => {
-                          const taskSubs = submissions.filter((s) => Number(s.taskId) === Number(t.id) && s.status !== 'draft');
-                          const gradedCount = taskSubs.filter((s) => typeof s.score === 'number').length;
-                          return `
-                            <tr>
-                              <td>
-                                <strong>${VF.escapeHtml(t.title)}</strong>
-                                <div class="text-sm text-muted">${VF.escapeHtml(workMap[t.workId] || '')} · ≥ ${t.minWords} từ</div>
-                              </td>
-                              <td>Lớp <strong>${VF.escapeHtml(t.class)}</strong><div class="text-sm text-muted">${VF.formatDate(t.dueDate)}</div></td>
-                              <td><strong>${taskSubs.length}</strong> bài nộp (${gradedCount} đã chấm)</td>
-                              <td>${VF.statusBadge(t.status)}</td>
-                              <td>
-                                <div class="flex-gap">
-                                  <button type="button" class="btn btn--sm" data-edittask="${t.id}">Sửa</button>
-                                  ${
-                                    t.status === 'open'
-                                      ? `<button type="button" class="btn btn--sm" data-setstatus="closed" data-id="${t.id}">Đóng đề</button>
-                                         <button type="button" class="btn btn--sm btn--danger" data-setstatus="cancelled" data-id="${t.id}">Hủy</button>`
-                                      : `<button type="button" class="btn btn--sm btn--primary" data-setstatus="open" data-id="${t.id}">Mở lại</button>
-                                         ${t.status !== 'archived' ? `<button type="button" class="btn btn--sm" data-setstatus="archived" data-id="${t.id}">Lưu trữ</button>` : ''}`
-                                  }
-                                </div>
-                              </td>
-                            </tr>
-                          `;
-                        })
-                        .join('')}
-                    </tbody>
-                  </table>
-                </div>`
-          }
-        </section>
-
-        <aside class="card">
-          <div class="flex-between mb-2">
-            <h2 class="card__title">${editing ? 'Cập nhật Đề bài viết' : 'Giao Bài tập viết mới'}</h2>
-            ${editing ? '<button type="button" id="cancelTaskEditBtn" class="btn btn--sm">Hủy sửa</button>' : ''}
-          </div>
-          <form id="assignmentForm" novalidate>
+          <div class="grid-2">
             <div class="form-group">
-              <label class="form-label" for="afTitle">Tiêu đề bài tập *</label>
-              <input id="afTitle" name="title" class="form-control" value="${VF.escapeHtml(editing?.title || '')}" placeholder="Ví dụ: Bài viết số 4: Phân tích hình tượng Sóng">
-            </div>
-
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label" for="afWork">Tác phẩm trọng tâm *</label>
-                <select id="afWork" name="workId" class="form-control">
-                  ${works.map((w) => `<option value="${w.id}" ${Number(editing?.workId) === Number(w.id) ? 'selected' : ''}>${VF.escapeHtml(w.title)}</option>`).join('')}
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="afClass">Giao cho Lớp *</label>
-                <select id="afClass" name="class" class="form-control">
-                  ${classes.map((c) => `<option value="${VF.escapeHtml(c)}" ${editing?.class === c ? 'selected' : ''}>${VF.escapeHtml(c)}</option>`).join('')}
-                </select>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="afOutline">Đính kèm Khung dàn ý gợi ý</label>
-              <select id="afOutline" name="outlineId" class="form-control">
-                <option value="">— Không đính kèm —</option>
-                ${outlines.map((o) => `<option value="${o.id}" ${Number(editing?.outlineId) === Number(o.id) ? 'selected' : ''}>${VF.escapeHtml(o.title)}</option>`).join('')}
+              <label class="form-label" for="afWork">Tác phẩm liên kết</label>
+              <select id="afWork" name="workId" class="form-control">
+                ${cache.works
+                  .map(
+                    (w) =>
+                      `<option value="${w.id}" ${editing && Number(editing.workId) === Number(w.id) ? 'selected' : ''}>Văn ${w.gradeLevel} · ${window.VF.escapeHtml(w.title)}</option>`
+                  )
+                  .join('')}
               </select>
             </div>
-
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label" for="afDue">Hạn nộp *</label>
-                <input type="date" id="afDue" name="dueDate" class="form-control" value="${defaultDue}">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="afMinWords">Số từ tối thiểu *</label>
-                <input type="number" id="afMinWords" name="minWords" class="form-control" min="50" max="2000" value="${editing?.minWords || 200}">
-              </div>
-            </div>
-
             <div class="form-group">
-              <label class="form-label" for="afPrompt">Nội dung câu hỏi / Đề văn chi tiết *</label>
-              <textarea id="afPrompt" name="prompt" class="form-control" rows="4">${VF.escapeHtml(editing?.prompt || '')}</textarea>
+              <label class="form-label" for="afOutline">Khung dàn ý gợi ý đi kèm</label>
+              <select id="afOutline" name="outlineId" class="form-control">
+                ${cache.outlines
+                  .filter((o) => o.status !== 'archived')
+                  .map(
+                    (o) =>
+                      `<option value="${o.id}" ${editing && Number(editing.outlineId) === Number(o.id) ? 'selected' : ''}>${window.VF.escapeHtml(o.title)}</option>`
+                  )
+                  .join('')}
+              </select>
             </div>
+          </div>
 
-            <button type="submit" class="btn btn--primary" style="width:100%;">
-              ${editing ? '💾 Cập nhật đề bài' : '📤 Giao đề bài viết'}
-            </button>
-          </form>
-        </aside>
-      </div>
-    `;
+          <div class="grid-3">
+            <div class="form-group">
+              <label class="form-label" for="afClass">Giao cho lớp</label>
+              <select id="afClass" name="className" class="form-control">
+                ${classesList
+                  .map(
+                    (c) =>
+                      `<option value="${window.VF.escapeHtml(c)}" ${editing && editing.class === c ? 'selected' : !editing && c === '12A1' ? 'selected' : ''}>Lớp ${window.VF.escapeHtml(c)}</option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="afDueDate">Hạn nộp bài</label>
+              <input id="afDueDate" name="dueDate" class="form-control" type="date" value="${dueVal}" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="afMinWords">Số từ tối thiểu</label>
+              <input id="afMinWords" name="minWords" class="form-control" type="number" min="50" max="2000" value="${editing ? editing.minWords : defaultMinWords}" required>
+            </div>
+          </div>
 
-    document.getElementById('taStatusFilter').addEventListener('change', (e) => {
-      statusFilter = e.target.value;
-      renderPage();
-    });
+          <div class="form-group">
+            <label class="form-label" for="afPrompt">Nội dung yêu cầu đề bài</label>
+            <textarea id="afPrompt" name="prompt" class="form-control" style="min-height:95px;" placeholder="Nêu rõ yêu cầu nghị luận, phạm vi trích dẫn và tiêu chí đánh giá..." required>${window.VF.escapeHtml(editing ? editing.prompt : '')}</textarea>
+          </div>
 
-    const cancelBtn = document.getElementById('cancelTaskEditBtn');
-    if (cancelBtn) {
-      cancelBtn.addEventListener('click', () => {
-        editingTaskId = null;
-        renderPage();
+          <div class="mb-3" style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--bg-subtle); border:1px solid var(--border-color); font-size:0.84rem;">
+            <strong>Thang chấm Rubric chuẩn (10 điểm):</strong>
+            Nội dung &amp; Dẫn chứng (<code>4đ</code>) · Kết cấu &amp; Lập luận (<code>3đ</code>) · Diễn đạt &amp; Sáng tạo (<code>3đ</code>).
+          </div>
+
+          <button type="submit" class="btn btn--primary">${editing ? 'Lưu cập nhật đề bài' : 'Phát hành đề cho lớp'}</button>
+        </form>
+      `;
+
+      const cancelBtn = document.getElementById('btnCancelTaskEdit');
+      if (cancelBtn) cancelBtn.addEventListener('click', () => { editingId = null; renderForm(); });
+
+      document.getElementById('assignmentForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const check = window.VF.validateForm(form, [
+          { name: 'title', label: 'Tiêu đề đề viết', required: true, minLength: 5 },
+          { name: 'className', label: 'Lớp được giao', required: true },
+          {
+            name: 'dueDate',
+            label: 'Hạn nộp bài',
+            required: true,
+            custom: (val) => (!editing && val < todayIso ? 'Hạn nộp đề mới phải lớn hơn hoặc bằng ngày hôm nay.' : ''),
+          },
+          { name: 'minWords', label: 'Số từ tối thiểu', required: true, min: 50, max: 2000 },
+          { name: 'prompt', label: 'Yêu cầu đề bài', required: true, minLength: 15 },
+        ]);
+        if (!check.valid) return;
+
+        const payload = {
+          workId: Number(form.elements.workId.value),
+          outlineId: Number(form.elements.outlineId.value) || 1,
+          createdBy: user.id,
+          class: check.data.className,
+          title: check.data.title,
+          prompt: check.data.prompt,
+          dueDate: `${check.data.dueDate}T23:59:00.000Z`,
+          minWords: Number(check.data.minWords),
+          rubric: editing && editing.rubric
+            ? editing.rubric
+            : [
+                { key: 'content', name: 'Nội dung & Dẫn chứng', max: 4 },
+                { key: 'structure', name: 'Kết cấu & Lập luận', max: 3 },
+                { key: 'style', name: 'Diễn đạt & Sáng tạo', max: 3 },
+              ],
+          status: editing ? editing.status : 'open',
+        };
+
+        if (editingId) {
+          await window.VF.api.update('writingTasks', editingId, payload);
+          window.VF.toast('Đã cập nhật đề viết thành công!', 'success');
+        } else {
+          await window.VF.api.create('writingTasks', payload);
+          window.VF.toast(`Đã phát hành đề viết mới cho lớp ${payload.class}!`, 'success');
+        }
+        editingId = null;
+        await loadAll();
       });
     }
 
-    host.querySelectorAll('[data-edittask]').forEach((b) =>
-      b.addEventListener('click', () => {
-        editingTaskId = Number(b.dataset.edittask);
-        renderPage();
-      })
-    );
-
-    host.querySelectorAll('[data-setstatus]').forEach((b) =>
-      b.addEventListener('click', async () => {
-        const id = Number(b.dataset.id);
-        const st = b.dataset.setstatus;
-        const updated = await VanFlowAPI.archive('writingTasks', id, st);
-        tasks = tasks.map((t) => (Number(t.id) === id ? updated : t));
-        VF.toast('Đã cập nhật trạng thái đề bài viết!', 'success');
-        renderPage();
-      })
-    );
-
-    document.getElementById('assignmentForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const check = VF.validateForm(form, [
-        { name: 'title', label: 'Tiêu đề bài tập', required: true, minLength: 5 },
-        { name: 'dueDate', label: 'Hạn nộp', required: true },
-        { name: 'minWords', label: 'Số từ tối thiểu', required: true, min: 50, max: 2000 },
-        { name: 'prompt', label: 'Nội dung đề văn', required: true, minLength: 20 },
-      ]);
-      if (!check.valid) return;
-
-      const payload = {
-        title: check.data.title,
-        workId: Number(form.elements.workId.value),
-        outlineId: form.elements.outlineId.value ? Number(form.elements.outlineId.value) : null,
-        class: form.elements.class.value,
-        dueDate: new Date(`${check.data.dueDate}T23:59:00.000Z`).toISOString(),
-        minWords: Number(check.data.minWords),
-        prompt: check.data.prompt,
-        createdBy: currentUser.id,
-        status: editing ? editing.status : 'open',
-        rubric: editing?.rubric || [
-          { key: 'content', name: 'Nội dung & Dẫn chứng', max: 4 },
-          { key: 'structure', name: 'Kết cấu & Lập luận', max: 3 },
-          { key: 'style', name: 'Diễn đạt & Sáng tạo', max: 3 },
-        ],
-      };
-
-      if (editing) {
-        const updated = await VanFlowAPI.update('writingTasks', editing.id, payload);
-        tasks = tasks.map((t) => (Number(t.id) === Number(editing.id) ? updated : t));
-        editingTaskId = null;
-        VF.toast('Đã lưu cập nhật đề bài!', 'success');
-      } else {
-        const created = await VanFlowAPI.create('writingTasks', payload);
-        tasks.unshift(created);
-        VF.toast('Đã giao đề bài mới cho lớp!', 'success');
-      }
-      renderPage();
-    });
-  }
-
-  VF.initRoleLayout({
-    pageKey: 'teacher-assignment',
-    allowedRoles: ['teacher'],
-    title: 'Giao & Theo dõi Bài tập viết',
-    subtitle: 'Thiết lập đề văn nghị luận, hạn nộp, số từ yêu cầu và quản lý trạng thái đóng/mở đề',
-  }).then((user) => {
-    if (!user) return;
-    currentUser = user;
-    initPage();
+    filterSel.addEventListener('change', renderList);
+    await loadAll();
   });
-})();
+})(window, document);

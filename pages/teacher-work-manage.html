@@ -3,32 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quản lý Tác phẩm, Bản đồ & Ngân hàng Quiz — VănFlow</title>
+  <meta name="description" content="Quản lý tác phẩm Ngữ văn THPT, biên soạn bản đồ nhân vật và sự kiện SVG trực tiếp, quản lý tranh minh họa Gallery và ngân hàng câu hỏi Quiz.">
+  <title>Quản lý Tác phẩm, Bản đồ &amp; Gallery — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
   <div class="app-layout">
-    <aside id="appSidebar" class="sidebar"></aside>
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng Giáo viên"></aside>
+
     <div class="app-main-wrap">
       <header id="appTopbar" class="topbar"></header>
-      <main id="mainContent" class="app-content">
-        <div class="tabs" role="tablist" aria-label="Phân hệ quản lý học liệu">
-          <button type="button" role="tab" class="tab-btn is-active" data-mgtab="works">📚 1. Danh mục Tác phẩm</button>
-          <button type="button" role="tab" class="tab-btn" data-mgtab="nodes">🗺️ 2. Bản đồ Nhân vật &amp; Sự kiện</button>
-          <button type="button" role="tab" class="tab-btn" data-mgtab="quiz">🎯 3. Câu hỏi Quiz ôn tập</button>
-        </div>
 
+      <main id="mainContent" class="app-content">
         <div id="workManageHost"></div>
       </main>
+
       <footer id="appFooter" class="app-footer"></footer>
     </div>
   </div>
 
   <script src="../assets/data/seed-data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/svg-map.js"></script>
   <script src="../js/modules/teacher-work-manage.js"></script>
 </body>
 </html>

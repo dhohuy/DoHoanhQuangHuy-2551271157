@@ -1,0 +1,217 @@
+/* ==========================================================================
+   VĂNFLOW — THÀNH PHẦN HIỆU ỨNG & VI TƯƠNG TÁC ĐỘC LẬP (css/animations.css)
+   --------------------------------------------------------------------------
+   Tệp này được tách riêng hoàn toàn khỏi style.css theo Yêu cầu #4 để bạn
+   (hoặc model Claude Opus) có thể tinh chỉnh trực tiếp View Transitions,
+   keyframes và micro-interactions mà không ảnh hưởng bố cục hay dữ liệu.
+   ========================================================================== */
+
+/* 1. CROSS-DOCUMENT VIEW TRANSITIONS (Chuyển trang mượt giữa 20 trang HTML) */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: vf-page-out var(--dur-base) var(--ease-heritage) both;
+}
+
+::view-transition-new(root) {
+  animation: vf-page-in var(--dur-base) var(--ease-heritage) both;
+}
+
+/* 2. KEYFRAMES MANG PHONG VỊ THƯ PHÁP & GIẤY DÓ */
+@keyframes vf-page-out {
+  from { opacity: 1; }
+  to   { opacity: 0.25; }
+}
+
+@keyframes vf-page-in {
+  from { opacity: 0.25; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vf-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vf-ink-unroll {
+  from {
+    opacity: 0;
+    transform: scaleX(0.45);
+  }
+  to {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes vf-seal-stamp {
+  0%   { opacity: 0; transform: scale(1.22) rotate(-6deg); }
+  70%  { opacity: 1; transform: scale(0.96) rotate(1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes vf-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vf-shimmer {
+  0%   { background-position: -220% 0; }
+  100% { background-position: 220% 0; }
+}
+
+@keyframes vf-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes vf-modal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* 3. ÁP DỤNG HIỆU ỨNG TỰ ĐỘNG CHO CÁC THÀNH PHẦN CỐT LÕI */
+.spinner {
+  animation: vf-spin 0.85s linear infinite;
+}
+
+.brand-logo__seal {
+  animation: vf-seal-stamp var(--dur-slow) var(--ease-heritage) both;
+}
+
+.ink-divider {
+  transform-origin: center;
+  animation: vf-ink-unroll 560ms var(--ease-heritage) both;
+}
+
+.toast {
+  animation: vf-toast-in var(--dur-base) var(--ease-heritage) both;
+}
+
+dialog.vf-modal[open] {
+  animation: vf-modal-pop var(--dur-base) var(--ease-heritage) both;
+}
+
+/* 4. VI TƯƠNG TÁC (MICRO-INTERACTIONS) */
+.btn,
+.tab-btn,
+.curriculum-pill,
+.sidebar__link,
+.guest-nav a,
+.quiz-option,
+.chip-btn {
+  transition:
+    background-color var(--dur-fast) var(--ease-heritage),
+    color var(--dur-fast) var(--ease-heritage),
+    border-color var(--dur-fast) var(--ease-heritage),
+    box-shadow var(--dur-fast) var(--ease-heritage),
+    transform var(--dur-fast) var(--ease-heritage);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.card,
+.kpi-card,
+.gallery-card {
+  transition:
+    transform var(--dur-base) var(--ease-heritage),
+    box-shadow var(--dur-base) var(--ease-heritage),
+    border-color var(--dur-base) var(--ease-heritage);
+}
+
+.vf-card-lift:hover,
+.gallery-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-gold);
+}
+
+.gallery-card__media img {
+  transition: transform var(--dur-slow) var(--ease-heritage);
+}
+
+.gallery-card:hover .gallery-card__media img {
+  transform: scale(1.035);
+}
+
+.map-node,
+.map-edge {
+  transition: opacity var(--dur-base) ease, transform var(--dur-fast) var(--ease-heritage);
+}
+
+.bar-fill {
+  transition: width var(--dur-slow) var(--ease-heritage);
+}
+
+/* 5. HIỆU ỨNG XUẤT HIỆN KHI CUỘN (SCROLL REVEAL + STAGGER) */
+.vf-reveal {
+  animation: vf-fade-up var(--dur-slow) var(--ease-heritage) both;
+  animation-delay: calc(var(--stagger-index, 0) * 65ms);
+}
+
+/* Skeleton nhấp nháy ấm tông giấy dó */
+.vf-skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--bg-subtle) 25%,
+    var(--bg-elevated) 50%,
+    var(--bg-subtle) 75%
+  );
+  background-size: 220% 100%;
+  animation: vf-shimmer 1.5s linear infinite;
+}
+
+/* 6. TÔN TRỌNG TUYỆT ĐỐI NGƯỜI DÙNG GIẢM CHUYỂN ĐỘNG (a11y) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  .brand-logo__seal,
+  .ink-divider,
+  .toast,
+  dialog.vf-modal[open],
+  .vf-reveal,
+  .vf-skeleton {
+    animation: none !important;
+  }
+
+  .spinner {
+    animation-duration: 2.4s !important;
+  }
+
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  .vf-card-lift:hover,
+  .gallery-card:hover,
+  .gallery-card:hover .gallery-card__media img,
+  .btn:active:not(:disabled) {
+    transform: none !important;
+  }
+}

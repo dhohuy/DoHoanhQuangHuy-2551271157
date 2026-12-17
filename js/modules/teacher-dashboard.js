@@ -1,206 +1,255 @@
 /* ==========================================================================
-   MODULE MÀN HÌNH 09: DASHBOARD GIÁO VIÊN (js/modules/teacher-dashboard.js)
-   Tệp HTML: pages/teacher-dashboard.html | Vai trò: Giáo viên | CRUD: R | SV2
+   VĂNFLOW — TỔNG QUAN LỚP HỌC GIÁO VIÊN (js/modules/teacher-dashboard.js)
+   Phụ trách chính: SV2 (teacher-dashboard.html · Route Guard: teacher)
    ========================================================================== */
 
-(function () {
+(function (window, document) {
   'use strict';
 
-  const kpiHost = document.getElementById('teacherKpis');
-  const studentListHost = document.getElementById('teacherStudentListHost');
-  const pendingHost = document.getElementById('pendingSubmissionsHost');
-  const distBars = document.getElementById('gradeDistBars');
-  const classFilter = document.getElementById('classFilterSelect');
-  const sortSelect = document.getElementById('sortScoreSelect');
-  const toggleViewBtn = document.getElementById('toggleViewModeBtn');
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = await window.VF.initRoleLayout({
+      pageKey: 'teacher-dashboard',
+      allowedRoles: ['teacher'],
+      title: 'Tổng quan lớp học Ngữ văn',
+      subtitle: 'Theo dõi danh sách học sinh, bài viết chờ chấm ưu tiên, phân bố điểm nghị luận và hoạt động ôn tập.',
+    });
+    if (!user) return;
 
-  let students = [];
-  let submissions = [];
-  let tasks = [];
-  let viewMode = 'table'; // 'table' | 'card' (Hỗ trợ chuyển đổi Table <-> Card nhanh)
+    const classFilter = document.getElementById('tdClassFilter');
+    const sortSel = document.getElementById('tdSortSelect');
+    const host = document.getElementById('teacherDashboardHost');
 
-  async function loadDashboard() {
-    VF.renderLoading(studentListHost, 'Đang tải danh sách học sinh và thống kê bài viết...');
-    try {
-      const [users, works, taskList, subList] = await Promise.all([
-        VanFlowAPI.getAll('users', { includeArchived: true }),
-        VanFlowAPI.getAll('works', { includeArchived: true, ignoreDemoState: true }),
-        VanFlowAPI.getAll('writingTasks', { ignoreDemoState: true }),
-        VanFlowAPI.getAll('essaySubmissions', { ignoreDemoState: true }),
-      ]);
+    let cache = { users: [], works: [], tasks: [], submissions: [], quizzes: [] };
 
-      students = users.filter((u) => u.role === 'student');
-      submissions = subList;
-      tasks = taskList;
+    async function loadAll() {
+      window.VF.renderLoading(host, 'Đang tổng hợp dữ liệu lớp học và bài nộp...');
+      try {
+        const [users, works, tasks, submissions, quizzes] = await Promise.all([
+          window.VF.api.getAll('users', { includeArchived: true, delay: 70 }),
+          window.VF.api.getAll('works', { delay: 60 }),
+          window.VF.api.getAll('writingTasks', { delay: 60 }),
+          window.VF.api.getAll('essaySubmissions', { delay: 70 }),
+          window.VF.api.getAll('quizResults', { delay: 60 }),
+        ]);
 
-      const classes = [...new Set(students.map((s) => s.class).filter(Boolean))].sort();
-      classFilter.innerHTML = [
-        '<option value="all">Tất cả các lớp</option>',
-        ...classes.map((c) => `<option value="${VF.escapeHtml(c)}">Lớp ${VF.escapeHtml(c)}</option>`),
-      ].join('');
+        cache = { users, works, tasks, submissions, quizzes };
 
-      const waitingSubs = submissions.filter((s) => s.status === 'submitted');
-      const scoredSubs = submissions.filter((s) => typeof s.score === 'number');
-      const classAvg = scoredSubs.length
-        ? (scoredSubs.reduce((sum, s) => sum + s.score, 0) / scoredSubs.length).toFixed(2)
+        if (!users.length && !works.length && !tasks.length) {
+          window.VF.renderEmpty(
+            host,
+            'Chưa có dữ liệu lớp học',
+            'Không tìm thấy học sinh hoặc bài nộp nào (có thể đang bật chế độ Giả lập Rỗng).'
+          );
+          return;
+        }
+
+        const students = users.filter((u) => u.role === 'student');
+        const classes = Array.from(new Set(students.map((s) => s.class).filter(Boolean))).sort();
+        const prevVal = classFilter.value || 'all';
+        classFilter.innerHTML =
+          '<option value="all">Tất cả các lớp</option>' +
+          classes.map((c) => `<option value="${window.VF.escapeHtml(c)}">Lớp ${window.VF.escapeHtml(c)}</option>`).join('');
+        if (classes.includes(prevVal)) classFilter.value = prevVal;
+
+        renderDashboard();
+      } catch (err) {
+        window.VF.renderError(host, err.message, loadAll);
+      }
+    }
+
+    function renderDashboard() {
+      const selectedClass = classFilter.value;
+      const sortMode = sortSel.value;
+
+      const allStudents = cache.users.filter((u) => u.role === 'student');
+      const students =
+        selectedClass === 'all'
+          ? allStudents.slice()
+          : allStudents.filter((s) => s.class === selectedClass);
+
+      const studentIds = new Set(students.map((s) => Number(s.id)));
+      const userMap = new Map(cache.users.map((u) => [Number(u.id), u]));
+      const taskMap = new Map(cache.tasks.map((t) => [Number(t.id), t]));
+
+      const filteredSubs = cache.submissions.filter((s) => studentIds.has(Number(s.studentId)));
+      const pendingSubs = filteredSubs
+        .filter((s) => s.status === 'submitted' || (s.status === 'late' && typeof s.score !== 'number'))
+        .sort((a, b) => String(a.submittedAt || '').localeCompare(String(b.submittedAt || '')));
+      const gradedSubs = filteredSubs.filter((s) => typeof s.score === 'number');
+
+      const scoredStudents = students.filter((s) => Number(s.essayAvg) > 0);
+      const classAvg = scoredStudents.length
+        ? (scoredStudents.reduce((acc, s) => acc + Number(s.essayAvg || 0), 0) / scoredStudents.length).toFixed(2)
         : '0.00';
 
-      kpiHost.innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-card__label">Tổng học sinh theo dõi</div>
-          <div class="kpi-card__value">${students.length}</div>
-          <div class="kpi-card__hint">${classes.length} lớp học</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card__label">Học liệu tác phẩm</div>
-          <div class="kpi-card__value">${works.filter((w) => w.status === 'published').length}</div>
-          <div class="kpi-card__hint">${works.filter((w) => w.status === 'draft').length} bản nháp đang soạn</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card__label">Bài viết chờ chấm</div>
-          <div class="kpi-card__value" style="color:var(--color-accent);">${waitingSubs.length}</div>
-          <div class="kpi-card__hint">Cần phản hồi sớm</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card__label">Điểm viết TB chung</div>
-          <div class="kpi-card__value">${classAvg}</div>
-          <div class="kpi-card__hint">Trên ${scoredSubs.length} bài đã chấm</div>
-        </div>
-      `;
+      // Sắp xếp danh sách học sinh
+      if (sortMode === 'avg-desc') {
+        students.sort((a, b) => Number(b.essayAvg || 0) - Number(a.essayAvg || 0));
+      } else if (sortMode === 'avg-asc') {
+        students.sort((a, b) => Number(a.essayAvg || 0) - Number(b.essayAvg || 0));
+      } else {
+        students.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'vi'));
+      }
 
-      renderPendingSubmissions(waitingSubs);
-      renderDistribution(scoredSubs);
-      renderStudents();
-    } catch (err) {
-      VF.renderError(studentListHost, err.message, loadDashboard);
-    }
-  }
+      // Phân bố dải điểm bài viết đã chấm
+      const bandGioi = gradedSubs.filter((s) => s.score >= 8).length;
+      const bandKha = gradedSubs.filter((s) => s.score >= 6.5 && s.score < 8).length;
+      const bandTb = gradedSubs.filter((s) => s.score >= 5 && s.score < 6.5).length;
+      const bandYeu = gradedSubs.filter((s) => s.score < 5).length;
+      const totalGraded = Math.max(1, gradedSubs.length);
 
-  function renderPendingSubmissions(waitingSubs) {
-    if (!waitingSubs.length) {
-      pendingHost.innerHTML = '<p class="text-sm text-muted" style="margin:0;">🎉 Tuyệt vời! Không còn bài nộp nào tồn đọng chờ chấm.</p>';
-      return;
-    }
-    const stuMap = Object.fromEntries(students.map((s) => [s.id, s]));
-    const taskMap = Object.fromEntries(tasks.map((t) => [t.id, t.title]));
-    pendingHost.innerHTML = waitingSubs
-      .map((s) => {
-        const stu = stuMap[s.studentId] || { name: `HS #${s.studentId}`, class: '' };
-        return `
-          <div class="outline-item flex-between" style="margin-bottom:8px;">
-            <div>
-              <strong class="text-sm">${VF.escapeHtml(stu.name)} (${VF.escapeHtml(stu.class)})</strong>
-              <div class="text-sm text-muted">${VF.escapeHtml(taskMap[s.taskId] || '')} · ${s.wordCount} từ</div>
+      host.innerHTML = `
+        ${
+          pendingSubs.length
+            ? `
+          <div class="card mb-3" role="status" style="border-left:5px solid var(--color-warning); background:var(--color-warning-bg);">
+            <div class="flex-between">
+              <div>
+                <strong style="color:var(--color-warning);">Có ${pendingSubs.length} bài viết nghị luận đang chờ chấm điểm!</strong>
+                <p class="text-sm" style="margin:4px 0 0; color:var(--color-warning);">
+                  Chấm bài bằng bảng Rubric sẽ tự động phân tích điểm mạnh/yếu và cập nhật điểm trung bình của học sinh.
+                </p>
+              </div>
+              <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-grading.html')}?submissionId=${pendingSubs[0].id}">
+                Chấm bài ngay →
+              </a>
             </div>
-            <a class="btn btn--primary btn--sm" href="teacher-grading.html?submissionId=${s.id}">Chấm bài</a>
           </div>
-        `;
-      })
-      .join('');
-  }
+        `
+            : ''
+        }
 
-  function renderDistribution(scoredSubs) {
-    const total = Math.max(1, scoredSubs.length);
-    const bands = [
-      { label: 'Tốt (8.0 – 10)', count: scoredSubs.filter((s) => s.score >= 8).length, color: 'var(--color-success)' },
-      { label: 'Khá (6.5 – 7.9)', count: scoredSubs.filter((s) => s.score >= 6.5 && s.score < 8).length, color: 'var(--color-primary)' },
-      { label: 'Đạt (5.0 – 6.4)', count: scoredSubs.filter((s) => s.score >= 5 && s.score < 6.5).length, color: 'var(--color-warning)' },
-      { label: 'Cần cố gắng (< 5.0)', count: scoredSubs.filter((s) => s.score < 5).length, color: 'var(--color-danger)' },
-    ];
-    distBars.innerHTML = VF.renderBarList(
-      bands.map((b) => ({
-        label: b.label,
-        value: b.count,
-        max: total,
-        display: `${b.count} bài`,
-        color: b.color,
-      }))
-    );
-  }
+        <section aria-labelledby="tdKpiHeading" class="mb-3">
+          <h2 id="tdKpiHeading" class="sr-only">Chỉ số lớp học</h2>
+          <div class="grid-4">
+            <div class="kpi-card vf-reveal" style="--stagger-index:0">
+              <div class="kpi-card__label">Học sinh theo dõi</div>
+              <div class="kpi-card__value">${String(students.length).padStart(2, '0')}</div>
+              <div class="kpi-card__hint">Hoạt động: ${students.filter((s) => s.status === 'active').length} học sinh</div>
+            </div>
+            <div class="kpi-card vf-reveal" style="--stagger-index:1">
+              <div class="kpi-card__label">Bài viết chờ chấm</div>
+              <div class="kpi-card__value">${String(pendingSubs.length).padStart(2, '0')}</div>
+              <div class="kpi-card__hint">Đã chấm: ${gradedSubs.length} bài nộp</div>
+            </div>
+            <div class="kpi-card vf-reveal" style="--stagger-index:2">
+              <div class="kpi-card__label">Điểm viết TB lớp</div>
+              <div class="kpi-card__value">${classAvg}</div>
+              <div class="kpi-card__hint">Thang điểm 10 Rubric</div>
+            </div>
+            <div class="kpi-card vf-reveal" style="--stagger-index:3">
+              <div class="kpi-card__label">Tác phẩm &amp; Đề mở</div>
+              <div class="kpi-card__value">${String(cache.works.length).padStart(2, '0')}</div>
+              <div class="kpi-card__hint">${cache.tasks.filter((t) => t.status === 'open').length} đề viết đang mở nộp</div>
+            </div>
+          </div>
+        </section>
 
-  function renderStudents() {
-    const cls = classFilter.value;
-    const dir = sortSelect.value === 'asc' ? 1 : -1;
+        <div class="split-7-5 mb-3">
+          <section class="card card--heritage vf-reveal" style="--stagger-index:1" aria-labelledby="tdPendingHeading">
+            <div class="card__header">
+              <h2 id="tdPendingHeading" class="card__title">Hàng đợi bài viết chờ chấm (${pendingSubs.length})</h2>
+              <a class="btn btn--sm" href="${window.VF.url('teacher-grading.html')}">Mở không gian chấm Rubric →</a>
+            </div>
+            ${
+              pendingSubs.length
+                ? pendingSubs
+                    .map((s) => {
+                      const stu = userMap.get(Number(s.studentId));
+                      const task = taskMap.get(Number(s.taskId));
+                      return `
+                        <article class="outline-item">
+                          <div class="flex-between mb-2">
+                            <strong>${window.VF.escapeHtml(stu ? stu.name : 'HS #' + s.studentId)} (${window.VF.escapeHtml(stu ? stu.class : '')})</strong>
+                            ${window.VF.statusBadge(s.status)}
+                          </div>
+                          <p class="text-sm text-muted" style="margin:0 0 8px;">
+                            Đề: <strong>${window.VF.escapeHtml(task ? task.title : 'Đề #' + s.taskId)}</strong> ·
+                            ${s.wordCount || 0} từ · Nộp ngày ${window.VF.formatDate(s.submittedAt || s.updatedAt)}
+                          </p>
+                          <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-grading.html')}?submissionId=${s.id}">Chấm theo tiêu chí Rubric</a>
+                        </article>
+                      `;
+                    })
+                    .join('')
+                : '<p class="text-sm text-muted" style="margin:0;">Tuyệt vời! Toàn bộ bài viết đã nộp đều đã được chấm phản hồi.</p>'
+            }
+          </section>
 
-    const list = students
-      .filter((s) => cls === 'all' || s.class === cls)
-      .sort((a, b) => ((a.essayAvg || 0) - (b.essayAvg || 0)) * dir);
-
-    if (!list.length) {
-      VF.renderEmpty(studentListHost, 'Không có học sinh trong lớp đã chọn', 'Hãy chọn lại "Tất cả các lớp".');
-      return;
-    }
-
-    if (viewMode === 'card') {
-      studentListHost.innerHTML = `
-        <div class="grid-2">
-          ${list
-            .map((stu) => {
-              const count = submissions.filter((s) => Number(s.studentId) === Number(stu.id)).length;
-              return `
-                <article class="card">
-                  <div class="flex-between mb-2">
-                    <strong>${VF.escapeHtml(stu.name)}</strong>
-                    ${VF.statusBadge(stu.status)}
-                  </div>
-                  <p class="text-sm text-muted" style="margin:0 0 8px;">Lớp: <strong>${VF.escapeHtml(stu.class || '—')}</strong> · Số bài viết: ${count}</p>
-                  <p class="text-sm" style="margin:0;">Điểm viết TB: <strong style="color:var(--color-primary); font-size:1.1rem;">${stu.essayAvg ?? 0}</strong> / 10</p>
-                </article>
-              `;
-            })
-            .join('')}
+          <section class="card vf-reveal" style="--stagger-index:2" aria-labelledby="tdChartHeading">
+            <div class="card__header">
+              <h2 id="tdChartHeading" class="card__title">Phân bố mức điểm nghị luận</h2>
+              <span class="badge badge--neutral">${gradedSubs.length} bài đã chấm</span>
+            </div>
+            ${window.VF.renderBarList([
+              { label: 'Giỏi (8.0 – 10.0)', value: bandGioi, max: totalGraded, display: `${bandGioi} bài`, color: 'var(--color-success)' },
+              { label: 'Khá (6.5 – 7.9)', value: bandKha, max: totalGraded, display: `${bandKha} bài`, color: 'var(--color-primary)' },
+              { label: 'Trung bình (5.0 – 6.4)', value: bandTb, max: totalGraded, display: `${bandTb} bài`, color: 'var(--color-gold)' },
+              { label: 'Cần viết lại (< 5.0)', value: bandYeu, max: totalGraded, display: `${bandYeu} bài`, color: 'var(--color-danger)' },
+            ])}
+            <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border-strong);">
+              <h3 class="card__title" style="font-size:1rem; margin-bottom:10px;">Tác vụ Giáo viên nhanh</h3>
+              <div class="flex-gap">
+                <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-work-manage.html')}">📚 Soạn Tác phẩm &amp; SVG</a>
+                <a class="btn btn--secondary btn--sm" href="${window.VF.url('teacher-outline-build.html')}">🧩 Dựng khung dàn ý</a>
+                <a class="btn btn--sm" href="${window.VF.url('teacher-assignment.html')}">📝 Giao đề mới</a>
+              </div>
+            </div>
+          </section>
         </div>
+
+        <section class="card vf-reveal" style="--stagger-index:3" aria-labelledby="tdStudentsHeading">
+          <div class="card__header">
+            <h2 id="tdStudentsHeading" class="card__title">Danh sách Học sinh &amp; Kết quả rèn luyện</h2>
+            <span class="badge badge--primary">${students.length} học sinh</span>
+          </div>
+          ${
+            students.length
+              ? `
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Học sinh</th>
+                    <th>Lớp</th>
+                    <th>Bài viết nộp</th>
+                    <th>Lượt Quiz</th>
+                    <th>Điểm viết TB</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${students
+                    .map((s) => {
+                      const subCnt = cache.submissions.filter((x) => Number(x.studentId) === Number(s.id)).length;
+                      const quizCnt = cache.quizzes.filter((x) => Number(x.studentId) === Number(s.id)).length;
+                      return `
+                        <tr>
+                          <td>
+                            <strong>${window.VF.escapeHtml(s.name)}</strong>
+                            <div class="text-sm text-muted">${window.VF.escapeHtml(s.email)}</div>
+                          </td>
+                          <td>${window.VF.escapeHtml(s.class || '—')}</td>
+                          <td>${subCnt} bài</td>
+                          <td>${quizCnt} lượt</td>
+                          <td><strong style="color:var(--color-primary);">${Number(s.essayAvg || 0).toFixed(2)}</strong></td>
+                          <td>${window.VF.statusBadge(s.status)}</td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          `
+              : '<p class="text-sm text-muted" style="margin:0;">Không có học sinh nào trong lớp đang chọn.</p>'
+          }
+        </section>
       `;
-      return;
     }
 
-    studentListHost.innerHTML = `
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Họ và tên</th>
-              <th>Lớp</th>
-              <th>Số bài đã làm</th>
-              <th>Điểm viết TB</th>
-              <th>Trạng thái TK</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${list
-              .map((stu) => {
-                const count = submissions.filter((s) => Number(s.studentId) === Number(stu.id)).length;
-                return `
-                  <tr>
-                    <td><strong>${VF.escapeHtml(stu.name)}</strong><div class="text-sm text-muted">${VF.escapeHtml(stu.email)}</div></td>
-                    <td>${VF.escapeHtml(stu.class || '—')}</td>
-                    <td>${count} bài</td>
-                    <td><strong style="color:var(--color-primary);">${stu.essayAvg ?? 0}</strong></td>
-                    <td>${VF.statusBadge(stu.status)}</td>
-                  </tr>
-                `;
-              })
-              .join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
-  }
-
-  classFilter.addEventListener('change', renderStudents);
-  sortSelect.addEventListener('change', renderStudents);
-  toggleViewBtn.addEventListener('click', () => {
-    viewMode = viewMode === 'table' ? 'card' : 'table';
-    toggleViewBtn.textContent = viewMode === 'table' ? 'Chế độ: Bảng' : 'Chế độ: Thẻ Card';
-    renderStudents();
+    classFilter.addEventListener('change', renderDashboard);
+    sortSel.addEventListener('change', renderDashboard);
+    await loadAll();
   });
-
-  VF.initRoleLayout({
-    pageKey: 'teacher-dashboard',
-    allowedRoles: ['teacher'],
-    title: 'Bảng điều khiển Giáo viên',
-    subtitle: 'Theo dõi hoạt động học tập của lớp, chất lượng bài viết và danh sách bài chờ chấm',
-  }).then((user) => {
-    if (user) loadDashboard();
-  });
-})();
+})(window, document);

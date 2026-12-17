@@ -1,20 +1,20 @@
 /* ==========================================================================
    VĂNFLOW — TẦNG GIAO TIẾP DỮ LIỆU MOCK API KÉP (js/api.js)
    Phụ trách chính: SV2 (JavaScript / Dữ liệu / Mock API)
-   Cơ chế hoạt động:
-   1. Ưu tiên kết nối JSON Server tại http://localhost:3000 (nếu đang chạy).
-   2. Tự động chuyển sang LocalStorage khởi tạo từ db.json / seed-data.js nếu
-      máy chưa bật JSON Server hoặc mở trực tiếp trình duyệt / GitHub Pages.
+   - Chế độ 1: Tự động dùng JSON Server tại http://localhost:3000 nếu đang chạy.
+   - Chế độ 2: Dự phòng offline 100% qua LocalStorage (khởi tạo từ seed-data.js
+     hoặc db.json), hoạt động mượt trên file://, Live Server và GitHub Pages.
    ========================================================================== */
 
 (function (window) {
   'use strict';
 
   const API_BASE_URL = 'http://localhost:3000';
-  const STORAGE_KEY = 'vanflow_db_v1';
-  const DEMO_STATE_KEY = 'vanflow_demo_state'; // 'normal' | 'empty' | 'error'
+  const STORAGE_KEY = 'vanflow_db_v2';
+  const DEMO_STATE_KEY = 'vanflow_demo_state';
+  const API_PREF_KEY = 'vanflow_api_mode'; // 'localstorage' (mặc định, 0 lỗi mạng) | 'json-server'
 
-  let serverMode = null; // null = chưa kiểm tra, 'json-server' | 'localstorage'
+  let serverMode = null; // 'json-server' | 'localstorage'
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -22,20 +22,27 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
-  /** Đọc CSDL từ LocalStorage; nếu chưa có thì nạp từ dữ liệu gốc db.json */
+  function isInsidePagesDir() {
+    return window.location.pathname.replace(/\\/g, '/').includes('/pages/');
+  }
+
+  /** Đọc CSDL từ LocalStorage; nếu chưa có thì nạp từ seed-data.js hoặc db.json */
   async function getLocalDB() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       try {
-        return JSON.parse(raw);
-      } catch (e) {
-        console.warn('Dữ liệu LocalStorage lỗi, tiến hành nạp lại từ bản gốc.');
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.works) && Array.isArray(parsed.galleryItems)) {
+          return parsed;
+        }
+      } catch (_) {
+        // Dữ liệu lỗi -> khởi tạo lại bản sạch
       }
     }
+
     let seed = window.VANFLOW_SEED_DB;
     if (!seed) {
-      const inPages = window.location.pathname.replace(/\\/g, '/').includes('/pages/');
-      const res = await fetch(inPages ? '../db.json' : './db.json');
+      const res = await fetch(isInsidePagesDir() ? '../db.json' : './db.json');
       seed = await res.json();
     }
     const fresh = clone(seed);
@@ -47,40 +54,53 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   }
 
-  /** Kiểm tra nhanh xem JSON Server có đang bật ở cổng 3000 hay không (lưu phiên để không thử lại nhiều lần) */
+  /** Khởi tạo chế độ Mock API: ưu tiên LocalStorage offline (0 lỗi Console);
+   *  chỉ gọi localhost:3000 khi bật ?api=json-server, cổng 3000 hoặc gọi useJsonServer() */
   async function init() {
     if (serverMode) return serverMode;
-    const cachedMode = sessionStorage.getItem('vanflow_detected_mode');
-    if (cachedMode === 'localstorage') {
-      await getLocalDB();
-      serverMode = 'localstorage';
-      return serverMode;
+
+    const params = new URLSearchParams(window.location.search);
+    const queryMode = params.get('api');
+    if (queryMode === 'json-server' || queryMode === 'localstorage') {
+      localStorage.setItem(API_PREF_KEY, queryMode);
     }
-    if (window.location.protocol !== 'file:') {
+
+    const pref = localStorage.getItem(API_PREF_KEY);
+    const shouldTryJsonServer =
+      window.location.protocol !== 'file:' &&
+      (pref === 'json-server' || window.location.port === '3000');
+
+    if (shouldTryJsonServer) {
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 350);
+        const timer = setTimeout(() => ctrl.abort(), 450);
         const res = await fetch(`${API_BASE_URL}/genres?_limit=1`, { signal: ctrl.signal });
         clearTimeout(timer);
         if (res.ok) {
           serverMode = 'json-server';
-          sessionStorage.setItem('vanflow_detected_mode', 'json-server');
           return serverMode;
         }
       } catch (_) {
-        // Không bật JSON Server -> dùng LocalStorage bình thường
+        // Không kết nối được JSON Server -> tự động lùi về LocalStorage
       }
     }
+
     await getLocalDB();
     serverMode = 'localstorage';
-    sessionStorage.setItem('vanflow_detected_mode', 'localstorage');
     return serverMode;
+  }
+
+  /** Cho phép chuyển sang JSON Server chủ động khi chạy `npm run api` */
+  async function useJsonServer(enable = true) {
+    localStorage.setItem(API_PREF_KEY, enable ? 'json-server' : 'localstorage');
+    serverMode = null;
+    return init();
   }
 
   function getModeLabel() {
     return serverMode === 'json-server'
       ? 'JSON Server (localhost:3000)'
-      : 'Mock API LocalStorage (db.json)';
+      : 'Mock API LocalStorage (Offline db.json)';
   }
 
   function getDemoState() {
@@ -91,15 +111,17 @@
     sessionStorage.setItem(DEMO_STATE_KEY, state || 'normal');
   }
 
-  /** Đọc danh sách bản ghi (hỗ trợ lọc archived, tìm kiếm, bộ lọc và giả lập trạng thái) */
+  /** Đọc danh sách bản ghi (lọc archived, bộ lọc đa tiêu chí, tìm kiếm, sắp xếp) */
   async function getAll(resource, options = {}) {
     await init();
-    await sleep(options.delay ?? 120); // Độ trễ nhỏ để thể hiện trạng thái Đang tải (Loading)
+    if (options.delay !== 0) {
+      await sleep(options.delay ?? 90);
+    }
 
     const demoState = getDemoState();
     if (!options.ignoreDemoState) {
       if (demoState === 'error') {
-        throw new Error('Không thể tải dữ liệu từ Mock API (Đang bật chế độ giả lập Lỗi).');
+        throw new Error('Không thể kết nối Mock API (Chế độ giả lập Lỗi đang bật).');
       }
       if (demoState === 'empty') {
         return [];
@@ -116,12 +138,10 @@
       list = clone(db[resource] || []);
     }
 
-    // Mặc định ẩn bản ghi đã Lưu trữ (archived) trừ khi truyền includeArchived: true
     if (!options.includeArchived) {
       list = list.filter((item) => item.status !== 'archived');
     }
 
-    // Lọc theo các trường chính xác (filters: { genreId: 1, status: 'published' })
     if (options.filters) {
       for (const [key, val] of Object.entries(options.filters)) {
         if (val !== undefined && val !== null && val !== '' && val !== 'all') {
@@ -130,16 +150,14 @@
       }
     }
 
-    // Tìm kiếm từ khóa không phân biệt hoa thường
     if (options.search && options.search.trim() !== '') {
       const q = options.search.trim().toLowerCase();
-      const fields = options.searchFields || ['title', 'name', 'label', 'prompt', 'question', 'email'];
+      const fields = options.searchFields || ['title', 'name', 'label', 'author', 'prompt', 'question', 'email'];
       list = list.filter((item) =>
         fields.some((f) => String(item[f] || '').toLowerCase().includes(q))
       );
     }
 
-    // Sắp xếp nếu có yêu cầu
     if (options.sortBy) {
       const dir = options.sortDir === 'desc' ? -1 : 1;
       list.sort((a, b) => {
@@ -154,7 +172,7 @@
     return list;
   }
 
-  /** Đọc chi tiết 1 bản ghi theo id */
+  /** Đọc 1 bản ghi theo id */
   async function getById(resource, id) {
     await init();
     if (serverMode === 'json-server') {
@@ -167,25 +185,24 @@
     return found ? clone(found) : null;
   }
 
-  /** Tạo mới bản ghi (POST) — tự động sinh id và createdAt, updatedAt */
+  /** Tạo mới bản ghi (POST) — tự sinh id tăng dần và timestamps */
   async function create(resource, payload) {
     await init();
     const now = new Date().toISOString();
 
     if (serverMode === 'json-server') {
-      const body = { ...payload, createdAt: now, updatedAt: now };
       const res = await fetch(`${API_BASE_URL}/${resource}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...payload, createdAt: now, updatedAt: now }),
       });
-      if (!res.ok) throw new Error(`Không thể tạo mới trên ${resource}`);
+      if (!res.ok) throw new Error(`Không thể tạo bản ghi trên ${resource}`);
       return await res.json();
     }
 
     const db = await getLocalDB();
     if (!Array.isArray(db[resource])) db[resource] = [];
-    const maxId = db[resource].reduce((max, item) => Math.max(max, Number(item.id) || 0), 0);
+    const maxId = db[resource].reduce((m, item) => Math.max(m, Number(item.id) || 0), 0);
     const record = {
       id: maxId + 1,
       ...payload,
@@ -197,7 +214,7 @@
     return clone(record);
   }
 
-  /** Cập nhật một phần bản ghi (PATCH) — tự động cập nhật updatedAt */
+  /** Cập nhật một phần bản ghi (PATCH) */
   async function update(resource, id, patch) {
     await init();
     const now = new Date().toISOString();
@@ -221,12 +238,12 @@
     return clone(list[idx]);
   }
 
-  /** Lưu trữ mềm / Đóng / Hủy / Vô hiệu hóa (thay cho Xóa cứng theo quy tắc Mục 09) */
+  /** Lưu trữ mềm / Đóng / Hủy / Vô hiệu hóa (thay Xóa cứng theo Mục 09) */
   async function archive(resource, id, nextStatus = 'archived') {
     return update(resource, id, { status: nextStatus });
   }
 
-  /** Xóa thật (DELETE) — chỉ dùng cho bản nháp chưa phát sinh dữ liệu liên quan */
+  /** Xóa thật (DELETE) — chỉ áp dụng cho bản nháp chưa phát sinh dữ liệu liên kết */
   async function remove(resource, id) {
     await init();
     if (serverMode === 'json-server') {
@@ -240,9 +257,9 @@
     return true;
   }
 
-  /** Tính lại điểm viết trung bình (essayAvg) của Học sinh từ các bài đã chấm điểm */
+  /** Tính lại điểm viết trung bình của Học sinh sau khi Giáo viên chấm điểm */
   async function recalcStudentEssayAvg(studentId) {
-    const subs = await getAll('essaySubmissions', { includeArchived: true, ignoreDemoState: true });
+    const subs = await getAll('essaySubmissions', { includeArchived: false, ignoreDemoState: true, delay: 0 });
     const scored = subs.filter(
       (s) => Number(s.studentId) === Number(studentId) && typeof s.score === 'number'
     );
@@ -253,10 +270,10 @@
     return avg;
   }
 
-  /** Khôi phục dữ liệu về nguyên bản db.json (phục vụ quay lại OBS / kiểm thử) */
+  /** Khôi phục dữ liệu về nguyên bản db.json */
   async function resetDatabase() {
     localStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem('vanflow_detected_mode');
+    localStorage.removeItem(API_PREF_KEY);
     sessionStorage.setItem(DEMO_STATE_KEY, 'normal');
     serverMode = null;
     await getLocalDB();
@@ -265,6 +282,7 @@
 
   window.VanFlowAPI = {
     init,
+    useJsonServer,
     getModeLabel,
     getDemoState,
     setDemoState,

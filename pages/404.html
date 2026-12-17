@@ -3,28 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 — Không tìm thấy trang — VănFlow</title>
+  <meta name="description" content="Thông báo 404 Not Found — Trang bạn tìm không tồn tại hoặc đã được lưu trữ trên hệ thống VănFlow.">
+  <title>404 — Không tìm thấy trang · VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
-<body>
+<body data-error-page="404">
   <div id="guestHeader"></div>
-  <main id="mainContent" class="container" style="max-width:600px;">
-    <section class="state-box">
-      <div style="font-size:2.6rem;" aria-hidden="true">🧭</div>
-      <h1>404 — Không tìm thấy nội dung</h1>
-      <p class="text-muted">Đường dẫn bạn vừa mở không tồn tại hoặc học liệu đã được di chuyển.</p>
-      <div class="flex-gap mt-3" style="justify-content:center;">
-        <a href="../index.html" class="btn btn--primary">Về Trang chủ VănFlow</a>
-        <a href="visitor-preview.html" class="btn">Xem tác phẩm mẫu</a>
+
+  <main id="mainContent" class="container">
+    <section class="hero-banner vf-reveal" style="max-width:740px; margin:24px auto; text-align:center;" aria-labelledby="err404Title">
+      <div style="font-family:var(--font-serif); font-size:4rem; font-weight:700; color:var(--color-primary); line-height:1;">404</div>
+      <span class="badge badge--warning mt-1 mb-2">Không tìm thấy nội dung</span>
+      <h1 id="err404Title" style="font-size:1.75rem; margin-bottom:10px;">Trang bạn tìm không tồn tại hoặc đã chuyển chỗ</h1>
+      <p class="text-muted" style="max-width:540px; margin:0 auto 20px;">
+        Có thể đường dẫn đã nhập nhầm hoặc học liệu đã được lưu trữ. Bạn có thể quay về Trang chủ để khám phá toàn bộ kho tác phẩm Ngữ văn THPT.
+      </p>
+      <div class="flex-gap" style="justify-content:center;">
+        <a id="errorPrimaryCta" class="btn btn--primary" href="../index.html">Quay về Trang chủ VănFlow</a>
+        <a class="btn btn--secondary" href="visitor-preview.html">Đọc thử &amp; Bản đồ SVG</a>
+        <a class="btn" href="login.html">Đăng nhập</a>
       </div>
     </section>
   </main>
+
   <div id="guestFooter"></div>
 
   <script src="../assets/data/seed-data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js"></script>
-  <script>VF.initGuestLayout('404');</script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/error-pages.js"></script>
 </body>
 </html>

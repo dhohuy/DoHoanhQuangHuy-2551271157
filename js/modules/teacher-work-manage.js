@@ -1,665 +1,858 @@
 /* ==========================================================================
-   MODULE MÀN HÌNH 10: QUẢN LÝ TÁC PHẨM, BẢN ĐỒ NHÂN VẬT & CÂU HỎI QUIZ
-   (js/modules/teacher-work-manage.js)
-   Tệp HTML: pages/teacher-work-manage.html | Vai trò: Giáo viên | CRUD: C/R/U/Archive | SV2
+   VĂNFLOW — QUẢN LÝ TÁC PHẨM, BẢN ĐỒ SVG, GALLERY & QUIZ (teacher-work-manage.js)
+   Phụ trách chính: SV2 (teacher-work-manage.html · CRUD & Lưu trữ mềm 4 thực thể)
    ========================================================================== */
 
-(function () {
+(function (window, document) {
   'use strict';
 
-  const host = document.getElementById('workManageHost');
-  const tabBtns = document.querySelectorAll('[data-mgtab]');
+  const GALLERY_ART_OPTIONS = [
+    { path: 'assets/images/gallery/work-a-phu-spring-night.svg', label: 'Vợ chồng A Phủ — Đêm tình mùa xuân' },
+    { path: 'assets/images/gallery/work-a-phu-winter-rescue.svg', label: 'Vợ chồng A Phủ — Đêm đông cắt dây' },
+    { path: 'assets/images/gallery/work-chi-pheo-onion-porridge.svg', label: 'Chí Phèo — Bát cháo hành' },
+    { path: 'assets/images/gallery/work-chi-pheo-old-kiln.svg', label: 'Chí Phèo — Cái lò gạch cũ' },
+    { path: 'assets/images/gallery/work-picked-wife-famine-meal.svg', label: 'Vợ nhặt — Bữa cơm ngày đói' },
+    { path: 'assets/images/gallery/work-picked-wife-red-flag.svg', label: 'Vợ nhặt — Lá cờ đỏ' },
+    { path: 'assets/images/gallery/work-tay-tien-ma-river.svg', label: 'Tây Tiến — Sông Mã sương lấp' },
+    { path: 'assets/images/gallery/work-binh-ngo-imperial-scroll.svg', label: 'Bình Ngô đại cáo — Chiếu thư cổ' },
+    { path: 'assets/images/gallery/work-tam-cam-lotus-pond.svg', label: 'Tấm Cám — Quả thị thơm' },
+    { path: 'assets/images/gallery/work-waves-ocean-moon.svg', label: 'Sóng — Trăng biển xanh' },
+    { path: 'assets/images/gallery/work-truong-ba-chess.svg', label: 'Hồn Trương Ba — Bàn cờ tướng' },
+  ];
 
-  let currentUser = null;
-  let activeTab = 'works';
-  let works = [];
-  let genres = [];
-  let topics = [];
-  let nodes = [];
-  let quizQuestions = [];
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = await window.VF.initRoleLayout({
+      pageKey: 'teacher-work-manage',
+      allowedRoles: ['teacher'],
+      title: 'Quản lý Tác phẩm, Bản đồ SVG & Học liệu',
+      subtitle: 'Biên soạn tác phẩm THPT, dựng sơ đồ nhân vật/sự kiện SVG trực tiếp, quản lý tranh minh họa Gallery và ngân hàng Quiz.',
+    });
+    if (!user) return;
 
-  let editingWorkId = null;
-  let selectedWorkIdForMap = null;
-  let editingNodeId = null;
-  let editingQuizId = null;
+    const host = document.getElementById('workManageHost');
+    let activeTab = 'works'; // 'works' | 'map' | 'gallery' | 'quiz'
+    let selectedWorkId = 1;
+    let editingWorkId = null;
+    let editingNodeId = null;
+    let editingQuizId = null;
+    let searchKeyword = '';
+    let statusFilterVal = 'all';
 
-  let filterStatus = 'all';
-  let searchKeyword = '';
+    let cache = { works: [], genres: [], topics: [], nodes: [], characters: [], gallery: [], quizzes: [] };
 
-  async function loadAllData() {
-    VF.renderLoading(host, 'Đang tải kho tác phẩm, mắt xích bản đồ và câu hỏi ôn tập...');
-    try {
-      const [wList, gList, tList, nList, qList] = await Promise.all([
-        VanFlowAPI.getAll('works', { includeArchived: true }),
-        VanFlowAPI.getAll('genres', { filters: { status: 'visible' }, ignoreDemoState: true }),
-        VanFlowAPI.getAll('topics', { filters: { status: 'visible' }, ignoreDemoState: true }),
-        VanFlowAPI.getAll('workNodes', { includeArchived: true, ignoreDemoState: true }),
-        VanFlowAPI.getAll('quizQuestions', { includeArchived: true, ignoreDemoState: true }),
-      ]);
+    async function loadAll() {
+      window.VF.renderLoading(host, 'Đang tải kho tác phẩm, nút bản đồ SVG và ngân hàng Quiz...');
+      try {
+        const [works, genres, topics, nodes, characters, gallery, quizzes] = await Promise.all([
+          window.VF.api.getAll('works', { includeArchived: true, delay: 70 }),
+          window.VF.api.getAll('genres', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('topics', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('workNodes', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('characters', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('galleryItems', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('quizQuestions', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+        ]);
 
-      works = wList;
-      genres = gList;
-      topics = tList;
-      nodes = nList;
-      quizQuestions = qList;
+        cache = { works, genres, topics, nodes, characters, gallery, quizzes };
 
-      if (!selectedWorkIdForMap && works.length) {
-        selectedWorkIdForMap = works[0].id;
+        if (!works.length && window.VF.api.getDemoState() === 'empty') {
+          window.VF.renderEmpty(host, 'Kho tác phẩm đang trống', 'Đang bật chế độ Giả lập Rỗng.');
+          return;
+        }
+
+        if (works.length && !works.some((w) => Number(w.id) === Number(selectedWorkId))) {
+          selectedWorkId = Number(works[0].id);
+        }
+
+        renderShell();
+      } catch (err) {
+        window.VF.renderError(host, err.message, loadAll);
       }
-      renderActiveTab();
-    } catch (err) {
-      VF.renderError(host, err.message, loadAllData);
     }
-  }
 
-  tabBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeTab = btn.dataset.mgtab;
-      tabBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-      renderActiveTab();
-    });
-  });
+    function renderWorkSelectorHtml(idAttr) {
+      return `
+        <select id="${idAttr}" class="form-control" style="max-width:360px;">
+          ${cache.works
+            .map(
+              (w) =>
+                `<option value="${w.id}" ${Number(w.id) === Number(selectedWorkId) ? 'selected' : ''}>Văn ${w.gradeLevel} · ${window.VF.escapeHtml(w.title)} (${window.VF.escapeHtml(w.author)})</option>`
+            )
+            .join('')}
+        </select>
+      `;
+    }
 
-  function renderActiveTab() {
-    if (activeTab === 'works') renderWorksTab();
-    else if (activeTab === 'nodes') renderNodesTab();
-    else renderQuizTab();
-  }
+    function renderShell() {
+      host.innerHTML = `
+        <div class="tabs" role="tablist" aria-label="Phân mục quản lý học liệu">
+          <button type="button" class="tab-btn ${activeTab === 'works' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'works'}" data-wm-tab="works">
+            📚 Tác phẩm (${cache.works.length})
+          </button>
+          <button type="button" class="tab-btn ${activeTab === 'map' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'map'}" data-wm-tab="map">
+            🗺️ Bản đồ SVG &amp; Nhân vật (${cache.nodes.filter((n) => n.status !== 'archived').length})
+          </button>
+          <button type="button" class="tab-btn ${activeTab === 'gallery' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'gallery'}" data-wm-tab="gallery">
+            🖼️ Tranh minh họa Gallery (${cache.gallery.filter((g) => g.status !== 'archived').length})
+          </button>
+          <button type="button" class="tab-btn ${activeTab === 'quiz' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'quiz'}" data-wm-tab="quiz">
+            🎯 Ngân hàng Quiz (${cache.quizzes.filter((q) => q.status !== 'archived').length})
+          </button>
+        </div>
+        <div id="wmPanelBody"></div>
+      `;
 
-  /* ---------------- TAB 1: CRUD & LƯU TRỮ MỀM TÁC PHẨM ---------------- */
-  function renderWorksTab() {
-    const editing = works.find((w) => Number(w.id) === Number(editingWorkId)) || null;
-    const genreMap = Object.fromEntries(genres.map((g) => [g.id, g.name]));
+      host.querySelectorAll('[data-wm-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.wmTab;
+          renderShell();
+        });
+      });
 
-    const filtered = works.filter((w) => {
-      const matchSt = filterStatus === 'all' ? w.status !== 'archived' : w.status === filterStatus;
-      const kw = searchKeyword.toLowerCase();
-      const matchKw = !kw || w.title.toLowerCase().includes(kw) || w.author.toLowerCase().includes(kw);
-      return matchSt && matchKw;
-    });
+      const body = document.getElementById('wmPanelBody');
+      if (activeTab === 'works') renderWorksTab(body);
+      else if (activeTab === 'map') renderMapTab(body);
+      else if (activeTab === 'gallery') renderGalleryTab(body);
+      else renderQuizTab(body);
+    }
 
-    host.innerHTML = `
-      <div class="split-7-5">
-        <section class="card">
-          <div class="card__header">
-            <h2 class="card__title">Danh sách Tác phẩm (${filtered.length})</h2>
-          </div>
-          <div class="filter-bar">
-            <input type="search" id="wSearch" class="form-control" placeholder="Tìm tên tác phẩm, tác giả..." value="${VF.escapeHtml(searchKeyword)}" style="flex:1;">
-            <select id="wStatusFilter" class="form-control">
-              <option value="all" ${filterStatus === 'all' ? 'selected' : ''}>Đang hoạt động (Ẩn Lưu trữ)</option>
-              <option value="published" ${filterStatus === 'published' ? 'selected' : ''}>Đã xuất bản</option>
-              <option value="draft" ${filterStatus === 'draft' ? 'selected' : ''}>Bản nháp</option>
-              <option value="archived" ${filterStatus === 'archived' ? 'selected' : ''}>Kho lưu trữ</option>
-            </select>
-          </div>
+    /* ---------------- TAB 1: QUẢN LÝ TÁC PHẨM ---------------- */
+    function renderWorksTab(body) {
+      const genreMap = new Map(cache.genres.map((g) => [Number(g.id), g.name]));
+      const editing = editingWorkId ? cache.works.find((w) => Number(w.id) === Number(editingWorkId)) : null;
 
-          ${
-            !filtered.length
-              ? '<div class="state-box"><p class="text-muted">Chưa có tác phẩm nào khớp bộ lọc hiện tại.</p></div>'
-              : `<div class="table-wrap">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Tác phẩm</th>
-                        <th>Thể loại / Lớp</th>
-                        <th>Trạng thái</th>
-                        <th>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${filtered
-                        .map(
-                          (w) => `
-                        <tr>
-                          <td>
-                            <strong>${VF.escapeHtml(w.title)}</strong>
-                            <div class="text-sm text-muted">${VF.escapeHtml(w.author)}</div>
-                          </td>
-                          <td>${VF.escapeHtml(genreMap[w.genreId] || '—')} · K${VF.escapeHtml(w.gradeLevel || 12)}</td>
-                          <td>${VF.statusBadge(w.status)}</td>
-                          <td>
-                            <div class="flex-gap">
-                              <button type="button" class="btn btn--sm" data-editwork="${w.id}">Sửa</button>
-                              <button type="button" class="btn btn--sm" data-openmap="${w.id}">Bản đồ</button>
-                              ${
-                                w.status === 'archived'
-                                  ? `<button type="button" class="btn btn--sm btn--primary" data-restorework="${w.id}">Khôi phục</button>`
-                                  : w.status === 'draft'
-                                  ? `<button type="button" class="btn btn--sm btn--danger" data-delwork="${w.id}">Xóa nháp</button>`
-                                  : `<button type="button" class="btn btn--sm btn--danger" data-archivework="${w.id}">Lưu trữ</button>`
-                              }
-                            </div>
-                          </td>
-                        </tr>`
-                        )
-                        .join('')}
-                    </tbody>
-                  </table>
-                </div>`
-          }
-        </section>
+      const filtered = cache.works.filter((w) => {
+        const matchStatus = statusFilterVal === 'all' || w.status === statusFilterVal;
+        const q = searchKeyword.trim().toLowerCase();
+        const matchSearch =
+          !q ||
+          String(w.title || '').toLowerCase().includes(q) ||
+          String(w.author || '').toLowerCase().includes(q) ||
+          String(w.theme || '').toLowerCase().includes(q);
+        return matchStatus && matchSearch;
+      });
 
-        <aside class="card">
-          <div class="flex-between mb-2">
-            <h2 class="card__title">${editing ? `Chỉnh sửa: ${VF.escapeHtml(editing.title)}` : 'Thêm Tác phẩm mới'}</h2>
-            ${editing ? '<button type="button" id="cancelEditWorkBtn" class="btn btn--sm">Hủy sửa</button>' : ''}
-          </div>
-          <form id="workForm" novalidate>
-            <div class="form-group">
-              <label class="form-label" for="wfTitle">Tên tác phẩm *</label>
-              <input type="text" id="wfTitle" name="title" class="form-control" value="${VF.escapeHtml(editing ? editing.title : '')}">
+      body.innerHTML = `
+        <div class="split-7-5">
+          <section class="card" aria-labelledby="wmWorksListTitle">
+            <div class="card__header">
+              <h2 id="wmWorksListTitle" class="card__title">Danh mục Tác phẩm (${filtered.length})</h2>
+              <button type="button" id="btnResetWorkForm" class="btn btn--primary btn--sm">+ Thêm tác phẩm mới</button>
             </div>
-            <div class="grid-2">
+            <div class="filter-bar">
+              <label class="sr-only" for="wmSearchInput">Tìm tác phẩm</label>
+              <input id="wmSearchInput" class="form-control" type="search" value="${window.VF.escapeHtml(searchKeyword)}" placeholder="Tìm tên tác phẩm, tác giả, chủ đề..." style="flex:1; min-width:180px;">
+              <label class="sr-only" for="wmStatusFilter">Lọc trạng thái</label>
+              <select id="wmStatusFilter" class="form-control" style="width:auto;">
+                <option value="all" ${statusFilterVal === 'all' ? 'selected' : ''}>Mọi trạng thái</option>
+                <option value="published" ${statusFilterVal === 'published' ? 'selected' : ''}>Đã xuất bản</option>
+                <option value="draft" ${statusFilterVal === 'draft' ? 'selected' : ''}>Bản nháp</option>
+                <option value="archived" ${statusFilterVal === 'archived' ? 'selected' : ''}>Đã lưu trữ</option>
+              </select>
+            </div>
+            ${
+              filtered.length
+                ? `
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Tác phẩm</th>
+                      <th>Khối / Thể loại</th>
+                      <th>Trạng thái</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filtered
+                      .map(
+                        (w) => `
+                      <tr>
+                        <td>
+                          <strong>${window.VF.escapeHtml(w.title)}</strong>
+                          <div class="text-sm text-muted">${window.VF.escapeHtml(w.author)} · ${window.VF.escapeHtml(w.curriculumTrack || 'Đọc hiểu')}</div>
+                        </td>
+                        <td>
+                          <span class="badge badge--primary">Văn ${w.gradeLevel}</span>
+                          <div class="text-sm text-muted mt-1">${window.VF.escapeHtml(genreMap.get(Number(w.genreId)) || '—')}</div>
+                        </td>
+                        <td>${window.VF.statusBadge(w.status)}</td>
+                        <td>
+                          <div class="flex-gap">
+                            <button type="button" class="btn btn--sm" data-edit-work="${w.id}">Sửa</button>
+                            <button type="button" class="btn btn--sm" data-open-map="${w.id}">Bản đồ</button>
+                            ${
+                              w.status === 'archived'
+                                ? `<button type="button" class="btn btn--secondary btn--sm" data-restore-work="${w.id}">Khôi phục</button>`
+                                : `<button type="button" class="btn btn--danger btn--sm" data-archive-work="${w.id}">Lưu trữ</button>`
+                            }
+                          </div>
+                        </td>
+                      </tr>
+                    `
+                      )
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>
+            `
+                : '<p class="text-sm text-muted">Không tìm thấy tác phẩm nào khớp điều kiện lọc.</p>'
+            }
+          </section>
+
+          <section class="card card--heritage" aria-labelledby="wmWorkFormTitle">
+            <h2 id="wmWorkFormTitle" class="card__title mb-2">${editing ? 'Chỉnh sửa: ' + window.VF.escapeHtml(editing.title) : 'Biên soạn Tác phẩm mới'}</h2>
+            <form id="workForm" novalidate>
               <div class="form-group">
-                <label class="form-label" for="wfAuthor">Tác giả *</label>
-                <input type="text" id="wfAuthor" name="author" class="form-control" value="${VF.escapeHtml(editing ? editing.author : '')}">
+                <label class="form-label" for="wfTitle">Tên tác phẩm</label>
+                <input id="wfTitle" name="title" class="form-control" type="text" value="${window.VF.escapeHtml(editing ? editing.title : '')}" placeholder="Ví dụ: Chiếc thuyền ngoài xa" required>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="wfAuthor">Tác giả</label>
+                  <input id="wfAuthor" name="author" class="form-control" type="text" value="${window.VF.escapeHtml(editing ? editing.author : '')}" placeholder="Nguyễn Minh Châu" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="wfGenre">Thể loại</label>
+                  <select id="wfGenre" name="genreId" class="form-control">
+                    ${cache.genres
+                      .map(
+                        (g) =>
+                          `<option value="${g.id}" ${editing && Number(editing.genreId) === Number(g.id) ? 'selected' : ''}>${window.VF.escapeHtml(g.name)}</option>`
+                      )
+                      .join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="wfGrade">Khối lớp</label>
+                  <select id="wfGrade" name="gradeLevel" class="form-control">
+                    ${[10, 11, 12]
+                      .map((g) => `<option value="${g}" ${editing && Number(editing.gradeLevel) === g ? 'selected' : ''}>Văn ${g}</option>`)
+                      .join('')}
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="wfTrack">Chuyên đề</label>
+                  <select id="wfTrack" name="curriculumTrack" class="form-control">
+                    ${['Soạn bài', 'Đọc hiểu', 'Nghị luận văn học']
+                      .map((tr) => `<option value="${tr}" ${editing && editing.curriculumTrack === tr ? 'selected' : ''}>${tr}</option>`)
+                      .join('')}
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="wfStatus">Trạng thái</label>
+                  <select id="wfStatus" name="status" class="form-control">
+                    <option value="published" ${!editing || editing.status === 'published' ? 'selected' : ''}>Đã xuất bản</option>
+                    <option value="draft" ${editing && editing.status === 'draft' ? 'selected' : ''}>Bản nháp</option>
+                  </select>
+                </div>
               </div>
               <div class="form-group">
-                <label class="form-label" for="wfGrade">Khối lớp *</label>
-                <select id="wfGrade" name="gradeLevel" class="form-control">
-                  ${[10, 11, 12]
-                    .map((g) => `<option value="${g}" ${Number(editing?.gradeLevel || 12) === g ? 'selected' : ''}>Lớp ${g}</option>`)
+                <label class="form-label" for="wfCover">Ảnh bìa minh họa SVG</label>
+                <select id="wfCover" name="coverImage" class="form-control">
+                  ${GALLERY_ART_OPTIONS.map(
+                    (opt) =>
+                      `<option value="${opt.path}" ${editing && editing.coverImage === opt.path ? 'selected' : ''}>${window.VF.escapeHtml(opt.label)}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="wfTheme">Chủ đề tư tưởng</label>
+                <input id="wfTheme" name="theme" class="form-control" type="text" value="${window.VF.escapeHtml(editing ? editing.theme : '')}" placeholder="Ví dụ: Vẻ đẹp khuất lấp sau hiện thực đời thường" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="wfQuote">Trích dẫn đắt giá (Blockquote)</label>
+                <input id="wfQuote" name="quoteText" class="form-control" type="text" value="${window.VF.escapeHtml(editing && editing.featuredQuote ? editing.featuredQuote.text : '')}" placeholder="Câu văn hoặc đoạn thơ tiêu biểu...">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="wfSummary">Tóm tắt ngắn</label>
+                <textarea id="wfSummary" name="summary" class="form-control" style="min-height:66px;" required>${window.VF.escapeHtml(editing ? editing.summary : '')}</textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="wfContent">Nội dung văn bản đọc</label>
+                <textarea id="wfContent" name="content" class="form-control" style="min-height:110px;" required>${window.VF.escapeHtml(editing ? editing.content : '')}</textarea>
+              </div>
+              <div class="flex-gap">
+                <button type="submit" class="btn btn--primary">${editing ? 'Lưu cập nhật tác phẩm' : 'Tạo tác phẩm mới'}</button>
+                ${editing ? '<button type="button" id="btnCancelWorkEdit" class="btn btn--sm">Hủy sửa</button>' : ''}
+              </div>
+            </form>
+          </section>
+        </div>
+      `;
+
+      document.getElementById('wmSearchInput').addEventListener('input', (e) => {
+        searchKeyword = e.target.value;
+        renderWorksTab(body);
+      });
+      document.getElementById('wmStatusFilter').addEventListener('change', (e) => {
+        statusFilterVal = e.target.value;
+        renderWorksTab(body);
+      });
+      document.getElementById('btnResetWorkForm').addEventListener('click', () => {
+        editingWorkId = null;
+        renderWorksTab(body);
+      });
+      const cancelBtn = document.getElementById('btnCancelWorkEdit');
+      if (cancelBtn) cancelBtn.addEventListener('click', () => { editingWorkId = null; renderWorksTab(body); });
+
+      body.querySelectorAll('[data-edit-work]').forEach((b) =>
+        b.addEventListener('click', () => { editingWorkId = Number(b.dataset.editWork); renderWorksTab(body); })
+      );
+      body.querySelectorAll('[data-open-map]').forEach((b) =>
+        b.addEventListener('click', () => {
+          selectedWorkId = Number(b.dataset.openMap);
+          activeTab = 'map';
+          renderShell();
+        })
+      );
+      body.querySelectorAll('[data-archive-work]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          await window.VF.api.archive('works', Number(b.dataset.archiveWork), 'archived');
+          window.VF.toast('Đã lưu trữ mềm tác phẩm (giữ nguyên dữ liệu liên kết)!', 'success');
+          await loadAll();
+        })
+      );
+      body.querySelectorAll('[data-restore-work]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          await window.VF.api.update('works', Number(b.dataset.restoreWork), { status: 'published' });
+          window.VF.toast('Đã khôi phục tác phẩm sang trạng thái Xuất bản!', 'success');
+          await loadAll();
+        })
+      );
+
+      document.getElementById('workForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const check = window.VF.validateForm(form, [
+          { name: 'title', label: 'Tên tác phẩm', required: true, minLength: 2 },
+          { name: 'author', label: 'Tác giả', required: true, minLength: 2 },
+          { name: 'theme', label: 'Chủ đề tư tưởng', required: true, minLength: 4 },
+          { name: 'summary', label: 'Tóm tắt ngắn', required: true, minLength: 10 },
+          { name: 'content', label: 'Nội dung văn bản', required: true, minLength: 20 },
+        ]);
+        if (!check.valid) return;
+
+        const payload = {
+          genreId: Number(form.elements.genreId.value),
+          topicId: cache.topics[0] ? Number(cache.topics[0].id) : 1,
+          title: check.data.title,
+          author: check.data.author,
+          gradeLevel: Number(form.elements.gradeLevel.value),
+          curriculumTrack: form.elements.curriculumTrack.value,
+          era: editing ? editing.era : 'Văn học Việt Nam THPT',
+          coverImage: form.elements.coverImage.value,
+          featuredQuote: form.elements.quoteText.value.trim()
+            ? { text: form.elements.quoteText.value.trim(), source: `${check.data.author} — ${check.data.title}` }
+            : editing ? editing.featuredQuote : null,
+          summary: check.data.summary,
+          content: check.data.content,
+          theme: check.data.theme,
+          featured: editing ? Boolean(editing.featured) : false,
+          createdBy: user.id,
+          status: form.elements.status.value,
+        };
+
+        if (editingWorkId) {
+          await window.VF.api.update('works', editingWorkId, payload);
+          window.VF.toast('Đã cập nhật tác phẩm thành công!', 'success');
+        } else {
+          const created = await window.VF.api.create('works', payload);
+          selectedWorkId = created.id;
+          window.VF.toast('Đã thêm tác phẩm mới vào kho Ngữ văn!', 'success');
+        }
+        editingWorkId = null;
+        await loadAll();
+      });
+    }
+
+    /* ---------------- TAB 2: BẢN ĐỒ SVG & NHÂN VẬT ---------------- */
+    function renderMapTab(body) {
+      const work = cache.works.find((w) => Number(w.id) === Number(selectedWorkId)) || cache.works[0];
+      const workNodes = cache.nodes.filter((n) => Number(n.workId) === Number(work.id) && n.status !== 'archived');
+      const workChars = cache.characters.filter((c) => Number(c.workId) === Number(work.id) && c.status !== 'archived');
+      const editNode = editingNodeId ? workNodes.find((n) => Number(n.id) === Number(editingNodeId)) : null;
+
+      body.innerHTML = `
+        <div class="filter-bar">
+          <label class="form-label" for="wmMapWorkSel" style="margin:0;">Tác phẩm dựng bản đồ:</label>
+          ${renderWorkSelectorHtml('wmMapWorkSel')}
+          <span class="badge badge--success">${workNodes.length} mắt xích SVG · ${workChars.length} nhân vật</span>
+        </div>
+
+        <div class="split-7-5 mb-3">
+          <section class="card" aria-labelledby="wmMapPreviewTitle">
+            <h2 id="wmMapPreviewTitle" class="card__title mb-2">Xem trước Bản đồ SVG trực tiếp</h2>
+            <div id="wmLiveMapStage"></div>
+            <div id="wmLiveMapDetail" class="mt-2" style="padding-top:12px; border-top:1px solid var(--border-color);"></div>
+          </section>
+
+          <section class="card card--heritage" aria-labelledby="wmNodeFormTitle">
+            <h2 id="wmNodeFormTitle" class="card__title mb-2">${editNode ? 'Sửa mắt xích #' + editNode.id : 'Thêm mắt xích Bản đồ SVG'}</h2>
+            <form id="nodeForm" novalidate>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="nfType">Loại mắt xích</label>
+                  <select id="nfType" name="type" class="form-control">
+                    <option value="character" ${editNode && editNode.type === 'character' ? 'selected' : ''}>👤 Nhân vật</option>
+                    <option value="event" ${!editNode || editNode.type === 'event' ? 'selected' : ''}>📜 Sự kiện</option>
+                    <option value="relation" ${editNode && editNode.type === 'relation' ? 'selected' : ''}>🔗 Mối liên hệ</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nfOrder">Thứ tự mạch truyện</label>
+                  <input id="nfOrder" name="order" class="form-control" type="number" min="1" value="${editNode ? editNode.order : workNodes.length + 1}">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="nfLabel">Nhãn hiển thị trên bản đồ</label>
+                <input id="nfLabel" name="label" class="form-control" type="text" value="${window.VF.escapeHtml(editNode ? editNode.label : '')}" placeholder="Ví dụ: Cuộc gặp gỡ định mệnh" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="nfDetail">Phân tích chi tiết (hiện khi HS nhấp vào nút)</label>
+                <textarea id="nfDetail" name="detail" class="form-control" style="min-height:76px;" required>${window.VF.escapeHtml(editNode ? editNode.detail : '')}</textarea>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="nfX">Tọa độ X (80–600)</label>
+                  <input id="nfX" name="x" class="form-control" type="number" min="60" max="620" value="${editNode ? editNode.x : 340}">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="nfY">Tọa độ Y (60–290)</label>
+                  <input id="nfY" name="y" class="form-control" type="number" min="50" max="300" value="${editNode ? editNode.y : 175}">
+                </div>
+              </div>
+              <div id="relationLinkFields" ${editNode && editNode.type === 'relation' ? '' : 'hidden'}>
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="nfFrom">Nối từ nút</label>
+                    <select id="nfFrom" name="fromNodeId" class="form-control">
+                      ${workNodes.map((n) => `<option value="${n.id}" ${editNode && Number(editNode.fromNodeId) === Number(n.id) ? 'selected' : ''}>${window.VF.escapeHtml(n.label)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="nfTo">Đến nút</label>
+                    <select id="nfTo" name="toNodeId" class="form-control">
+                      ${workNodes.map((n) => `<option value="${n.id}" ${editNode && Number(editNode.toNodeId) === Number(n.id) ? 'selected' : ''}>${window.VF.escapeHtml(n.label)}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="flex-gap">
+                <button type="submit" class="btn btn--primary btn--sm">${editNode ? 'Lưu mắt xích' : '+ Thêm vào bản đồ'}</button>
+                ${editNode ? '<button type="button" id="btnCancelNodeEdit" class="btn btn--sm">Hủy</button>' : ''}
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <div class="grid-2">
+          <section class="card" aria-labelledby="wmNodesTableTitle">
+            <h3 id="wmNodesTableTitle" class="card__title mb-2">Danh sách mắt xích bản đồ (${workNodes.length})</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>#</th><th>Nhãn</th><th>Loại</th><th>Tọa độ</th><th>Thao tác</th></tr></thead>
+                <tbody>
+                  ${workNodes
+                    .map(
+                      (n) => `
+                    <tr>
+                      <td>${n.order || n.id}</td>
+                      <td><strong>${window.VF.escapeHtml(n.label)}</strong></td>
+                      <td><span class="badge badge--neutral">${window.VF.escapeHtml(n.type)}</span></td>
+                      <td>(${n.x}, ${n.y})</td>
+                      <td>
+                        <div class="flex-gap">
+                          <button type="button" class="btn btn--sm" data-edit-node="${n.id}">Sửa</button>
+                          <button type="button" class="btn btn--danger btn--sm" data-arch-node="${n.id}">Lưu trữ</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="wmCharFormTitle">
+            <h3 id="wmCharFormTitle" class="card__title mb-2">Hồ sơ Nhân vật của tác phẩm (${workChars.length})</h3>
+            <form id="charForm" class="mb-2" novalidate>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="cfName">Tên nhân vật</label>
+                  <input id="cfName" name="name" class="form-control" type="text" placeholder="Ví dụ: Thống lí Pá Tra" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="cfRole">Vai trò</label>
+                  <input id="cfRole" name="role" class="form-control" type="text" placeholder="Nhân vật phản diện" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cfRelation">Mối quan hệ chính</label>
+                <input id="cfRelation" name="relation" class="form-control" type="text" placeholder="Cha A Sử, kẻ bắt Mị làm con dâu gạt nợ" required>
+              </div>
+              <button type="submit" class="btn btn--secondary btn--sm">+ Thêm hồ sơ nhân vật</button>
+            </form>
+            ${workChars
+              .map(
+                (c) => `
+              <div class="outline-item flex-between" style="padding:10px 12px;">
+                <div>
+                  <strong>${window.VF.escapeHtml(c.name)}</strong> <span class="badge badge--neutral">${window.VF.escapeHtml(c.role)}</span>
+                  <div class="text-sm text-muted">${window.VF.escapeHtml(c.relation)}</div>
+                </div>
+                <button type="button" class="btn btn--danger btn--sm" data-arch-char="${c.id}">Lưu trữ</button>
+              </div>
+            `
+              )
+              .join('')}
+          </section>
+        </div>
+      `;
+
+      window.VanFlowSvgMap.mountInteractiveMap({
+        stageEl: document.getElementById('wmLiveMapStage'),
+        detailEl: document.getElementById('wmLiveMapDetail'),
+        nodes: workNodes,
+        characters: workChars,
+        workTitle: work.title,
+      });
+
+      document.getElementById('wmMapWorkSel').addEventListener('change', (e) => {
+        selectedWorkId = Number(e.target.value);
+        editingNodeId = null;
+        renderMapTab(body);
+      });
+
+      const nfType = document.getElementById('nfType');
+      const relFields = document.getElementById('relationLinkFields');
+      nfType.addEventListener('change', () => {
+        relFields.hidden = nfType.value !== 'relation';
+      });
+
+      const cancelN = document.getElementById('btnCancelNodeEdit');
+      if (cancelN) cancelN.addEventListener('click', () => { editingNodeId = null; renderMapTab(body); });
+
+      body.querySelectorAll('[data-edit-node]').forEach((b) =>
+        b.addEventListener('click', () => { editingNodeId = Number(b.dataset.editNode); renderMapTab(body); })
+      );
+      body.querySelectorAll('[data-arch-node]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          await window.VF.api.archive('workNodes', Number(b.dataset.archNode), 'archived');
+          window.VF.toast('Đã lưu trữ mắt xích bản đồ!', 'success');
+          await loadAll();
+        })
+      );
+      body.querySelectorAll('[data-arch-char]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          await window.VF.api.archive('characters', Number(b.dataset.archChar), 'archived');
+          window.VF.toast('Đã lưu trữ hồ sơ nhân vật!', 'success');
+          await loadAll();
+        })
+      );
+
+      document.getElementById('nodeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const isRel = form.elements.type.value === 'relation';
+        const check = window.VF.validateForm(form, [
+          { name: 'label', label: 'Nhãn mắt xích', required: true, minLength: 2 },
+          { name: 'detail', label: 'Phân tích chi tiết', required: true, minLength: 8 },
+          { name: 'x', label: 'Tọa độ X', required: true, min: 60, max: 620 },
+          { name: 'y', label: 'Tọa độ Y', required: true, min: 50, max: 300 },
+        ]);
+        if (!check.valid) return;
+
+        if (isRel && form.elements.fromNodeId && form.elements.toNodeId) {
+          if (form.elements.fromNodeId.value === form.elements.toNodeId.value) {
+            window.VF.showFieldError(form.elements.toNodeId, 'Quan hệ không được nối một nút về chính nó.');
+            return;
+          }
+        }
+
+        const payload = {
+          workId: Number(work.id),
+          type: form.elements.type.value,
+          label: check.data.label,
+          detail: check.data.detail,
+          order: Number(form.elements.order.value) || workNodes.length + 1,
+          x: Number(check.data.x),
+          y: Number(check.data.y),
+          fromNodeId: isRel && form.elements.fromNodeId ? Number(form.elements.fromNodeId.value) : undefined,
+          toNodeId: isRel && form.elements.toNodeId ? Number(form.elements.toNodeId.value) : undefined,
+          status: 'active',
+        };
+
+        if (editingNodeId) {
+          await window.VF.api.update('workNodes', editingNodeId, payload);
+          window.VF.toast('Đã cập nhật mắt xích trên Bản đồ SVG!', 'success');
+        } else {
+          await window.VF.api.create('workNodes', payload);
+          window.VF.toast('Đã thêm mắt xích mới lên Bản đồ SVG!', 'success');
+        }
+        editingNodeId = null;
+        await loadAll();
+      });
+
+      document.getElementById('charForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const check = window.VF.validateForm(form, [
+          {
+            name: 'name',
+            label: 'Tên nhân vật',
+            required: true,
+            minLength: 2,
+            custom: (val) =>
+              workChars.some((c) => c.name.toLowerCase() === val.toLowerCase())
+                ? 'Nhân vật này đã tồn tại trong tác phẩm.'
+                : '',
+          },
+          { name: 'role', label: 'Vai trò', required: true, minLength: 2 },
+          { name: 'relation', label: 'Mối quan hệ', required: true, minLength: 4 },
+        ]);
+        if (!check.valid) return;
+
+        await window.VF.api.create('characters', {
+          workId: Number(work.id),
+          name: check.data.name,
+          role: check.data.role,
+          traits: ['Nhân vật tiêu biểu'],
+          relation: check.data.relation,
+          detail: check.data.relation,
+          quote: '',
+          status: 'active',
+        });
+        window.VF.toast(`Đã thêm hồ sơ nhân vật "${check.data.name}"!`, 'success');
+        await loadAll();
+      });
+    }
+
+    /* ---------------- TAB 3: BỘ SƯU TẬP MINH HỌA GALLERY ---------------- */
+    function renderGalleryTab(body) {
+      const work = cache.works.find((w) => Number(w.id) === Number(selectedWorkId)) || cache.works[0];
+      const items = cache.gallery.filter((g) => Number(g.workId) === Number(work.id) && g.status !== 'archived');
+
+      body.innerHTML = `
+        <div class="filter-bar">
+          <label class="form-label" for="wmGalWorkSel" style="margin:0;">Tác phẩm:</label>
+          ${renderWorkSelectorHtml('wmGalWorkSel')}
+          <span class="badge badge--primary">${items.length} tranh minh họa</span>
+        </div>
+
+        <div class="split-7-5">
+          <section class="card" aria-labelledby="wmGalListTitle">
+            <h2 id="wmGalListTitle" class="card__title mb-2">Tranh minh họa của "${window.VF.escapeHtml(work.title)}"</h2>
+            <div id="wmGalGrid"></div>
+          </section>
+
+          <section class="card card--heritage" aria-labelledby="wmGalFormTitle">
+            <h2 id="wmGalFormTitle" class="card__title mb-2">Thêm tranh minh họa vào Gallery</h2>
+            <form id="galleryForm" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="gfTitle">Tiêu đề tranh</label>
+                <input id="gfTitle" name="title" class="form-control" type="text" placeholder="Ví dụ: Tiếng sáo gọi bạn đêm xuân" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gfCat">Phân loại</label>
+                <select id="gfCat" name="category" class="form-control">
+                  <option value="Không gian nghệ thuật">Không gian nghệ thuật</option>
+                  <option value="Chi tiết đắt giá">Chi tiết đắt giá</option>
+                  <option value="Bối cảnh lịch sử">Bối cảnh lịch sử</option>
+                  <option value="Biểu tượng văn học">Biểu tượng văn học</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gfImg">Chọn tệp minh họa SVG có sẵn</label>
+                <select id="gfImg" name="image" class="form-control">
+                  ${GALLERY_ART_OPTIONS.map((o) => `<option value="${o.path}">${window.VF.escapeHtml(o.label)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gfCap">Chú thích phân tích nghệ thuật</label>
+                <textarea id="gfCap" name="caption" class="form-control" style="min-height:80px;" required></textarea>
+              </div>
+              <button type="submit" class="btn btn--primary btn--sm">+ Thêm vào bộ sưu tập</button>
+            </form>
+          </section>
+        </div>
+      `;
+
+      window.VF.renderGalleryGrid(document.getElementById('wmGalGrid'), items);
+
+      document.getElementById('wmGalWorkSel').addEventListener('change', (e) => {
+        selectedWorkId = Number(e.target.value);
+        renderGalleryTab(body);
+      });
+
+      document.getElementById('galleryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const check = window.VF.validateForm(form, [
+          { name: 'title', label: 'Tiêu đề tranh', required: true, minLength: 4 },
+          { name: 'caption', label: 'Chú thích phân tích', required: true, minLength: 10 },
+        ]);
+        if (!check.valid) return;
+
+        await window.VF.api.create('galleryItems', {
+          workId: Number(work.id),
+          title: check.data.title,
+          category: form.elements.category.value,
+          image: form.elements.image.value,
+          caption: check.data.caption,
+          order: items.length + 1,
+          status: 'active',
+        });
+        window.VF.toast('Đã bổ sung tranh minh họa mới!', 'success');
+        await loadAll();
+      });
+    }
+
+    /* ---------------- TAB 4: NGÂN HÀNG CÂU HỎI QUIZ ---------------- */
+    function renderQuizTab(body) {
+      const work = cache.works.find((w) => Number(w.id) === Number(selectedWorkId)) || cache.works[0];
+      const qList = cache.quizzes.filter((q) => Number(q.workId) === Number(work.id) && q.status !== 'archived');
+      const editQ = editingQuizId ? qList.find((q) => Number(q.id) === Number(editingQuizId)) : null;
+
+      body.innerHTML = `
+        <div class="filter-bar">
+          <label class="form-label" for="wmQuizWorkSel" style="margin:0;">Tác phẩm:</label>
+          ${renderWorkSelectorHtml('wmQuizWorkSel')}
+          <span class="badge badge--success">${qList.length} câu hỏi Quiz</span>
+        </div>
+
+        <div class="split-7-5">
+          <section class="card" aria-labelledby="wmQuizListTitle">
+            <h2 id="wmQuizListTitle" class="card__title mb-2">Ngân hàng câu hỏi của "${window.VF.escapeHtml(work.title)}"</h2>
+            ${
+              qList.length
+                ? qList
+                    .map(
+                      (q, idx) => `
+                  <article class="outline-item">
+                    <div class="flex-between mb-2">
+                      <strong>Câu ${idx + 1}: ${window.VF.escapeHtml(q.question)}</strong>
+                      <div class="flex-gap">
+                        <button type="button" class="btn btn--sm" data-edit-quiz="${q.id}">Sửa</button>
+                        <button type="button" class="btn btn--danger btn--sm" data-arch-quiz="${q.id}">Lưu trữ</button>
+                      </div>
+                    </div>
+                    <p class="text-sm" style="margin:0 0 4px;">
+                      <strong>Đáp án đúng:</strong> ${window.VF.escapeHtml((q.options || [])[q.correctIndex] || '')}
+                    </p>
+                    <p class="text-sm text-muted" style="margin:0;"><strong>Giải thích:</strong> ${window.VF.escapeHtml(q.explanation)}</p>
+                  </article>
+                `
+                    )
+                    .join('')
+                : '<p class="text-sm text-muted">Tác phẩm này chưa có câu hỏi Quiz nào.</p>'
+            }
+          </section>
+
+          <section class="card card--heritage" aria-labelledby="wmQuizFormTitle">
+            <h2 id="wmQuizFormTitle" class="card__title mb-2">${editQ ? 'Chỉnh sửa câu hỏi #' + editQ.id : 'Soạn câu hỏi Quiz mới'}</h2>
+            <form id="quizForm" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="qfQuestion">Nội dung câu hỏi</label>
+                <textarea id="qfQuestion" name="question" class="form-control" style="min-height:70px;" required>${window.VF.escapeHtml(editQ ? editQ.question : '')}</textarea>
+              </div>
+              ${[0, 1, 2, 3]
+                .map(
+                  (i) => `
+                <div class="form-group">
+                  <label class="form-label" for="qfOpt${i}">Phương án ${['A', 'B', 'C', 'D'][i]}</label>
+                  <input id="qfOpt${i}" name="opt${i}" class="form-control" type="text" value="${window.VF.escapeHtml(editQ && editQ.options ? editQ.options[i] || '' : '')}" required>
+                </div>
+              `
+                )
+                .join('')}
+              <div class="form-group">
+                <label class="form-label" for="qfCorrect">Đáp án đúng</label>
+                <select id="qfCorrect" name="correctIndex" class="form-control">
+                  ${[0, 1, 2, 3]
+                    .map(
+                      (i) =>
+                        `<option value="${i}" ${editQ && Number(editQ.correctIndex) === i ? 'selected' : ''}>Phương án ${['A', 'B', 'C', 'D'][i]}</option>`
+                    )
                     .join('')}
                 </select>
               </div>
-            </div>
-            <div class="grid-2">
               <div class="form-group">
-                <label class="form-label" for="wfGenre">Thể loại *</label>
-                <select id="wfGenre" name="genreId" class="form-control">
-                  ${genres.map((g) => `<option value="${g.id}" ${Number(editing?.genreId) === Number(g.id) ? 'selected' : ''}>${VF.escapeHtml(g.name)}</option>`).join('')}
-                </select>
+                <label class="form-label" for="qfHint">Gợi ý tư duy (hiện trước khi chọn)</label>
+                <input id="qfHint" name="hint" class="form-control" type="text" value="${window.VF.escapeHtml(editQ ? editQ.hint : '')}" required>
               </div>
               <div class="form-group">
-                <label class="form-label" for="wfStatus">Trạng thái xuất bản</label>
-                <select id="wfStatus" name="status" class="form-control">
-                  <option value="published" ${editing?.status === 'published' ? 'selected' : ''}>Đã xuất bản (HS xem được)</option>
-                  <option value="draft" ${editing?.status === 'draft' ? 'selected' : ''}>Bản nháp</option>
-                </select>
+                <label class="form-label" for="qfExpl">Giải thích &amp; Liên hệ tác phẩm</label>
+                <textarea id="qfExpl" name="explanation" class="form-control" style="min-height:70px;" required>${window.VF.escapeHtml(editQ ? editQ.explanation : '')}</textarea>
               </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="wfTheme">Chủ đề tư tưởng trọng tâm *</label>
-              <input type="text" id="wfTheme" name="theme" class="form-control" value="${VF.escapeHtml(editing ? editing.theme : '')}">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="wfSummary">Tóm tắt ngắn *</label>
-              <textarea id="wfSummary" name="summary" class="form-control" rows="2" style="min-height:66px;">${VF.escapeHtml(editing ? editing.summary || '' : '')}</textarea>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="wfContent">Văn bản / Trích đoạn trọng tâm *</label>
-              <textarea id="wfContent" name="content" class="form-control" rows="5">${VF.escapeHtml(editing ? editing.content : '')}</textarea>
-            </div>
-            <button type="submit" class="btn btn--primary" style="width:100%;">
-              ${editing ? '💾 Cập nhật tác phẩm' : '＋ Tạo tác phẩm mới'}
-            </button>
-          </form>
-        </aside>
-      </div>
-    `;
-
-    document.getElementById('wSearch').addEventListener('input', (e) => {
-      searchKeyword = e.target.value;
-      renderWorksTab();
-    });
-    document.getElementById('wStatusFilter').addEventListener('change', (e) => {
-      filterStatus = e.target.value;
-      renderWorksTab();
-    });
-
-    const cancelBtn = document.getElementById('cancelEditWorkBtn');
-    if (cancelBtn) {
-      cancelBtn.addEventListener('click', () => {
-        editingWorkId = null;
-        renderWorksTab();
-      });
-    }
-
-    host.querySelectorAll('[data-editwork]').forEach((b) =>
-      b.addEventListener('click', () => {
-        editingWorkId = Number(b.dataset.editwork);
-        renderWorksTab();
-      })
-    );
-    host.querySelectorAll('[data-openmap]').forEach((b) =>
-      b.addEventListener('click', () => {
-        selectedWorkIdForMap = Number(b.dataset.openmap);
-        activeTab = 'nodes';
-        tabBtns.forEach((tb) => tb.classList.toggle('is-active', tb.dataset.mgtab === 'nodes'));
-        renderNodesTab();
-      })
-    );
-    host.querySelectorAll('[data-archivework]').forEach((b) =>
-      b.addEventListener('click', async () => {
-        const id = Number(b.dataset.archivework);
-        const updated = await VanFlowAPI.archive('works', id, 'archived');
-        works = works.map((w) => (Number(w.id) === id ? updated : w));
-        VF.toast('Đã chuyển tác phẩm vào Kho lưu trữ (giữ nguyên lịch sử bài làm của học sinh).', 'success');
-        renderWorksTab();
-      })
-    );
-    host.querySelectorAll('[data-restorework]').forEach((b) =>
-      b.addEventListener('click', async () => {
-        const id = Number(b.dataset.restorework);
-        const updated = await VanFlowAPI.update('works', id, { status: 'published' });
-        works = works.map((w) => (Number(w.id) === id ? updated : w));
-        VF.toast('Đã khôi phục và xuất bản lại tác phẩm!', 'success');
-        renderWorksTab();
-      })
-    );
-    host.querySelectorAll('[data-delwork]').forEach((b) =>
-      b.addEventListener('click', async () => {
-        const id = Number(b.dataset.delwork);
-        await VanFlowAPI.remove('works', id);
-        works = works.filter((w) => Number(w.id) !== id);
-        VF.toast('Đã xóa bản nháp tác phẩm.');
-        renderWorksTab();
-      })
-    );
-
-    document.getElementById('workForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const check = VF.validateForm(form, [
-        { name: 'title', label: 'Tên tác phẩm', required: true, minLength: 2 },
-        { name: 'author', label: 'Tác giả', required: true, minLength: 2 },
-        { name: 'theme', label: 'Chủ đề tư tưởng', required: true, minLength: 5 },
-        { name: 'summary', label: 'Tóm tắt ngắn', required: true, minLength: 15 },
-        { name: 'content', label: 'Nội dung trích đoạn', required: true, minLength: 30 },
-      ]);
-      if (!check.valid) return;
-
-      const payload = {
-        title: check.data.title,
-        author: check.data.author,
-        gradeLevel: Number(form.elements.gradeLevel.value),
-        genreId: Number(form.elements.genreId.value),
-        topicId: topics[0] ? topics[0].id : 1,
-        theme: check.data.theme,
-        summary: check.data.summary,
-        content: check.data.content,
-        status: form.elements.status.value,
-        featured: true,
-        createdBy: currentUser.id,
-      };
-
-      if (editing) {
-        const updated = await VanFlowAPI.update('works', editing.id, payload);
-        works = works.map((w) => (Number(w.id) === Number(editing.id) ? updated : w));
-        editingWorkId = null;
-        VF.toast('Đã cập nhật thông tin tác phẩm!', 'success');
-      } else {
-        const created = await VanFlowAPI.create('works', payload);
-        works.unshift(created);
-        VF.toast('Đã tạo tác phẩm mới thành công!', 'success');
-      }
-      renderWorksTab();
-    });
-  }
-
-  /* ---------------- TAB 2: DỰNG BẢN ĐỒ NHÂN VẬT & SỰ KIỆN (workNodes) ---------------- */
-  function renderNodesTab() {
-    const work = works.find((w) => Number(w.id) === Number(selectedWorkIdForMap)) || works[0];
-    if (!work) {
-      VF.renderEmpty(host, 'Chưa có tác phẩm', 'Hãy thêm tác phẩm ở Tab 1 trước khi dựng bản đồ.');
-      return;
-    }
-    const workNodes = nodes.filter((n) => Number(n.workId) === Number(work.id) && n.status !== 'archived');
-    const editingNode = workNodes.find((n) => Number(n.id) === Number(editingNodeId)) || null;
-
-    host.innerHTML = `
-      <div class="filter-bar">
-        <label for="mapWorkPicker" class="form-label" style="margin:0;">Đang dựng sơ đồ cho tác phẩm:</label>
-        <select id="mapWorkPicker" class="form-control">
-          ${works.map((w) => `<option value="${w.id}" ${Number(w.id) === Number(work.id) ? 'selected' : ''}>${VF.escapeHtml(w.title)} (${VF.escapeHtml(w.author)})</option>`).join('')}
-        </select>
-      </div>
-
-      <div class="split-7-5">
-        <section class="card">
-          <h2 class="card__title mb-2">Xem trước Sơ đồ SVG &amp; Danh sách Mắt xích (${workNodes.length})</h2>
-          <div class="svg-map-stage mb-3">
-            <svg id="builderPreviewSvg" viewBox="0 0 660 280"></svg>
-          </div>
-
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Loại mắt xích</th>
-                  <th>Nhãn hiển thị</th>
-                  <th>Phân tích chi tiết</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${workNodes
-                  .map(
-                    (n) => `
-                  <tr>
-                    <td><span class="badge ${n.type === 'character' ? 'badge--primary' : n.type === 'event' ? 'badge--warning' : 'badge--neutral'}">${VF.escapeHtml(n.type)}</span></td>
-                    <td><strong>${VF.escapeHtml(n.label)}</strong></td>
-                    <td class="text-sm">${VF.escapeHtml(n.detail)}</td>
-                    <td>
-                      <div class="flex-gap">
-                        <button type="button" class="btn btn--sm" data-editnode="${n.id}">Sửa</button>
-                        <button type="button" class="btn btn--sm btn--danger" data-archivenode="${n.id}">Lưu trữ</button>
-                      </div>
-                    </td>
-                  </tr>`
-                  )
-                  .join('')}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <aside class="card">
-          <div class="flex-between mb-2">
-            <h2 class="card__title">${editingNode ? 'Sửa mắt xích sơ đồ' : 'Thêm mắt xích mới'}</h2>
-            ${editingNode ? '<button type="button" id="cancelNodeBtn" class="btn btn--sm">Hủy</button>' : ''}
-          </div>
-          <form id="nodeForm" novalidate>
-            <div class="form-group">
-              <label class="form-label" for="nfType">Loại mắt xích *</label>
-              <select id="nfType" name="type" class="form-control">
-                <option value="character" ${editingNode?.type === 'character' ? 'selected' : ''}>Nhân vật (Hình tròn)</option>
-                <option value="event" ${editingNode?.type === 'event' ? 'selected' : ''}>Sự kiện chính (Thẻ chữ nhật)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="nfLabel">Tên nhân vật / Sự kiện *</label>
-              <input type="text" id="nfLabel" name="label" class="form-control" value="${VF.escapeHtml(editingNode?.label || '')}" placeholder="Ví dụ: Đêm tình mùa xuân">
-            </div>
-            <div class="grid-2">
-              <div class="form-group">
-                <label class="form-label" for="nfX">Tọa độ ngang X (80–580)</label>
-                <input type="number" id="nfX" name="x" class="form-control" value="${editingNode?.x || 220}" min="60" max="600">
+              <div class="flex-gap">
+                <button type="submit" class="btn btn--primary btn--sm">${editQ ? 'Lưu câu hỏi' : '+ Thêm câu hỏi Quiz'}</button>
+                ${editQ ? '<button type="button" id="btnCancelQuizEdit" class="btn btn--sm">Hủy</button>' : ''}
               </div>
-              <div class="form-group">
-                <label class="form-label" for="nfY">Tọa độ dọc Y (60–240)</label>
-                <input type="number" id="nfY" name="y" class="form-control" value="${editingNode?.y || 140}" min="45" max="245">
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="nfDetail">Nội dung phân tích hiển thị cho Học sinh *</label>
-              <textarea id="nfDetail" name="detail" class="form-control" rows="4">${VF.escapeHtml(editingNode?.detail || '')}</textarea>
-            </div>
-            <button type="submit" class="btn btn--primary" style="width:100%;">
-              ${editingNode ? '💾 Lưu cập nhật mắt xích' : '＋ Thêm vào sơ đồ'}
-            </button>
-          </form>
-        </aside>
-      </div>
-    `;
+            </form>
+          </section>
+        </div>
+      `;
 
-    drawMiniPreviewSvg(workNodes);
-
-    document.getElementById('mapWorkPicker').addEventListener('change', (e) => {
-      selectedWorkIdForMap = Number(e.target.value);
-      editingNodeId = null;
-      renderNodesTab();
-    });
-
-    const cancelBtn = document.getElementById('cancelNodeBtn');
-    if (cancelBtn) {
-      cancelBtn.addEventListener('click', () => {
-        editingNodeId = null;
-        renderNodesTab();
-      });
-    }
-
-    host.querySelectorAll('[data-editnode]').forEach((b) =>
-      b.addEventListener('click', () => {
-        editingNodeId = Number(b.dataset.editnode);
-        renderNodesTab();
-      })
-    );
-    host.querySelectorAll('[data-archivenode]').forEach((b) =>
-      b.addEventListener('click', async () => {
-        const id = Number(b.dataset.archivenode);
-        const updated = await VanFlowAPI.archive('workNodes', id, 'archived');
-        nodes = nodes.map((n) => (Number(n.id) === id ? updated : n));
-        VF.toast('Đã lưu trữ mắt xích khỏi sơ đồ.');
-        renderNodesTab();
-      })
-    );
-
-    document.getElementById('nodeForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const check = VF.validateForm(form, [
-        {
-          name: 'label',
-          label: 'Tên mắt xích',
-          required: true,
-          minLength: 2,
-          custom: (val) => {
-            const dup = workNodes.some(
-              (n) => n.label.toLowerCase() === val.toLowerCase() && (!editingNode || Number(n.id) !== Number(editingNode.id))
-            );
-            return dup ? 'Tên mắt xích này đã tồn tại trong sơ đồ tác phẩm.' : '';
-          },
-        },
-        { name: 'x', label: 'Tọa độ X', required: true, min: 60, max: 600 },
-        { name: 'y', label: 'Tọa độ Y', required: true, min: 45, max: 245 },
-        { name: 'detail', label: 'Nội dung phân tích', required: true, minLength: 10 },
-      ]);
-      if (!check.valid) return;
-
-      const payload = {
-        workId: work.id,
-        type: form.elements.type.value,
-        label: check.data.label,
-        detail: check.data.detail,
-        x: Number(check.data.x),
-        y: Number(check.data.y),
-        order: workNodes.length + 1,
-        status: 'active',
-      };
-
-      if (editingNode) {
-        const updated = await VanFlowAPI.update('workNodes', editingNode.id, payload);
-        nodes = nodes.map((n) => (Number(n.id) === Number(editingNode.id) ? updated : n));
-        editingNodeId = null;
-        VF.toast('Đã cập nhật mắt xích sơ đồ!', 'success');
-      } else {
-        const created = await VanFlowAPI.create('workNodes', payload);
-        nodes.push(created);
-        VF.toast('Đã thêm mắt xích mới vào bản đồ!', 'success');
-      }
-      renderNodesTab();
-    });
-  }
-
-  function drawMiniPreviewSvg(workNodes) {
-    const svg = document.getElementById('builderPreviewSvg');
-    if (!svg) return;
-    const NS = 'http://www.w3.org/2000/svg';
-    const make = (tag, attrs) => {
-      const n = document.createElementNS(NS, tag);
-      Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
-      return n;
-    };
-    const visual = workNodes.filter((n) => n.type !== 'relation');
-    visual.forEach((n, i) => {
-      const px = n.x || 120 + (i % 3) * 190;
-      const py = n.y || 90 + Math.floor(i / 3) * 110;
-      if (i > 0) {
-        const prev = visual[i - 1];
-        const ax = prev.x || 120 + ((i - 1) % 3) * 190;
-        const ay = prev.y || 90 + Math.floor((i - 1) / 3) * 110;
-        svg.appendChild(make('line', { x1: ax, y1: ay, x2: px, y2: py, stroke: '#94a3b8', 'stroke-width': '2', 'stroke-dasharray': '4 4' }));
-      }
-      if (n.type === 'character') {
-        svg.appendChild(make('circle', { cx: px, cy: py, r: 30, fill: '#fff', stroke: '#0f766e', 'stroke-width': '3' }));
-      } else {
-        svg.appendChild(make('rect', { x: px - 68, y: py - 20, width: 136, height: 40, rx: 8, fill: '#fef3c7', stroke: '#b45309', 'stroke-width': '2' }));
-      }
-      const txt = make('text', { x: px, y: py + 4, 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '600', fill: '#1e293b' });
-      txt.textContent = n.label.length > 18 ? n.label.slice(0, 17) + '…' : n.label;
-      svg.appendChild(txt);
-    });
-  }
-
-  /* ---------------- TAB 3: NGÂN HÀNG CÂU HỎI QUIZ ÔN TẬP ---------------- */
-  function renderQuizTab() {
-    const activeQs = quizQuestions.filter((q) => q.status !== 'archived');
-    const editingQ = activeQs.find((q) => Number(q.id) === Number(editingQuizId)) || null;
-    const workMap = Object.fromEntries(works.map((w) => [w.id, w.title]));
-
-    host.innerHTML = `
-      <div class="split-7-5">
-        <section class="card">
-          <h2 class="card__title mb-2">Ngân hàng Câu hỏi Quiz (${activeQs.length})</h2>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Tác phẩm</th>
-                  <th>Câu hỏi &amp; Đáp án đúng</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${activeQs
-                  .map(
-                    (q) => `
-                  <tr>
-                    <td><span class="badge badge--primary">${VF.escapeHtml(workMap[q.workId] || '—')}</span></td>
-                    <td>
-                      <strong>${VF.escapeHtml(q.question)}</strong>
-                      <div class="text-sm text-muted">Đáp án đúng: ${VF.escapeHtml((q.options || [])[q.correctIndex] || '')}</div>
-                    </td>
-                    <td>
-                      <div class="flex-gap">
-                        <button type="button" class="btn btn--sm" data-editq="${q.id}">Sửa</button>
-                        <button type="button" class="btn btn--sm btn--danger" data-archiveq="${q.id}">Lưu trữ</button>
-                      </div>
-                    </td>
-                  </tr>`
-                  )
-                  .join('')}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <aside class="card">
-          <div class="flex-between mb-2">
-            <h2 class="card__title">${editingQ ? 'Chỉnh sửa câu hỏi' : 'Thêm câu hỏi đố nhanh'}</h2>
-            ${editingQ ? '<button type="button" id="cancelQBtn" class="btn btn--sm">Hủy</button>' : ''}
-          </div>
-          <form id="quizManageForm" novalidate>
-            <div class="form-group">
-              <label class="form-label" for="qfWork">Thuộc tác phẩm *</label>
-              <select id="qfWork" name="workId" class="form-control">
-                ${works.map((w) => `<option value="${w.id}" ${Number(editingQ?.workId) === Number(w.id) ? 'selected' : ''}>${VF.escapeHtml(w.title)}</option>`).join('')}
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="qfQuestion">Nội dung câu hỏi *</label>
-              <textarea id="qfQuestion" name="question" class="form-control" rows="2" style="min-height:64px;">${VF.escapeHtml(editingQ?.question || '')}</textarea>
-            </div>
-            <div class="grid-2">
-              <div class="form-group"><label class="form-label">Phương án A *</label><input name="opt0" class="form-control" value="${VF.escapeHtml(editingQ?.options?.[0] || '')}"></div>
-              <div class="form-group"><label class="form-label">Phương án B *</label><input name="opt1" class="form-control" value="${VF.escapeHtml(editingQ?.options?.[1] || '')}"></div>
-              <div class="form-group"><label class="form-label">Phương án C *</label><input name="opt2" class="form-control" value="${VF.escapeHtml(editingQ?.options?.[2] || '')}"></div>
-              <div class="form-group"><label class="form-label">Phương án D *</label><input name="opt3" class="form-control" value="${VF.escapeHtml(editingQ?.options?.[3] || '')}"></div>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="qfCorrect">Đáp án đúng *</label>
-              <select id="qfCorrect" name="correctIndex" class="form-control">
-                ${['A', 'B', 'C', 'D'].map((ch, idx) => `<option value="${idx}" ${Number(editingQ?.correctIndex || 0) === idx ? 'selected' : ''}>Phương án ${ch}</option>`).join('')}
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="qfHint">Gợi ý mở đường trước khi chọn *</label>
-              <input id="qfHint" name="hint" class="form-control" value="${VF.escapeHtml(editingQ?.hint || '')}">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="qfExplain">Giải thích liên hệ tác phẩm *</label>
-              <textarea id="qfExplain" name="explanation" class="form-control" rows="2" style="min-height:64px;">${VF.escapeHtml(editingQ?.explanation || '')}</textarea>
-            </div>
-            <button type="submit" class="btn btn--primary" style="width:100%;">
-              ${editingQ ? '💾 Cập nhật câu hỏi' : '＋ Thêm câu hỏi Quiz'}
-            </button>
-          </form>
-        </aside>
-      </div>
-    `;
-
-    const cancelQBtn = document.getElementById('cancelQBtn');
-    if (cancelQBtn) {
-      cancelQBtn.addEventListener('click', () => {
+      document.getElementById('wmQuizWorkSel').addEventListener('change', (e) => {
+        selectedWorkId = Number(e.target.value);
         editingQuizId = null;
-        renderQuizTab();
+        renderQuizTab(body);
+      });
+      const cancelQ = document.getElementById('btnCancelQuizEdit');
+      if (cancelQ) cancelQ.addEventListener('click', () => { editingQuizId = null; renderQuizTab(body); });
+
+      body.querySelectorAll('[data-edit-quiz]').forEach((b) =>
+        b.addEventListener('click', () => { editingQuizId = Number(b.dataset.editQuiz); renderQuizTab(body); })
+      );
+      body.querySelectorAll('[data-arch-quiz]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          await window.VF.api.archive('quizQuestions', Number(b.dataset.archQuiz), 'archived');
+          window.VF.toast('Đã lưu trữ câu hỏi Quiz!', 'success');
+          await loadAll();
+        })
+      );
+
+      document.getElementById('quizForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const check = window.VF.validateForm(form, [
+          { name: 'question', label: 'Câu hỏi', required: true, minLength: 8 },
+          { name: 'opt0', label: 'Phương án A', required: true },
+          { name: 'opt1', label: 'Phương án B', required: true },
+          { name: 'opt2', label: 'Phương án C', required: true },
+          { name: 'opt3', label: 'Phương án D', required: true },
+          { name: 'hint', label: 'Gợi ý tư duy', required: true, minLength: 5 },
+          { name: 'explanation', label: 'Giải thích phân tích', required: true, minLength: 8 },
+        ]);
+        if (!check.valid) return;
+
+        const payload = {
+          workId: Number(work.id),
+          question: check.data.question,
+          options: [check.data.opt0, check.data.opt1, check.data.opt2, check.data.opt3],
+          correctIndex: Number(form.elements.correctIndex.value),
+          hint: check.data.hint,
+          explanation: check.data.explanation,
+          status: 'active',
+        };
+
+        if (editingQuizId) {
+          await window.VF.api.update('quizQuestions', editingQuizId, payload);
+          window.VF.toast('Đã cập nhật câu hỏi Quiz!', 'success');
+        } else {
+          await window.VF.api.create('quizQuestions', payload);
+          window.VF.toast('Đã thêm câu hỏi Quiz mới!', 'success');
+        }
+        editingQuizId = null;
+        await loadAll();
       });
     }
 
-    host.querySelectorAll('[data-editq]').forEach((b) =>
-      b.addEventListener('click', () => {
-        editingQuizId = Number(b.dataset.editq);
-        renderQuizTab();
-      })
-    );
-    host.querySelectorAll('[data-archiveq]').forEach((b) =>
-      b.addEventListener('click', async () => {
-        const id = Number(b.dataset.archiveq);
-        const updated = await VanFlowAPI.archive('quizQuestions', id, 'archived');
-        quizQuestions = quizQuestions.map((q) => (Number(q.id) === id ? updated : q));
-        VF.toast('Đã lưu trữ câu hỏi ôn tập.');
-        renderQuizTab();
-      })
-    );
-
-    document.getElementById('quizManageForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const check = VF.validateForm(form, [
-        { name: 'question', label: 'Nội dung câu hỏi', required: true, minLength: 10 },
-        { name: 'opt0', label: 'Phương án A', required: true },
-        { name: 'opt1', label: 'Phương án B', required: true },
-        { name: 'opt2', label: 'Phương án C', required: true },
-        { name: 'opt3', label: 'Phương án D', required: true },
-        { name: 'hint', label: 'Gợi ý mở đường', required: true, minLength: 8 },
-        { name: 'explanation', label: 'Giải thích liên hệ tác phẩm', required: true, minLength: 12 },
-      ]);
-      if (!check.valid) return;
-
-      const payload = {
-        workId: Number(form.elements.workId.value),
-        question: check.data.question,
-        options: [check.data.opt0, check.data.opt1, check.data.opt2, check.data.opt3],
-        correctIndex: Number(form.elements.correctIndex.value),
-        hint: check.data.hint,
-        explanation: check.data.explanation,
-        status: 'active',
-      };
-
-      if (editingQ) {
-        const updated = await VanFlowAPI.update('quizQuestions', editingQ.id, payload);
-        quizQuestions = quizQuestions.map((q) => (Number(q.id) === Number(editingQ.id) ? updated : q));
-        editingQuizId = null;
-        VF.toast('Đã cập nhật câu hỏi Quiz!', 'success');
-      } else {
-        const created = await VanFlowAPI.create('quizQuestions', payload);
-        quizQuestions.push(created);
-        VF.toast('Đã thêm câu hỏi Quiz mới!', 'success');
-      }
-      renderQuizTab();
-    });
-  }
-
-  VF.initRoleLayout({
-    pageKey: 'teacher-work-manage',
-    allowedRoles: ['teacher'],
-    title: 'Quản lý Tác phẩm & Bản đồ Học liệu',
-    subtitle: 'Soạn thảo văn bản, trực quan hóa bản đồ nhân vật/sự kiện và ngân hàng câu hỏi ôn tập',
-  }).then((user) => {
-    if (!user) return;
-    currentUser = user;
-    loadAllData();
+    await loadAll();
   });
-})();
+})(window, document);

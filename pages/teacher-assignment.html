@@ -3,26 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Giao & Theo dõi Bài tập viết — VănFlow</title>
+  <meta name="description" content="Giao đề bài nghị luận văn học cho lớp, thiết lập hạn nộp, số từ tối thiểu, theo dõi tiến độ nộp bài và đóng/hủy đề mềm trên VănFlow.">
+  <title>Giao &amp; Theo dõi bài viết — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
   <div class="app-layout">
-    <aside id="appSidebar" class="sidebar"></aside>
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng Giáo viên"></aside>
+
     <div class="app-main-wrap">
       <header id="appTopbar" class="topbar"></header>
+
       <main id="mainContent" class="app-content">
-        <div id="assignmentHost"></div>
+        <div class="split-7-5">
+          <section class="card vf-reveal" aria-labelledby="taListHeading">
+            <div class="card__header">
+              <h2 id="taListHeading" class="card__title">Danh sách đề viết đã giao</h2>
+              <label class="sr-only" for="taStatusFilter">Lọc trạng thái đề viết</label>
+              <select id="taStatusFilter" class="util-select">
+                <option value="all">Mọi trạng thái</option>
+                <option value="open">Đang mở nộp</option>
+                <option value="closed">Đã đóng đề</option>
+                <option value="cancelled">Đã hủy</option>
+                <option value="archived">Đã lưu trữ</option>
+              </select>
+            </div>
+            <div id="taTasksListHost"></div>
+          </section>
+
+          <section class="card card--heritage vf-reveal" style="--stagger-index:1" aria-label="Biểu mẫu giao đề mới">
+            <div id="taFormHost"></div>
+          </section>
+        </div>
       </main>
+
       <footer id="appFooter" class="app-footer"></footer>
     </div>
   </div>
 
   <script src="../assets/data/seed-data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
   <script src="../js/modules/teacher-assignment.js"></script>
 </body>
 </html>

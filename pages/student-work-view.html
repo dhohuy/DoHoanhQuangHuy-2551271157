@@ -3,48 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Khám phá tác phẩm & Bản đồ nhân vật tương tác — VănFlow</title>
+  <meta name="description" content="Đọc hiểu tác phẩm Ngữ văn THPT với Chế độ Tập trung đọc (Reading Mode), Bản đồ nhân vật và sự kiện SVG tương tác, cùng Bộ sưu tập minh họa.">
+  <title>Đọc tác phẩm &amp; Bản đồ SVG — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
   <div class="app-layout">
-    <aside id="appSidebar" class="sidebar"></aside>
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng Học sinh"></aside>
+
     <div class="app-main-wrap">
       <header id="appTopbar" class="topbar"></header>
-      <main id="mainContent" class="app-content">
-        <!-- Thanh tìm kiếm & bộ lọc tác phẩm -->
-        <section class="filter-bar" aria-label="Bộ lọc tác phẩm">
-          <div style="flex:1; min-width:200px;">
-            <label for="workSearch" class="form-label">Tìm tác phẩm / tác giả</label>
-            <input type="search" id="workSearch" class="form-control" style="width:100%;" placeholder="Nhập tên tác phẩm hoặc nhà văn...">
-          </div>
-          <div>
-            <label for="workGenreFilter" class="form-label">Thể loại</label>
-            <select id="workGenreFilter" class="form-control"></select>
-          </div>
-          <div>
-            <label for="workSelect" class="form-label">Tác phẩm đang mở</label>
-            <select id="workSelect" class="form-control" style="min-width:220px;"></select>
-          </div>
-          <div style="align-self:flex-end;" class="flex-gap">
-            <span class="text-sm text-muted">Cỡ chữ đọc:</span>
-            <button type="button" class="btn btn--sm" data-font="0.95rem">A-</button>
-            <button type="button" class="btn btn--sm" data-font="1.06rem">A</button>
-            <button type="button" class="btn btn--sm" data-font="1.22rem">A+</button>
-          </div>
-        </section>
 
-        <div id="workViewHost"></div>
+      <main id="mainContent" class="app-content">
+        <div class="filter-bar zen-hide" role="search" aria-label="Chọn tác phẩm học tập">
+          <label class="form-label" for="swGradeFilter" style="margin:0;">Khối lớp:</label>
+          <select id="swGradeFilter" class="form-control" style="width:auto; min-width:140px;">
+            <option value="all">Tất cả khối</option>
+            <option value="10">Ngữ văn 10</option>
+            <option value="11">Ngữ văn 11</option>
+            <option value="12">Ngữ văn 12</option>
+          </select>
+
+          <label class="form-label" for="swWorkSelect" style="margin:0;">Tác phẩm:</label>
+          <select id="swWorkSelect" class="form-control" style="flex:1; min-width:240px;"></select>
+        </div>
+
+        <div id="studentWorkHost"></div>
       </main>
+
       <footer id="appFooter" class="app-footer"></footer>
     </div>
   </div>
 
   <script src="../assets/data/seed-data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/svg-map.js"></script>
   <script src="../js/modules/student-work-view.js"></script>
 </body>
 </html>

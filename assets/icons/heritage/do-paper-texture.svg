@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="Vân giấy dó truyền thống">
+  <rect width="160" height="160" fill="#F5EFE0"/>
+  <!-- Sợi xơ vỏ dó mềm tự nhiên -->
+  <g fill="none" stroke="#8B7355" stroke-linecap="round">
+    <path d="M8 22 Q28 18 46 25" stroke-opacity="0.16" stroke-width="1"/>
+    <path d="M94 14 Q118 22 144 17" stroke-opacity="0.14" stroke-width="0.9"/>
+    <path d="M18 68 Q42 62 60 72" stroke-opacity="0.12" stroke-width="1.1"/>
+    <path d="M102 58 Q126 66 152 60" stroke-opacity="0.15" stroke-width="0.8"/>
+    <path d="M36 112 Q64 106 88 116" stroke-opacity="0.14" stroke-width="1"/>
+    <path d="M116 128 Q134 122 154 131" stroke-opacity="0.16" stroke-width="0.9"/>
+    <path d="M12 142 Q38 148 64 140" stroke-opacity="0.12" stroke-width="1"/>
+    <path d="M72 36 Q78 52 74 68" stroke-opacity="0.1" stroke-width="0.8"/>
+    <path d="M132 82 Q126 98 134 114" stroke-opacity="0.11" stroke-width="0.8"/>
+  </g>
+  <!-- Hạt chấm giấy mộc -->
+  <g fill="#5C3D2E" fill-opacity="0.12">
+    <circle cx="24" cy="40" r="0.9"/>
+    <circle cx="82" cy="24" r="1.1"/>
+    <circle cx="140" cy="44" r="0.8"/>
+    <circle cx="52" cy="92" r="1"/>
+    <circle cx="110" cy="96" r="0.9"/>
+    <circle cx="28" cy="126" r="1.1"/>
+    <circle cx="96" cy="146" r="0.9"/>
+  </g>
+</svg>

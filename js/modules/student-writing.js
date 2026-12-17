@@ -1,273 +1,393 @@
 /* ==========================================================================
-   MODULE MÀN HÌNH 07: LÀM BÀI VIẾT & XEM ĐIỂM / PHẢN HỒI THEO TIÊU CHÍ
-   (js/modules/student-writing.js)
-   Tệp HTML: pages/student-writing.html | Vai trò: Học sinh | CRUD: C/R(/U nháp) | SV1
+   VĂNFLOW — VIẾT BÀI NGHỊ LUẬN, ĐẾM TỪ & XEM PHẢN HỒI RUBRIC (student-writing.js)
+   Phụ trách chính: SV1 (student-writing.html · CRUD bài nộp + Tham chiếu dàn ý)
    ========================================================================== */
 
-(function () {
+(function (window, document) {
   'use strict';
 
-  const host = document.getElementById('writingPageHost');
-  let currentUser = null;
-  let tasks = [];
-  let submissions = [];
-  let myOutlines = [];
-  let selectedTaskId = null;
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = await window.VF.initRoleLayout({
+      pageKey: 'student-writing',
+      allowedRoles: ['student'],
+      title: 'Nghị luận Văn học & Nộp bài',
+      subtitle: 'Soạn thảo bài viết theo đề giao, đối chiếu dàn ý cá nhân, theo dõi số từ tối thiểu và xem điểm chấm Rubric.',
+    });
+    if (!user) return;
 
-  async function loadWritingData() {
-    VF.renderLoading(host, 'Đang tải danh sách đề văn và bài làm của em...');
-    try {
-      const [taskList, subList, outList] = await Promise.all([
-        VanFlowAPI.getAll('writingTasks'),
-        VanFlowAPI.getAll('essaySubmissions', { filters: { studentId: currentUser.id }, ignoreDemoState: true }),
-        VanFlowAPI.getAll('studentOutlines', { filters: { studentId: currentUser.id }, ignoreDemoState: true }),
-      ]);
+    const listHost = document.getElementById('writingTasksList');
+    const editorHost = document.getElementById('writingEditorHost');
+    const statusFilter = document.getElementById('wtStatusFilter');
 
-      tasks = taskList.filter((t) => !t.class || t.class === currentUser.class);
-      submissions = subList;
-      myOutlines = outList;
+    const params = new URLSearchParams(window.location.search);
+    let selectedTaskId = Number(params.get('taskId')) || null;
+    const preselectedOutlineId = Number(params.get('outlineId')) || null;
 
-      if (!tasks.length) {
-        VF.renderEmpty(host, 'Chưa có đề bài viết nào cho lớp của em', 'Khi Giáo viên giao đề mới, bài tập sẽ xuất hiện tại đây.');
+    let tasks = [];
+    let works = [];
+    let mySubs = [];
+    let myOutlines = [];
+
+    async function loadAll() {
+      window.VF.renderLoading(editorHost, 'Đang tải danh sách đề viết và bài làm của bạn...');
+      try {
+        const [taskList, workList, subList, olList] = await Promise.all([
+          window.VF.api.getAll('writingTasks', { delay: 70 }),
+          window.VF.api.getAll('works', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('essaySubmissions', { delay: 70 }),
+          window.VF.api.getAll('studentOutlines', { ignoreDemoState: true, delay: 0 }),
+        ]);
+
+        tasks = taskList.filter((t) => t.status !== 'cancelled');
+        works = workList;
+        mySubs = subList.filter((s) => Number(s.studentId) === Number(user.id));
+        myOutlines = olList.filter((o) => Number(o.studentId) === Number(user.id));
+
+        if (!tasks.length) {
+          listHost.innerHTML = '';
+          window.VF.renderEmpty(
+            editorHost,
+            'Chưa có đề viết nào được giao',
+            'Giáo viên chưa mở đề viết nghị luận mới (hoặc chế độ giả lập Rỗng đang bật).'
+          );
+          return;
+        }
+
+        // Nếu mở từ nút "Viết bài từ dàn ý", tự chọn đề viết khớp workId của dàn ý đó
+        if (!selectedTaskId && preselectedOutlineId) {
+          const refOl = myOutlines.find((o) => Number(o.id) === preselectedOutlineId);
+          if (refOl) {
+            const matchedTask = tasks.find((t) => Number(t.workId) === Number(refOl.workId));
+            if (matchedTask) selectedTaskId = Number(matchedTask.id);
+          }
+        }
+        if (!selectedTaskId || !tasks.some((t) => Number(t.id) === selectedTaskId)) {
+          selectedTaskId = Number(tasks[0].id);
+        }
+
+        renderTaskList();
+        renderEditor();
+      } catch (err) {
+        listHost.innerHTML = '';
+        window.VF.renderError(editorHost, err.message, loadAll);
+      }
+    }
+
+    function renderTaskList() {
+      const workMap = new Map(works.map((w) => [Number(w.id), w]));
+      const subMap = new Map(mySubs.map((s) => [Number(s.taskId), s]));
+      const filterVal = statusFilter ? statusFilter.value : 'all';
+
+      const visible =
+        filterVal === 'all' ? tasks : tasks.filter((t) => t.status === filterVal);
+
+      if (!visible.length) {
+        window.VF.renderEmpty(listHost, 'Không có đề phù hợp', 'Thử chọn trạng thái khác để xem toàn bộ đề viết.');
         return;
       }
 
-      const params = new URLSearchParams(window.location.search);
-      const reqId = Number(params.get('taskId'));
-      selectedTaskId = tasks.some((t) => Number(t.id) === reqId) ? reqId : tasks[0].id;
-      renderWritingView();
-    } catch (err) {
-      VF.renderError(host, err.message, loadWritingData);
+      listHost.innerHTML = visible
+        .map((t) => {
+          const w = workMap.get(Number(t.workId));
+          const sub = subMap.get(Number(t.id));
+          const isSelected = Number(t.id) === Number(selectedTaskId);
+          return `
+            <article
+              class="outline-item"
+              data-select-task="${t.id}"
+              style="cursor:pointer; ${isSelected ? 'border-color:var(--color-primary); border-left:4px solid var(--color-primary); background:var(--color-primary-soft);' : ''}"
+            >
+              <div class="flex-between mb-2">
+                <strong style="font-size:0.93rem;">${window.VF.escapeHtml(t.title)}</strong>
+                ${window.VF.statusBadge(t.status)}
+              </div>
+              <div class="text-sm text-muted mb-2">
+                ${window.VF.escapeHtml(w ? w.title : 'Ngữ văn')} · Hạn: ${window.VF.formatDate(t.dueDate)} · Tối thiểu ${t.minWords} từ
+              </div>
+              <div class="flex-between">
+                <span>${sub ? window.VF.statusBadge(sub.status) : '<span class="badge badge--neutral">Chưa làm</span>'}</span>
+                ${sub && typeof sub.score === 'number' ? `<strong style="color:var(--color-primary);">${sub.score.toFixed(2)} đ</strong>` : ''}
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      listHost.querySelectorAll('[data-select-task]').forEach((card) => {
+        card.addEventListener('click', () => {
+          selectedTaskId = Number(card.dataset.selectTask);
+          window.history.replaceState({}, '', `${window.VF.url('student-writing.html')}?taskId=${selectedTaskId}`);
+          renderTaskList();
+          renderEditor();
+        });
+      });
     }
-  }
 
-  function renderWritingView() {
-    const task = tasks.find((t) => Number(t.id) === Number(selectedTaskId)) || tasks[0];
-    const sub = submissions.find((s) => Number(s.taskId) === Number(task.id));
-    const relatedOutline = myOutlines.find((o) => Number(o.workId) === Number(task.workId));
+    function renderEditor() {
+      const task = tasks.find((t) => Number(t.id) === Number(selectedTaskId)) || tasks[0];
+      if (!task) return;
 
-    const isTaskClosed = task.status === 'closed' || task.status === 'cancelled';
-    const isLockedSubmission = sub && (sub.status === 'submitted' || sub.status === 'graded' || sub.status === 'late');
-    const canEdit = !isTaskClosed && !isLockedSubmission; // Cho phép viết mới, sửa nháp (draft) hoặc viết lại (revision)
+      const work = works.find((w) => Number(w.id) === Number(task.workId));
+      const sub = mySubs.find((s) => Number(s.taskId) === Number(task.id)) || null;
+      const relatedOutlines = myOutlines.filter((o) => Number(o.workId) === Number(task.workId));
+      const defaultOl =
+        relatedOutlines.find((o) => Number(o.id) === preselectedOutlineId) || relatedOutlines[0] || null;
 
-    const currentContent = sub ? sub.content : '';
-    const wc = currentContent.trim() ? VF.countWords(currentContent) : 0;
+      const isReadOnly =
+        (task.status === 'closed' && (!sub || sub.status !== 'revision')) ||
+        (sub && sub.status === 'graded');
+      const currentText = sub ? sub.content || '' : '';
+      const wordsNow = window.VF.countWords(currentText);
+      const wordPct = Math.min(100, Math.round((wordsNow / (task.minWords || 150)) * 100));
 
-    host.innerHTML = `
-      <div class="split-4-8">
-        <!-- Cột trái: Danh sách đề bài viết -->
-        <aside class="card" aria-label="Danh sách đề bài tập viết">
-          <h2 class="card__title mb-2">Đề bài lớp ${VF.escapeHtml(currentUser.class || '12A1')}</h2>
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            ${tasks
-              .map((t) => {
-                const s = submissions.find((x) => Number(x.taskId) === Number(t.id));
-                const active = Number(t.id) === Number(task.id);
-                return `
-                  <button type="button" data-picktask="${t.id}" class="card" style="text-align:left; padding:12px; cursor:pointer; border-color:${active ? 'var(--color-primary)' : 'var(--border-color)'}; background:${active ? 'var(--color-primary-soft)' : 'var(--bg-surface)'}">
-                    <div class="flex-between mb-2">
-                      ${s ? VF.statusBadge(s.status) : VF.statusBadge(t.status)}
-                      <span class="text-sm text-muted">Hạn: ${VF.formatDate(t.dueDate)}</span>
-                    </div>
-                    <strong class="text-sm">${VF.escapeHtml(t.title)}</strong>
-                  </button>
-                `;
-              })
+      editorHost.innerHTML = `
+        <div class="card card--heritage mb-3">
+          <div class="flex-between mb-2">
+            <div class="flex-gap">
+              ${window.VF.statusBadge(task.status)}
+              ${sub ? window.VF.statusBadge(sub.status) : '<span class="badge badge--neutral">Chưa nộp bài</span>'}
+            </div>
+            <span class="text-sm text-muted">Hạn nộp: <strong>${window.VF.formatDate(task.dueDate)}</strong></span>
+          </div>
+          <h2 style="font-size:1.45rem; margin-bottom:6px;">${window.VF.escapeHtml(task.title)}</h2>
+          <p style="margin:0 0 12px;"><strong>Đề bài:</strong> ${window.VF.escapeHtml(task.prompt)}</p>
+          <div class="flex-gap text-sm text-muted">
+            <span>Tác phẩm: <strong>${window.VF.escapeHtml(work ? work.title : 'Ngữ văn')}</strong></span>
+            <span>· Yêu cầu tối thiểu: <strong>${task.minWords} từ</strong></span>
+            ${(task.rubric || [])
+              .map((r) => `<span class="badge badge--neutral">${window.VF.escapeHtml(r.name)} (${r.max}đ)</span>`)
               .join('')}
           </div>
-        </aside>
+        </div>
 
-        <!-- Cột phải: Soạn bài & Xem phản hồi tiêu chí -->
-        <section style="display:flex; flex-direction:column; gap:18px;">
-          <article class="card">
+        ${
+          sub && (sub.status === 'graded' || sub.status === 'revision' || sub.status === 'late') && typeof sub.score === 'number'
+            ? `
+          <section class="card mb-3" style="border-left:5px solid ${sub.status === 'revision' ? 'var(--color-danger)' : 'var(--color-success)'};" aria-labelledby="rubricFeedbackTitle">
             <div class="flex-between mb-2">
-              <h2 class="card__title">${VF.escapeHtml(task.title)}</h2>
-              ${VF.statusBadge(task.status)}
-            </div>
-            <p><strong>Đề bài:</strong> ${VF.escapeHtml(task.prompt)}</p>
-            <p class="text-sm text-muted" style="margin-bottom:0;">
-              Yêu cầu tối thiểu: <strong>${task.minWords} từ</strong> · Hạn nộp: <strong>${VF.formatDate(task.dueDate)}</strong>
-            </p>
-            ${
-              relatedOutline
-                ? `<details class="mt-2 text-sm">
-                    <summary style="cursor:pointer; font-weight:600; color:var(--color-primary);">🌿 Xem lại dàn ý cá nhân em đã lập (${VF.escapeHtml(relatedOutline.title)})</summary>
-                    <div class="mt-1" style="padding:10px; background:var(--bg-subtle); border-radius:var(--radius-sm);">
-                      <p style="margin:0 0 6px;"><strong>Mở bài:</strong> ${VF.escapeHtml(relatedOutline.intro)}</p>
-                      <ul style="margin:0 0 6px 18px;">
-                        ${(relatedOutline.sections || []).map((sec) => `<li><strong>${VF.escapeHtml(sec.point)}:</strong> ${VF.escapeHtml(sec.evidence)}</li>`).join('')}
-                      </ul>
-                      <p style="margin:0;"><strong>Kết bài:</strong> ${VF.escapeHtml(relatedOutline.conclusion)}</p>
-                    </div>
-                  </details>`
-                : ''
-            }
-          </article>
-
-          ${sub && (sub.status === 'graded' || sub.status === 'revision' || sub.status === 'late') ? renderFeedbackPanel(sub) : ''}
-
-          <article class="card">
-            <div class="flex-between mb-2">
-              <h3 class="card__title">Bài làm của em</h3>
-              <span class="badge ${wc >= task.minWords ? 'badge--success' : 'badge--warning'}" id="wordCountBadge">
-                Số từ hiện tại: ${wc} / ${task.minWords} từ
+              <h3 id="rubricFeedbackTitle" class="card__title">Phản hồi chấm bài chi tiết theo Rubric</h3>
+              <span style="font-family:var(--font-serif); font-size:1.65rem; font-weight:700; color:var(--color-primary);">
+                ${sub.score.toFixed(2)} / 10
               </span>
             </div>
-
-            <form id="essayForm" novalidate>
-              <div class="form-group">
-                <label for="essayTextarea" class="form-label">Nội dung bài nghị luận *</label>
-                <textarea id="essayTextarea" name="content" class="form-control" rows="12" ${canEdit ? '' : 'readonly'} placeholder="Triển khai bài văn có mở bài, các đoạn thân bài rõ luận điểm và kết bài...">${VF.escapeHtml(currentContent)}</textarea>
-              </div>
-              <p id="essayErrorMsg" class="field-error" role="alert"></p>
-
-              ${
-                canEdit
-                  ? `<div class="flex-between">
-                      <button type="button" id="saveEssayDraftBtn" class="btn">💾 Lưu bản nháp</button>
-                      <button type="submit" id="submitEssayBtn" class="btn btn--primary">📤 Nộp bài chính thức cho Giáo viên</button>
-                    </div>`
-                  : `<div class="filter-bar text-sm" style="margin-bottom:0;">
-                      🔒 ${
-                        isTaskClosed
-                          ? 'Đề bài này đã đóng nhận bài hoặc đã hủy.'
-                          : sub.status === 'submitted'
-                          ? 'Bài viết đã nộp và đang chờ Giáo viên chấm điểm.'
-                          : 'Bài viết đã được chấm điểm lưu hồ sơ.'
-                      }
-                    </div>`
-              }
-            </form>
-          </article>
-        </section>
-      </div>
-    `;
-
-    bindWritingEvents(task, sub, canEdit);
-  }
-
-  function renderFeedbackPanel(sub) {
-    const scores = sub.rubricScores || [];
-    const sorted = [...scores].sort((a, b) => a.score / a.max - b.score / b.max);
-    return `
-      <section class="card" style="border-color:var(--color-primary);" aria-label="Kết quả chấm điểm và nhận xét của giáo viên">
-        <div class="flex-between mb-2">
-          <h3 class="card__title">🏅 Kết quả chấm &amp; Phản hồi theo tiêu chí</h3>
-          <div class="flex-gap">
-            ${VF.statusBadge(sub.status)}
-            <strong style="font-size:1.35rem; color:var(--color-primary);">${sub.score} / 10 điểm</strong>
-          </div>
-        </div>
-        ${
-          scores.length
-            ? `<div class="mb-2">
-                ${VF.renderBarList(
-                  scores.map((r) => ({
-                    label: r.name,
-                    value: r.score,
-                    max: r.max,
-                    display: `${r.score} / ${r.max}`,
-                  }))
-                )}
-              </div>
-              <p class="text-sm">
-                💪 <strong>Điểm mạnh nhất:</strong> ${VF.escapeHtml(sorted[sorted.length - 1].name)} ·
-                🎯 <strong>Cần chú trọng cải thiện:</strong> ${VF.escapeHtml(sorted[0].name)}
-              </p>`
+            ${window.VF.renderBarList(
+              (sub.rubricScores || []).map((r) => ({
+                label: r.name,
+                value: r.score,
+                max: r.max,
+                display: `${r.score} / ${r.max} điểm`,
+              }))
+            )}
+            <div style="margin-top:12px; padding:12px 14px; border-radius:var(--radius-sm); background:var(--bg-subtle); border:1px solid var(--border-color);">
+              <strong>Nhận xét của Giáo viên:</strong>
+              <p class="text-sm" style="margin:6px 0 0;">${window.VF.escapeHtml(sub.teacherComment || 'Chưa có nhận xét bổ sung.')}</p>
+            </div>
+          </section>
+        `
             : ''
         }
-        <div style="padding:12px; background:var(--bg-subtle); border-radius:var(--radius-sm);" class="text-sm">
-          <strong>Nhận xét của Giáo viên:</strong><br>
-          ${VF.escapeHtml(sub.teacherComment || 'Chưa có lời phê chi tiết.')}
-        </div>
-      </section>
-    `;
-  }
 
-  function bindWritingEvents(task, sub, canEdit) {
-    host.querySelectorAll('[data-picktask]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedTaskId = Number(btn.dataset.picktask);
-        renderWritingView();
-      });
-    });
+        <section class="card mb-3" aria-labelledby="refOutlineTitle">
+          <div class="card__header">
+            <h3 id="refOutlineTitle" class="card__title">Tham chiếu Dàn ý cá nhân</h3>
+            <div class="flex-gap">
+              ${
+                relatedOutlines.length
+                  ? `
+                <label class="sr-only" for="refOutlineSel">Chọn dàn ý tham chiếu</label>
+                <select id="refOutlineSel" class="util-select">
+                  ${relatedOutlines
+                    .map(
+                      (o) =>
+                        `<option value="${o.id}" ${defaultOl && o.id === defaultOl.id ? 'selected' : ''}>${window.VF.escapeHtml(o.title)}</option>`
+                    )
+                    .join('')}
+                </select>
+                <button type="button" id="btnInsertOutline" class="btn btn--sm" ${isReadOnly ? 'disabled' : ''}>Chèn dàn ý vào bài</button>
+              `
+                  : `<a class="btn btn--sm" href="${window.VF.url('student-outline.html')}?workId=${task.workId}">+ Lập dàn ý cho tác phẩm này</a>`
+              }
+            </div>
+          </div>
+          <div id="refOutlinePreview" class="text-sm text-muted"></div>
+        </section>
 
-    if (!canEdit) return;
+        <section class="card" aria-labelledby="essayComposerTitle">
+          <div class="flex-between mb-2">
+            <h3 id="essayComposerTitle" class="card__title">Khung soạn thảo bài nghị luận</h3>
+            <span id="wordCounterBadge" class="badge ${wordsNow >= task.minWords ? 'badge--success' : 'badge--warning'}">
+              ${wordsNow} / ${task.minWords} từ
+            </span>
+          </div>
 
-    const textarea = document.getElementById('essayTextarea');
-    const badge = document.getElementById('wordCountBadge');
-    const errEl = document.getElementById('essayErrorMsg');
-    const form = document.getElementById('essayForm');
+          <div class="bar-track mb-2" aria-hidden="true">
+            <div id="wordProgressBar" class="bar-fill" style="width:${wordPct}%; background:${wordsNow >= task.minWords ? 'var(--color-success)' : 'var(--color-primary)'};"></div>
+          </div>
 
-    textarea.addEventListener('input', () => {
-      const wc = textarea.value.trim() ? VF.countWords(textarea.value) : 0;
-      badge.textContent = `Số từ hiện tại: ${wc} / ${task.minWords} từ`;
-      badge.className = `badge ${wc >= task.minWords ? 'badge--success' : 'badge--warning'}`;
-    });
+          <form id="essayForm" novalidate>
+            <div class="form-group">
+              <label class="sr-only" for="essayContent">Nội dung bài viết nghị luận</label>
+              <textarea
+                id="essayContent"
+                name="content"
+                class="form-control"
+                style="min-height:260px; font-family:var(--reading-font); font-size:1.02rem; line-height:1.8;"
+                placeholder="Viết bài nghị luận văn học của bạn tại đây (đầy đủ Mở bài, các luận điểm Thân bài kèm dẫn chứng, và Kết bài)..."
+                ${isReadOnly ? 'readonly' : ''}
+              >${window.VF.escapeHtml(currentText)}</textarea>
+            </div>
 
-    async function saveSubmission(targetStatus) {
-      const content = textarea.value.trim();
-      const wc = content ? VF.countWords(content) : 0;
+            ${
+              isReadOnly
+                ? '<p class="text-sm text-muted" style="margin:0;">Bài viết này đã được chấm hoàn tất hoặc đề đã đóng nộp nên đang ở chế độ chỉ đọc.</p>'
+                : `
+              <div class="flex-between">
+                <div class="flex-gap">
+                  <button type="button" id="btnSaveEssayDraft" class="btn">Lưu bản nháp</button>
+                  <button type="submit" id="btnSubmitEssay" class="btn btn--primary">
+                    ${sub && sub.status === 'revision' ? 'Nộp lại bài đã sửa' : 'Nộp bài cho Giáo viên'}
+                  </button>
+                </div>
+                <span class="text-sm text-muted">Cần đạt ít nhất <strong>${task.minWords} từ</strong> khi nộp chính thức.</span>
+              </div>
+            `
+            }
+          </form>
+        </section>
+      `;
 
-      if (!content) {
-        errEl.textContent = 'Nội dung bài viết không được để trống.';
-        textarea.focus();
-        return;
+      // Hiển thị xem trước dàn ý tham chiếu
+      const previewEl = document.getElementById('refOutlinePreview');
+      const refSel = document.getElementById('refOutlineSel');
+
+      function renderRefOutline() {
+        if (!previewEl) return;
+        const chosen = refSel
+          ? relatedOutlines.find((o) => Number(o.id) === Number(refSel.value))
+          : null;
+        if (!chosen) {
+          previewEl.innerHTML = 'Bạn chưa lập dàn ý cá nhân cho tác phẩm này. Nên lập dàn ý trước để bài viết mạch lạc hơn.';
+          return;
+        }
+        previewEl.innerHTML = `
+          <div><strong>I. Mở bài:</strong> ${window.VF.escapeHtml(chosen.intro || '—')}</div>
+          <ol style="margin:6px 0; padding-left:18px;">
+            ${(chosen.sections || [])
+              .map(
+                (s) =>
+                  `<li><strong>${window.VF.escapeHtml(s.point)}</strong> — <span>${window.VF.escapeHtml(s.evidence)}</span></li>`
+              )
+              .join('')}
+          </ol>
+          <div><strong>III. Kết bài:</strong> ${window.VF.escapeHtml(chosen.conclusion || '—')}</div>
+        `;
       }
-      if (targetStatus === 'submitted' && wc < task.minWords) {
-        errEl.textContent = `Bài viết mới đạt ${wc} từ, cần tối thiểu ${task.minWords} từ mới có thể nộp chính thức (em có thể Lưu bản nháp trước).`;
-        textarea.focus();
-        return;
+      renderRefOutline();
+      if (refSel) refSel.addEventListener('change', renderRefOutline);
+
+      const textarea = document.getElementById('essayContent');
+      const badge = document.getElementById('wordCounterBadge');
+      const bar = document.getElementById('wordProgressBar');
+
+      function updateWordCounter() {
+        const count = window.VF.countWords(textarea.value);
+        const pct = Math.min(100, Math.round((count / (task.minWords || 150)) * 100));
+        badge.textContent = `${count} / ${task.minWords} từ`;
+        badge.className = `badge ${count >= task.minWords ? 'badge--success' : 'badge--warning'}`;
+        bar.style.width = `${pct}%`;
+        bar.style.background = count >= task.minWords ? 'var(--color-success)' : 'var(--color-primary)';
       }
-      errEl.textContent = '';
+      if (textarea) textarea.addEventListener('input', updateWordCounter);
 
-      const payload = {
-        taskId: task.id,
-        studentId: currentUser.id,
-        content,
-        wordCount: wc,
-        status: targetStatus,
-        submittedAt: targetStatus === 'submitted' ? new Date().toISOString() : null,
-      };
-
-      if (sub) {
-        const updated = await VanFlowAPI.update('essaySubmissions', sub.id, payload);
-        const idx = submissions.findIndex((x) => Number(x.id) === Number(sub.id));
-        if (idx >= 0) submissions[idx] = updated;
-      } else {
-        const created = await VanFlowAPI.create('essaySubmissions', {
-          ...payload,
-          gradedBy: null,
-          rubricScores: [],
-          score: null,
-          teacherComment: '',
-          gradedAt: null,
+      const btnInsert = document.getElementById('btnInsertOutline');
+      if (btnInsert && refSel && textarea) {
+        btnInsert.addEventListener('click', () => {
+          const chosen = relatedOutlines.find((o) => Number(o.id) === Number(refSel.value));
+          if (!chosen) return;
+          const draftText = [
+            chosen.intro,
+            ...(chosen.sections || []).map((s) => `${s.point}. ${s.evidence}`),
+            chosen.conclusion,
+          ]
+            .filter(Boolean)
+            .join('\n\n');
+          textarea.value = textarea.value.trim() ? `${textarea.value.trim()}\n\n${draftText}` : draftText;
+          updateWordCounter();
+          window.VF.toast('Đã chèn khung dàn ý vào khung soạn thảo!', 'success');
         });
-        submissions.push(created);
       }
 
-      VF.toast(
-        targetStatus === 'submitted' ? 'Đã nộp bài thành công cho Giáo viên chấm!' : 'Đã lưu bản nháp bài viết!',
-        'success'
-      );
-      renderWritingView();
+      async function saveOrSubmit(nextStatus) {
+        const form = document.getElementById('essayForm');
+        const content = textarea.value.trim();
+        const wordCount = window.VF.countWords(content);
+
+        window.VF.clearFormErrors(form);
+        if (!content) {
+          window.VF.showFieldError(textarea, 'Vui lòng nhập nội dung bài viết.');
+          textarea.focus();
+          return;
+        }
+        if (nextStatus === 'submitted' && wordCount < task.minWords) {
+          window.VF.showFieldError(
+            textarea,
+            `Bài nộp chính thức cần đạt tối thiểu ${task.minWords} từ (hiện mới có ${wordCount} từ). Bạn có thể chọn "Lưu bản nháp" trước.`
+          );
+          textarea.focus();
+          return;
+        }
+
+        const isPastDue = task.dueDate && new Date() > new Date(task.dueDate);
+        const finalStatus = nextStatus === 'submitted' && isPastDue ? 'late' : nextStatus;
+        const now = new Date().toISOString();
+
+        const payload = {
+          taskId: Number(task.id),
+          studentId: Number(user.id),
+          gradedBy: sub ? sub.gradedBy : null,
+          content,
+          wordCount,
+          rubricScores: sub ? sub.rubricScores || [] : [],
+          score: nextStatus === 'submitted' ? null : sub ? sub.score : null,
+          teacherComment: sub ? sub.teacherComment || '' : '',
+          status: finalStatus,
+          submittedAt: nextStatus === 'submitted' ? now : sub ? sub.submittedAt : null,
+          gradedAt: sub ? sub.gradedAt : null,
+        };
+
+        try {
+          if (sub) {
+            await window.VF.api.update('essaySubmissions', sub.id, payload);
+          } else {
+            await window.VF.api.create('essaySubmissions', payload);
+          }
+          window.VF.toast(
+            nextStatus === 'draft'
+              ? `Đã lưu bản nháp (${wordCount} từ)!`
+              : finalStatus === 'late'
+                ? 'Đã nộp bài (trễ hạn) tới Giáo viên!'
+                : 'Đã nộp bài nghị luận thành công cho Giáo viên!',
+            'success'
+          );
+          await loadAll();
+        } catch (err) {
+          window.VF.toast(err.message || 'Không thể lưu bài viết.', 'error');
+        }
+      }
+
+      const btnDraft = document.getElementById('btnSaveEssayDraft');
+      if (btnDraft) btnDraft.addEventListener('click', () => saveOrSubmit('draft'));
+
+      const form = document.getElementById('essayForm');
+      if (form && !isReadOnly) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          saveOrSubmit('submitted');
+        });
+      }
     }
 
-    document.getElementById('saveEssayDraftBtn').addEventListener('click', () => saveSubmission('draft'));
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      saveSubmission('submitted');
-    });
-  }
-
-  VF.initRoleLayout({
-    pageKey: 'student-writing',
-    allowedRoles: ['student'],
-    title: 'Làm bài viết & Xem phản hồi',
-    subtitle: 'Viết bài nghị luận theo đề của Giáo viên, theo dõi số từ và nhận đánh giá theo tiêu chí',
-  }).then((user) => {
-    if (!user) return;
-    currentUser = user;
-    loadWritingData();
+    if (statusFilter) statusFilter.addEventListener('change', renderTaskList);
+    await loadAll();
   });
-})();
+})(window, document);

@@ -1,359 +1,388 @@
 /* ==========================================================================
-   MODULE MÀN HÌNH 16: CẤU HÌNH HỆ THỐNG, THỂ LOẠI & CHỦ ĐỀ CHƯƠNG TRÌNH
-   (js/modules/admin-config.js)
-   Tệp HTML: pages/admin-config.html | Vai trò: Admin | CRUD: C/R/U (Hiển thị/Ẩn) | SV3
+   VĂNFLOW — CẤU HÌNH HỆ THỐNG, THỂ LOẠI & CHỦ ĐỀ (js/modules/admin-config.js)
+   Phụ trách chính: SV3 (admin-config.html · CRUD genres, topics, settings)
    ========================================================================== */
 
-(function () {
+(function (window, document) {
   'use strict';
 
-  const host = document.getElementById('adminConfigHost');
-  const tabBtns = document.querySelectorAll('[data-cfgtab]');
+  document.addEventListener('DOMContentLoaded', async () => {
+    const adminUser = await window.VF.initRoleLayout({
+      pageKey: 'admin-config',
+      allowedRoles: ['admin'],
+      title: 'Cấu hình Hệ thống, Thể loại & Chủ đề',
+      subtitle: 'Quản lý danh mục thể loại văn học, chủ đề chương trình và các tham số vận hành toàn trường.',
+    });
+    if (!adminUser) return;
 
-  let activeTab = 'genres';
-  let genres = [];
-  let topics = [];
-  let settings = [];
+    const host = document.getElementById('adminConfigHost');
+    let activeTab = 'genres'; // 'genres' | 'topics' | 'settings'
+    let editingGenreId = null;
+    let editingTopicId = null;
 
-  let editGenreId = null;
-  let editTopicId = null;
+    let cache = { genres: [], topics: [], settings: [] };
 
-  async function initConfigPage() {
-    VF.renderLoading(host, 'Đang tải danh mục thể loại, chủ đề và tham số hệ thống...');
-    try {
-      const [gList, tList, sList] = await Promise.all([
-        VanFlowAPI.getAll('genres', { includeArchived: true, sortBy: 'order' }),
-        VanFlowAPI.getAll('topics', { includeArchived: true, sortBy: 'order', ignoreDemoState: true }),
-        VanFlowAPI.getAll('settings', { includeArchived: true, ignoreDemoState: true }),
-      ]);
-      genres = gList;
-      topics = tList;
-      settings = sList;
-      renderCurrentTab();
-    } catch (err) {
-      VF.renderError(host, err.message, initConfigPage);
+    async function loadAll() {
+      window.VF.renderLoading(host, 'Đang tải cấu hình thể loại, chủ đề và tham số hệ thống...');
+      try {
+        const [genres, topics, settings] = await Promise.all([
+          window.VF.api.getAll('genres', { includeArchived: true, delay: 60 }),
+          window.VF.api.getAll('topics', { includeArchived: true, delay: 60 }),
+          window.VF.api.getAll('settings', { includeArchived: true, delay: 60 }),
+        ]);
+
+        cache = {
+          genres: genres.sort((a, b) => (a.order || 0) - (b.order || 0)),
+          topics: topics.sort((a, b) => (a.order || 0) - (b.order || 0)),
+          settings,
+        };
+
+        if (!genres.length && !topics.length && !settings.length) {
+          window.VF.renderEmpty(host, 'Chưa có dữ liệu cấu hình', 'Đang bật chế độ Giả lập Rỗng.');
+          return;
+        }
+
+        renderShell();
+      } catch (err) {
+        window.VF.renderError(host, err.message, loadAll);
+      }
     }
-  }
 
-  tabBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeTab = btn.dataset.cfgtab;
-      tabBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-      renderCurrentTab();
-    });
-  });
+    function renderShell() {
+      host.innerHTML = `
+        <div class="tabs" role="tablist" aria-label="Nhóm cấu hình quản trị">
+          <button type="button" class="tab-btn ${activeTab === 'genres' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'genres'}" data-ac-tab="genres">
+            🏷️ Thể loại văn học (${cache.genres.length})
+          </button>
+          <button type="button" class="tab-btn ${activeTab === 'topics' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'topics'}" data-ac-tab="topics">
+            🧭 Chủ đề chương trình (${cache.topics.length})
+          </button>
+          <button type="button" class="tab-btn ${activeTab === 'settings' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'settings'}" data-ac-tab="settings">
+            ⚙️ Tham số hệ thống (${cache.settings.length})
+          </button>
+        </div>
+        <div id="acTabBody"></div>
+      `;
 
-  function renderCurrentTab() {
-    if (activeTab === 'genres') renderGenresTab();
-    else if (activeTab === 'topics') renderTopicsTab();
-    else renderSettingsTab();
-  }
+      host.querySelectorAll('[data-ac-tab]').forEach((b) =>
+        b.addEventListener('click', () => {
+          activeTab = b.dataset.acTab;
+          renderShell();
+        })
+      );
 
-  /* ---------------- TAB 1: THỂ LOẠI (genres) ---------------- */
-  function renderGenresTab() {
-    const editing = genres.find((g) => Number(g.id) === Number(editGenreId)) || null;
+      const body = document.getElementById('acTabBody');
+      if (activeTab === 'genres') renderGenresTab(body);
+      else if (activeTab === 'topics') renderTopicsTab(body);
+      else renderSettingsTab(body);
+    }
 
-    host.innerHTML = `
-      <div class="split-7-5">
-        <section class="card">
-          <h2 class="card__title mb-2">Danh mục Thể loại văn học (${genres.length})</h2>
-          ${
-            !genres.length
-              ? '<div class="state-box"><p class="text-muted">Chưa có thể loại nào.</p></div>'
-              : `<div class="table-wrap">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Thứ tự</th>
-                        <th>Tên thể loại &amp; Mô tả</th>
-                        <th>Trạng thái</th>
-                        <th>Thao tác</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${genres
-                        .map(
-                          (g) => `
-                        <tr>
-                          <td>#${g.order || g.id}</td>
-                          <td>
-                            <strong>${VF.escapeHtml(g.name)}</strong>
-                            <div class="text-sm text-muted">${VF.escapeHtml(g.description || '')}</div>
-                          </td>
-                          <td>${VF.statusBadge(g.status)}</td>
-                          <td>
-                            <div class="flex-gap">
-                              <button type="button" class="btn btn--sm" data-editg="${g.id}">Sửa</button>
-                              <button type="button" class="btn btn--sm ${g.status === 'archived' ? 'btn--primary' : ''}" data-toggleg="${g.id}">
-                                ${g.status === 'archived' ? 'Hiện lại' : 'Ẩn'}
-                              </button>
-                            </div>
-                          </td>
-                        </tr>`
-                        )
-                        .join('')}
-                    </tbody>
-                  </table>
-                </div>`
+    /* ---------------- TAB 1: THỂ LOẠI (genres) ---------------- */
+    function renderGenresTab(body) {
+      const edit = editingGenreId ? cache.genres.find((g) => Number(g.id) === Number(editingGenreId)) : null;
+
+      body.innerHTML = `
+        <div class="split-7-5">
+          <section class="card" aria-labelledby="acGenresListTitle">
+            <h2 id="acGenresListTitle" class="card__title mb-2">Danh mục Thể loại Ngữ văn (${cache.genres.length})</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>STT</th><th>Thể loại</th><th>Trạng thái</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                  ${cache.genres
+                    .map(
+                      (g) => `
+                    <tr>
+                      <td>${g.order || g.id}</td>
+                      <td>
+                        <strong>${window.VF.escapeHtml(g.name)}</strong>
+                        <div class="text-sm text-muted">${window.VF.escapeHtml(g.description || '')}</div>
+                      </td>
+                      <td>${window.VF.statusBadge(g.status)}</td>
+                      <td>
+                        <div class="flex-gap">
+                          <button type="button" class="btn btn--sm" data-edit-genre="${g.id}">Sửa</button>
+                          <button type="button" class="btn ${g.status === 'visible' ? 'btn--danger' : 'btn--secondary'} btn--sm" data-toggle-genre="${g.id}">
+                            ${g.status === 'visible' ? 'Ẩn (Lưu trữ)' : 'Hiển thị lại'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card card--heritage" aria-labelledby="acGenreFormTitle">
+            <h2 id="acGenreFormTitle" class="card__title mb-2">${edit ? 'Chỉnh sửa thể loại #' + edit.id : 'Thêm thể loại mới'}</h2>
+            <form id="genreForm" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="gfName">Tên thể loại</label>
+                <input id="gfName" name="name" class="form-control" type="text" value="${window.VF.escapeHtml(edit ? edit.name : '')}" placeholder="Ví dụ: Bút ký nghệ thuật" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gfOrder">Thứ tự hiển thị</label>
+                <input id="gfOrder" name="order" class="form-control" type="number" min="1" value="${edit ? edit.order : cache.genres.length + 1}" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gfDesc">Mô tả ngắn</label>
+                <textarea id="gfDesc" name="description" class="form-control" style="min-height:80px;" required>${window.VF.escapeHtml(edit ? edit.description || '' : '')}</textarea>
+              </div>
+              <div class="flex-gap">
+                <button type="submit" class="btn btn--primary btn--sm">${edit ? 'Lưu cập nhật' : '+ Thêm thể loại'}</button>
+                ${edit ? '<button type="button" id="btnCancelGenre" class="btn btn--sm">Hủy</button>' : ''}
+              </div>
+            </form>
+          </section>
+        </div>
+      `;
+
+      const cancelBtn = document.getElementById('btnCancelGenre');
+      if (cancelBtn) cancelBtn.addEventListener('click', () => { editingGenreId = null; renderGenresTab(body); });
+
+      body.querySelectorAll('[data-edit-genre]').forEach((b) =>
+        b.addEventListener('click', () => { editingGenreId = Number(b.dataset.editGenre); renderGenresTab(body); })
+      );
+      body.querySelectorAll('[data-toggle-genre]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          const item = cache.genres.find((g) => Number(g.id) === Number(b.dataset.toggleGenre));
+          if (!item) return;
+          const next = item.status === 'visible' ? 'archived' : 'visible';
+          await window.VF.api.update('genres', item.id, { status: next });
+          window.VF.toast(next === 'visible' ? 'Đã mở hiển thị thể loại!' : 'Đã ẩn thể loại (lưu trữ mềm)!', 'success');
+          await loadAll();
+        })
+      );
+
+      document.getElementById('genreForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const check = window.VF.validateForm(form, [
+          {
+            name: 'name',
+            label: 'Tên thể loại',
+            required: true,
+            minLength: 2,
+            custom: (val) =>
+              cache.genres.some((g) => g.name.toLowerCase() === val.toLowerCase() && Number(g.id) !== Number(editingGenreId))
+                ? 'Tên thể loại này đã tồn tại.'
+                : '',
+          },
+          { name: 'order', label: 'Thứ tự hiển thị', required: true, min: 1 },
+          { name: 'description', label: 'Mô tả ngắn', required: true, minLength: 6 },
+        ]);
+        if (!check.valid) return;
+
+        const slug = check.data.name
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+
+        const payload = {
+          name: check.data.name,
+          slug: slug || 'the-loai',
+          description: check.data.description,
+          order: Number(check.data.order),
+          status: edit ? edit.status : 'visible',
+        };
+
+        if (editingGenreId) {
+          await window.VF.api.update('genres', editingGenreId, payload);
+          window.VF.toast('Đã cập nhật thể loại văn học!', 'success');
+        } else {
+          await window.VF.api.create('genres', payload);
+          window.VF.toast('Đã thêm thể loại mới!', 'success');
+        }
+        editingGenreId = null;
+        await loadAll();
+      });
+    }
+
+    /* ---------------- TAB 2: CHỦ ĐỀ CHƯƠNG TRÌNH (topics) ---------------- */
+    function renderTopicsTab(body) {
+      const genreMap = new Map(cache.genres.map((g) => [Number(g.id), g.name]));
+      const edit = editingTopicId ? cache.topics.find((t) => Number(t.id) === Number(editingTopicId)) : null;
+
+      body.innerHTML = `
+        <div class="split-7-5">
+          <section class="card" aria-labelledby="acTopicsListTitle">
+            <h2 id="acTopicsListTitle" class="card__title mb-2">Chủ đề chương trình Ngữ văn (${cache.topics.length})</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>STT</th><th>Chủ đề</th><th>Thể loại gắn kết</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                <tbody>
+                  ${cache.topics
+                    .map(
+                      (t) => `
+                    <tr>
+                      <td>${t.order || t.id}</td>
+                      <td><strong>${window.VF.escapeHtml(t.name)}</strong></td>
+                      <td>${window.VF.escapeHtml(genreMap.get(Number(t.genreId)) || '—')}</td>
+                      <td>${window.VF.statusBadge(t.status)}</td>
+                      <td>
+                        <div class="flex-gap">
+                          <button type="button" class="btn btn--sm" data-edit-topic="${t.id}">Sửa</button>
+                          <button type="button" class="btn ${t.status === 'visible' ? 'btn--danger' : 'btn--secondary'} btn--sm" data-toggle-topic="${t.id}">
+                            ${t.status === 'visible' ? 'Ẩn' : 'Hiển thị'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `
+                    )
+                    .join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card card--heritage" aria-labelledby="acTopicFormTitle">
+            <h2 id="acTopicFormTitle" class="card__title mb-2">${edit ? 'Sửa chủ đề #' + edit.id : 'Thêm chủ đề chương trình'}</h2>
+            <form id="topicForm" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="tfName">Tên chủ đề</label>
+                <input id="tfName" name="name" class="form-control" type="text" value="${window.VF.escapeHtml(edit ? edit.name : '')}" placeholder="Ví dụ: Khát vọng tự do trong văn học hiện đại" required>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="tfGenre">Thuộc thể loại</label>
+                  <select id="tfGenre" name="genreId" class="form-control">
+                    ${cache.genres
+                      .map(
+                        (g) =>
+                          `<option value="${g.id}" ${edit && Number(edit.genreId) === Number(g.id) ? 'selected' : ''}>${window.VF.escapeHtml(g.name)}</option>`
+                      )
+                      .join('')}
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="tfOrder">Thứ tự</label>
+                  <input id="tfOrder" name="order" class="form-control" type="number" min="1" value="${edit ? edit.order : cache.topics.length + 1}" required>
+                </div>
+              </div>
+              <div class="flex-gap">
+                <button type="submit" class="btn btn--primary btn--sm">${edit ? 'Lưu chủ đề' : '+ Thêm chủ đề'}</button>
+                ${edit ? '<button type="button" id="btnCancelTopic" class="btn btn--sm">Hủy</button>' : ''}
+              </div>
+            </form>
+          </section>
+        </div>
+      `;
+
+      const cancelBtn = document.getElementById('btnCancelTopic');
+      if (cancelBtn) cancelBtn.addEventListener('click', () => { editingTopicId = null; renderTopicsTab(body); });
+
+      body.querySelectorAll('[data-edit-topic]').forEach((b) =>
+        b.addEventListener('click', () => { editingTopicId = Number(b.dataset.editTopic); renderTopicsTab(body); })
+      );
+      body.querySelectorAll('[data-toggle-topic]').forEach((b) =>
+        b.addEventListener('click', async () => {
+          const item = cache.topics.find((t) => Number(t.id) === Number(b.dataset.toggleTopic));
+          if (!item) return;
+          const next = item.status === 'visible' ? 'archived' : 'visible';
+          await window.VF.api.update('topics', item.id, { status: next });
+          window.VF.toast('Đã cập nhật trạng thái hiển thị chủ đề!', 'success');
+          await loadAll();
+        })
+      );
+
+      document.getElementById('topicForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const check = window.VF.validateForm(form, [
+          {
+            name: 'name',
+            label: 'Tên chủ đề',
+            required: true,
+            minLength: 4,
+            custom: (val) =>
+              cache.topics.some((t) => t.name.toLowerCase() === val.toLowerCase() && Number(t.id) !== Number(editingTopicId))
+                ? 'Tên chủ đề này đã tồn tại.'
+                : '',
+          },
+          { name: 'order', label: 'Thứ tự', required: true, min: 1 },
+        ]);
+        if (!check.valid) return;
+
+        const payload = {
+          genreId: Number(form.elements.genreId.value),
+          name: check.data.name,
+          order: Number(check.data.order),
+          status: edit ? edit.status : 'visible',
+        };
+        if (editingTopicId) {
+          await window.VF.api.update('topics', editingTopicId, payload);
+          window.VF.toast('Đã cập nhật chủ đề chương trình!', 'success');
+        } else {
+          await window.VF.api.create('topics', payload);
+          window.VF.toast('Đã thêm chủ đề mới!', 'success');
+        }
+        editingTopicId = null;
+        await loadAll();
+      });
+    }
+
+    /* ---------------- TAB 3: THAM SỐ HỆ THỐNG (settings) ---------------- */
+    function renderSettingsTab(body) {
+      body.innerHTML = `
+        <section class="card card--heritage" style="max-width:780px;" aria-labelledby="acSettingsTitle">
+          <h2 id="acSettingsTitle" class="card__title mb-2">Tham số vận hành toàn hệ thống</h2>
+          <p class="text-sm text-muted mb-3">
+            Danh sách lớp (<code>classes</code>) và số từ tối thiểu mặc định (<code>defaultMinWords</code>) sẽ đồng bộ tự động tới trang Giao đề và Đăng ký.
+          </p>
+          <form id="settingsForm" novalidate>
+            ${cache.settings
+              .map(
+                (s) => `
+              <div class="form-group">
+                <label class="form-label" for="set_${window.VF.escapeHtml(s.key)}">${window.VF.escapeHtml(s.label)} (<code>${window.VF.escapeHtml(s.key)}</code>)</label>
+                <input
+                  id="set_${window.VF.escapeHtml(s.key)}"
+                  name="${window.VF.escapeHtml(s.key)}"
+                  class="form-control"
+                  type="${s.key === 'defaultMinWords' ? 'number' : 'text'}"
+                  value="${window.VF.escapeHtml(s.value)}"
+                  required
+                >
+              </div>
+            `
+              )
+              .join('')}
+            <button type="submit" class="btn btn--primary">Lưu toàn bộ cấu hình hệ thống</button>
+          </form>
+        </section>
+      `;
+
+      document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const rules = cache.settings.map((s) => ({
+          name: s.key,
+          label: s.label,
+          required: true,
+          ...(s.key === 'defaultMinWords' ? { min: 50, max: 2000 } : {}),
+        }));
+        const check = window.VF.validateForm(form, rules);
+        if (!check.valid) return;
+
+        for (const s of cache.settings) {
+          const val = check.data[s.key];
+          if (val !== s.value) {
+            await window.VF.api.update('settings', s.id, { value: val });
           }
-        </section>
+        }
+        window.VF.toast('Đã lưu toàn bộ tham số cấu hình hệ thống!', 'success');
+        await loadAll();
+      });
+    }
 
-        <aside class="card">
-          <div class="flex-between mb-2">
-            <h2 class="card__title">${editing ? 'Sửa Thể loại' : 'Thêm Thể loại mới'}</h2>
-            ${editing ? '<button type="button" id="cancelGEdit" class="btn btn--sm">Hủy</button>' : ''}
-          </div>
-          <form id="genreForm" novalidate>
-            <div class="form-group">
-              <label class="form-label" for="gfName">Tên thể loại *</label>
-              <input id="gfName" name="name" class="form-control" value="${VF.escapeHtml(editing?.name || '')}" placeholder="Ví dụ: Phóng sự hiện thực">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gfOrder">Thứ tự hiển thị *</label>
-              <input id="gfOrder" name="order" type="number" min="1" class="form-control" value="${editing?.order || genres.length + 1}">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="gfDesc">Mô tả ngắn *</label>
-              <textarea id="gfDesc" name="description" class="form-control" rows="3">${VF.escapeHtml(editing?.description || '')}</textarea>
-            </div>
-            <button type="submit" class="btn btn--primary" style="width:100%;">
-              ${editing ? '💾 Cập nhật thể loại' : '＋ Thêm thể loại'}
-            </button>
-          </form>
-        </aside>
-      </div>
-    `;
-
-    const cancelBtn = document.getElementById('cancelGEdit');
-    if (cancelBtn) cancelBtn.addEventListener('click', () => { editGenreId = null; renderGenresTab(); });
-
-    host.querySelectorAll('[data-editg]').forEach((b) =>
-      b.addEventListener('click', () => { editGenreId = Number(b.dataset.editg); renderGenresTab(); })
-    );
-    host.querySelectorAll('[data-toggleg]').forEach((b) =>
-      b.addEventListener('click', async () => {
-        const g = genres.find((x) => Number(x.id) === Number(b.dataset.toggleg));
-        if (!g) return;
-        const next = g.status === 'archived' ? 'visible' : 'archived';
-        const updated = await VanFlowAPI.update('genres', g.id, { status: next });
-        genres = genres.map((x) => (Number(x.id) === Number(g.id) ? updated : x));
-        VF.toast(`Đã chuyển thể loại sang trạng thái ${next === 'visible' ? 'Hiển thị' : 'Ẩn'}!`, 'success');
-        renderGenresTab();
-      })
-    );
-
-    document.getElementById('genreForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const check = VF.validateForm(form, [
-        {
-          name: 'name',
-          label: 'Tên thể loại',
-          required: true,
-          minLength: 3,
-          custom: (val) =>
-            genres.some((g) => g.name.toLowerCase() === val.toLowerCase() && Number(g.id) !== Number(editGenreId))
-              ? 'Tên thể loại này đã tồn tại.'
-              : '',
-        },
-        { name: 'order', label: 'Thứ tự hiển thị', required: true, min: 1 },
-        { name: 'description', label: 'Mô tả ngắn', required: true, minLength: 8 },
-      ]);
-      if (!check.valid) return;
-
-      const payload = {
-        name: check.data.name,
-        slug: check.data.name.toLowerCase().replace(/\s+/g, '-'),
-        order: Number(check.data.order),
-        description: check.data.description,
-        status: editing ? editing.status : 'visible',
-      };
-
-      if (editing) {
-        const updated = await VanFlowAPI.update('genres', editing.id, payload);
-        genres = genres.map((g) => (Number(g.id) === Number(editing.id) ? updated : g));
-        editGenreId = null;
-        VF.toast('Đã cập nhật thể loại!', 'success');
-      } else {
-        const created = await VanFlowAPI.create('genres', payload);
-        genres.push(created);
-        VF.toast('Đã thêm thể loại mới (sẽ hiển thị ngay ở Trang chủ)!', 'success');
-      }
-      renderGenresTab();
-    });
-  }
-
-  /* ---------------- TAB 2: CHỦ ĐỀ CHƯƠNG TRÌNH (topics) ---------------- */
-  function renderTopicsTab() {
-    const editing = topics.find((t) => Number(t.id) === Number(editTopicId)) || null;
-    const genreMap = Object.fromEntries(genres.map((g) => [g.id, g.name]));
-
-    host.innerHTML = `
-      <div class="split-7-5">
-        <section class="card">
-          <h2 class="card__title mb-2">Chủ đề chương trình Ngữ văn (${topics.length})</h2>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Chủ đề</th>
-                  <th>Thuộc thể loại</th>
-                  <th>Trạng thái</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${topics
-                  .map(
-                    (t) => `
-                  <tr>
-                    <td><strong>${VF.escapeHtml(t.name)}</strong></td>
-                    <td>${VF.escapeHtml(genreMap[t.genreId] || '—')}</td>
-                    <td>${VF.statusBadge(t.status)}</td>
-                    <td>
-                      <div class="flex-gap">
-                        <button type="button" class="btn btn--sm" data-edittop="${t.id}">Sửa</button>
-                        <button type="button" class="btn btn--sm" data-toggletop="${t.id}">
-                          ${t.status === 'archived' ? 'Hiện lại' : 'Ẩn'}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>`
-                  )
-                  .join('')}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <aside class="card">
-          <div class="flex-between mb-2">
-            <h2 class="card__title">${editing ? 'Sửa Chủ đề' : 'Thêm Chủ đề mới'}</h2>
-            ${editing ? '<button type="button" id="cancelTopEdit" class="btn btn--sm">Hủy</button>' : ''}
-          </div>
-          <form id="topicForm" novalidate>
-            <div class="form-group">
-              <label class="form-label" for="tfName">Tên chủ đề *</label>
-              <input id="tfName" name="name" class="form-control" value="${VF.escapeHtml(editing?.name || '')}">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="tfGenre">Gắn với Thể loại *</label>
-              <select id="tfGenre" name="genreId" class="form-control">
-                ${genres.map((g) => `<option value="${g.id}" ${Number(editing?.genreId) === Number(g.id) ? 'selected' : ''}>${VF.escapeHtml(g.name)}</option>`).join('')}
-              </select>
-            </div>
-            <button type="submit" class="btn btn--primary" style="width:100%;">
-              ${editing ? '💾 Cập nhật chủ đề' : '＋ Thêm chủ đề'}
-            </button>
-          </form>
-        </aside>
-      </div>
-    `;
-
-    const cancelBtn = document.getElementById('cancelTopEdit');
-    if (cancelBtn) cancelBtn.addEventListener('click', () => { editTopicId = null; renderTopicsTab(); });
-
-    host.querySelectorAll('[data-edittop]').forEach((b) =>
-      b.addEventListener('click', () => { editTopicId = Number(b.dataset.edittop); renderTopicsTab(); })
-    );
-    host.querySelectorAll('[data-toggletop]').forEach((b) =>
-      b.addEventListener('click', async () => {
-        const t = topics.find((x) => Number(x.id) === Number(b.dataset.toggletop));
-        if (!t) return;
-        const next = t.status === 'archived' ? 'visible' : 'archived';
-        const updated = await VanFlowAPI.update('topics', t.id, { status: next });
-        topics = topics.map((x) => (Number(x.id) === Number(t.id) ? updated : x));
-        VF.toast('Đã cập nhật trạng thái chủ đề!', 'success');
-        renderTopicsTab();
-      })
-    );
-
-    document.getElementById('topicForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const check = VF.validateForm(form, [
-        {
-          name: 'name',
-          label: 'Tên chủ đề',
-          required: true,
-          minLength: 5,
-          custom: (val) =>
-            topics.some((t) => t.name.toLowerCase() === val.toLowerCase() && Number(t.id) !== Number(editTopicId))
-              ? 'Tên chủ đề này đã tồn tại.'
-              : '',
-        },
-      ]);
-      if (!check.valid) return;
-
-      const payload = {
-        name: check.data.name,
-        genreId: Number(form.elements.genreId.value),
-        order: editing?.order || topics.length + 1,
-        status: editing ? editing.status : 'visible',
-      };
-
-      if (editing) {
-        const updated = await VanFlowAPI.update('topics', editing.id, payload);
-        topics = topics.map((t) => (Number(t.id) === Number(editing.id) ? updated : t));
-        editTopicId = null;
-        VF.toast('Đã cập nhật chủ đề!', 'success');
-      } else {
-        const created = await VanFlowAPI.create('topics', payload);
-        topics.push(created);
-        VF.toast('Đã thêm chủ đề mới!', 'success');
-      }
-      renderTopicsTab();
-    });
-  }
-
-  /* ---------------- TAB 3: THAM SỐ CẤU HÌNH HỆ THỐNG (settings) ---------------- */
-  function renderSettingsTab() {
-    host.innerHTML = `
-      <section class="card" style="max-width:760px;">
-        <h2 class="card__title mb-2">Cấu hình chung toàn nền tảng VănFlow</h2>
-        <p class="text-sm text-muted mb-3">Mọi thay đổi tại đây (ví dụ danh sách lớp mở đăng ký) sẽ đồng bộ trực tiếp sang biểu mẫu Đăng ký và Giao bài viết.</p>
-        <form id="settingsForm" novalidate>
-          ${settings
-            .map(
-              (s) => `
-            <div class="form-group">
-              <label class="form-label" for="cfg-${VF.escapeHtml(s.key)}">${VF.escapeHtml(s.label)} (<code>${VF.escapeHtml(s.key)}</code>) *</label>
-              <input id="cfg-${VF.escapeHtml(s.key)}" name="${VF.escapeHtml(s.key)}" class="form-control" value="${VF.escapeHtml(s.value)}">
-            </div>`
-            )
-            .join('')}
-          <button type="submit" class="btn btn--primary">💾 Lưu toàn bộ cấu hình</button>
-        </form>
-      </section>
-    `;
-
-    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const rules = settings.map((s) => ({
-        name: s.key,
-        label: s.label,
-        required: true,
-        custom: (val) => (s.key === 'defaultMinWords' && (Number.isNaN(Number(val)) || Number(val) < 50) ? 'Số từ tối thiểu mặc định phải từ 50 trở lên.' : ''),
-      }));
-
-      const check = VF.validateForm(form, rules);
-      if (!check.valid) return;
-
-      for (const s of settings) {
-        const updated = await VanFlowAPI.update('settings', s.id, { value: check.data[s.key] });
-        s.value = updated.value;
-      }
-      VF.toast('Đã lưu cập nhật cấu hình hệ thống!', 'success');
-    });
-  }
-
-  VF.initRoleLayout({
-    pageKey: 'admin-config',
-    allowedRoles: ['admin'],
-    title: 'Cấu hình Hệ thống, Thể loại & Chủ đề',
-    subtitle: 'Quản lý danh mục khung chương trình Ngữ văn và các tham số vận hành nền tảng',
-  }).then((user) => {
-    if (user) initConfigPage();
+    await loadAll();
   });
-})();
+})(window, document);

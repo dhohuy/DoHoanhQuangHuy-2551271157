@@ -1,468 +1,514 @@
 /* ==========================================================================
-   MODULE MÀN HÌNH 06: LẬP DÀN Ý BÀI VĂN THEO BƯỚC & KÉO THẢ LUẬN ĐIỂM
-   (js/modules/student-outline.js) — ĐIỂM NHẤN TRUYỀN ĐẠT #2 (MỤC 11)
-   Tệp HTML: pages/student-outline.html | Vai trò: Học sinh | CRUD: C/R/U | SV1
+   VĂNFLOW — LẬP DÀN Ý TỪNG BƯỚC TRỰC QUAN & KÉO-THẢ (js/modules/student-outline.js)
+   Phụ trách chính: SV1 (Cách truyền đạt 2 — Mục 11 · student-outline.html)
    ========================================================================== */
 
-(function () {
+(function (window, document) {
   'use strict';
 
-  const host = document.getElementById('outlineWorkspaceHost');
-  const workSelect = document.getElementById('outlineWorkSelect');
-  const savedSelect = document.getElementById('mySavedOutlineSelect');
-  const newOutlineBtn = document.getElementById('newOutlineBtn');
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = await window.VF.initRoleLayout({
+      pageKey: 'student-outline',
+      allowedRoles: ['student'],
+      title: 'Lập dàn ý 3 bước trực quan',
+      subtitle: 'Nạp khung gợi ý của Giáo viên, kéo-thả sắp xếp cây luận điểm — dẫn chứng và lưu dàn ý để viết bài.',
+    });
+    if (!user) return;
 
-  let currentUser = null;
-  let works = [];
-  let teacherOutlines = [];
-  let myOutlines = [];
+    const builderHost = document.getElementById('outlineBuilderHost');
+    const savedListHost = document.getElementById('savedOutlinesHost');
+    const params = new URLSearchParams(window.location.search);
+    const paramWorkId = Number(params.get('workId')) || 1;
 
-  let currentStep = 0; // 0 = Mở bài, 1 = Thân bài, 2 = Kết bài
-  let dragSectionIndex = null;
-  let draft = {
-    id: null,
-    workId: 1,
-    outlineId: null,
-    title: '',
-    intro: '',
-    sections: [
-      { id: 1, point: '', evidence: '' },
-      { id: 2, point: '', evidence: '' },
-    ],
-    conclusion: '',
-    status: 'draft',
-  };
+    let works = [];
+    let teacherOutlines = [];
+    let myOutlines = [];
 
-  async function initData() {
-    VF.renderLoading(host, 'Đang tải khung gợi ý dàn ý và bản lưu cá nhân...');
-    try {
-      const [wList, tOutlines, sOutlines] = await Promise.all([
-        VanFlowAPI.getAll('works', { filters: { status: 'published' } }),
-        VanFlowAPI.getAll('outlines', { filters: { status: 'published' }, ignoreDemoState: true }),
-        VanFlowAPI.getAll('studentOutlines', { filters: { studentId: currentUser.id }, ignoreDemoState: true }),
-      ]);
-
-      works = wList;
-      teacherOutlines = tOutlines;
-      myOutlines = sOutlines;
-
-      if (!works.length) {
-        VF.renderEmpty(host, 'Chưa có tác phẩm để lập dàn ý', 'Khôi phục dữ liệu hoặc chọn chế độ bình thường.');
-        return;
-      }
-
-      const params = new URLSearchParams(window.location.search);
-      const reqWorkId = Number(params.get('workId')) || works[0].id;
-
-      workSelect.innerHTML = works
-        .map((w) => `<option value="${w.id}" ${Number(w.id) === Number(reqWorkId) ? 'selected' : ''}>${VF.escapeHtml(w.title)} — ${VF.escapeHtml(w.author)}</option>`)
-        .join('');
-
-      refreshSavedDropdown();
-      loadOrResetDraftForWork(Number(workSelect.value));
-    } catch (err) {
-      VF.renderError(host, err.message, initData);
-    }
-  }
-
-  function refreshSavedDropdown(selectedId) {
-    const workId = Number(workSelect.value);
-    const list = myOutlines.filter((o) => Number(o.workId) === workId);
-    savedSelect.innerHTML = [
-      '<option value="new">— Đang soạn dàn ý mới —</option>',
-      ...list.map(
-        (o) =>
-          `<option value="${o.id}" ${Number(o.id) === Number(selectedId) ? 'selected' : ''}>${VF.escapeHtml(o.title)} (${o.status === 'done' ? 'Hoàn thành' : 'Nháp'})</option>`
-      ),
-    ].join('');
-  }
-
-  function loadOrResetDraftForWork(workId) {
-    const existing = myOutlines.find((o) => Number(o.workId) === Number(workId));
-    if (existing) {
-      savedSelect.value = String(existing.id);
-      loadSavedOutline(existing.id);
-    } else {
-      startFreshDraft(workId);
-    }
-  }
-
-  function startFreshDraft(workId) {
-    const work = works.find((w) => Number(w.id) === Number(workId));
-    const guide = teacherOutlines.find((o) => Number(o.workId) === Number(workId));
-    currentStep = 0;
-    draft = {
-      id: null,
-      workId: Number(workId),
-      outlineId: guide ? guide.id : null,
-      title: work ? `Dàn ý cá nhân: Phân tích ${work.title}` : 'Dàn ý bài nghị luận mới',
+    // Trạng thái trình dựng dàn ý 3 bước
+    let state = {
+      editingId: null,
+      step: 1, // 1: Tác phẩm & Mở bài | 2: Luận điểm kéo-thả | 3: Kết bài & Xem trước
+      workId: paramWorkId,
+      outlineId: null,
+      title: '',
       intro: '',
       sections: [
-        { id: Date.now(), point: '', evidence: '' },
-        { id: Date.now() + 1, point: '', evidence: '' },
+        { id: 1, point: '', evidence: '' },
+        { id: 2, point: '', evidence: '' },
       ],
       conclusion: '',
       status: 'draft',
     };
-    savedSelect.value = 'new';
-    renderWorkspace();
-  }
 
-  function loadSavedOutline(outlineId) {
-    const found = myOutlines.find((o) => Number(o.id) === Number(outlineId));
-    if (!found) {
-      startFreshDraft(Number(workSelect.value));
-      return;
+    let dragFromIdx = null;
+
+    async function loadAll() {
+      window.VF.renderLoading(builderHost, 'Đang tải khung dàn ý gợi ý và danh sách dàn ý cá nhân...');
+      try {
+        const [workList, tplList, stuList] = await Promise.all([
+          window.VF.api.getAll('works', { delay: 70 }),
+          window.VF.api.getAll('outlines', { delay: 60 }),
+          window.VF.api.getAll('studentOutlines', { delay: 60 }),
+        ]);
+
+        works = workList;
+        teacherOutlines = tplList.filter((o) => o.status === 'published');
+        myOutlines = stuList
+          .filter((o) => Number(o.studentId) === Number(user.id))
+          .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+
+        if (!works.length) {
+          window.VF.renderEmpty(builderHost, 'Chưa có tác phẩm để lập dàn ý', 'Không tìm thấy dữ liệu tác phẩm.');
+          savedListHost.innerHTML = '';
+          return;
+        }
+
+        if (!works.some((w) => Number(w.id) === Number(state.workId))) {
+          state.workId = Number(works[0].id);
+        }
+
+        renderBuilder();
+        renderSavedList();
+      } catch (err) {
+        window.VF.renderError(builderHost, err.message, loadAll);
+        savedListHost.innerHTML = '';
+      }
     }
-    currentStep = 0;
-    draft = JSON.parse(JSON.stringify(found));
-    if (!Array.isArray(draft.sections) || !draft.sections.length) {
-      draft.sections = [{ id: 1, point: '', evidence: '' }];
+
+    function applyTeacherTemplate() {
+      const tpl = teacherOutlines.find((o) => Number(o.workId) === Number(state.workId));
+      if (!tpl) {
+        window.VF.toast('Tác phẩm này hiện chưa có khung dàn ý gợi ý công khai từ Giáo viên.', 'error');
+        return;
+      }
+      state.outlineId = tpl.id;
+      if (!state.title.trim()) state.title = `${tpl.title} (Bản cá nhân)`;
+      state.intro = tpl.introHint || '';
+      state.sections = (tpl.sections || []).map((s, idx) => ({
+        id: idx + 1,
+        point: s.point || '',
+        evidence: s.evidence || '',
+      }));
+      state.conclusion = tpl.conclusionHint || '';
+      window.VF.toast(`Đã nạp khung gợi ý "${tpl.title}" — bạn có thể chỉnh sửa và kéo-thả tự do!`, 'success');
+      renderBuilder();
     }
-    renderWorkspace();
-  }
 
-  function renderWorkspace() {
-    const guide = teacherOutlines.find((o) => Number(o.workId) === Number(draft.workId));
-    const steps = ['Bước 1: Mở bài', 'Bước 2: Thân bài (Luận điểm & Dẫn chứng)', 'Bước 3: Kết bài & Tổng duyệt'];
+    function resetToNewOutline() {
+      state = {
+        editingId: null,
+        step: 1,
+        workId: works[0] ? Number(works[0].id) : 1,
+        outlineId: null,
+        title: '',
+        intro: '',
+        sections: [
+          { id: 1, point: '', evidence: '' },
+          { id: 2, point: '', evidence: '' },
+        ],
+        conclusion: '',
+        status: 'draft',
+      };
+      renderBuilder();
+    }
 
-    host.innerHTML = `
-      <div class="split-7-5">
-        <section class="card" aria-label="Trình lập dàn ý từng bước">
-          <div class="flex-between mb-2">
-            <h2 class="card__title">Cây lập dàn ý từng bước</h2>
-            ${VF.statusBadge(draft.status)}
-          </div>
+    function captureCurrentStepInputs() {
+      const titleEl = document.getElementById('olTitle');
+      const introEl = document.getElementById('olIntro');
+      const workEl = document.getElementById('olWorkId');
+      const concEl = document.getElementById('olConclusion');
 
-          <div class="form-group">
-            <label for="draftTitleInput" class="form-label">Tiêu đề dàn ý của em *</label>
-            <input type="text" id="draftTitleInput" class="form-control" value="${VF.escapeHtml(draft.title)}" placeholder="Ví dụ: Dàn ý phân tích sức sống tiềm tàng của Mị">
-          </div>
+      if (workEl) state.workId = Number(workEl.value);
+      if (titleEl) state.title = titleEl.value;
+      if (introEl) state.intro = introEl.value;
+      if (concEl) state.conclusion = concEl.value;
 
-          <ol class="stepper" aria-label="Các bước lập dàn ý">
-            ${steps
-              .map(
-                (label, idx) => `
-              <li class="stepper__item ${idx === currentStep ? 'is-active' : idx < currentStep ? 'is-done' : ''}" ${idx === currentStep ? 'aria-current="step"' : ''}>
-                ${idx < currentStep ? '✓ ' : ''}${label}
-              </li>`
-              )
-              .join('')}
-          </ol>
-
-          <div id="stepContentArea"></div>
-          <p id="stepValidationMsg" class="field-error" role="alert"></p>
-
-          <div class="flex-between mt-3" style="border-top:1px solid var(--border-color); padding-top:14px;">
-            <button type="button" id="prevStepBtn" class="btn" ${currentStep === 0 ? 'disabled' : ''}>← Bước trước</button>
-            <div class="flex-gap">
-              <button type="button" id="saveDraftBtn" class="btn">💾 Lưu nháp</button>
-              <button type="button" id="nextOrFinishBtn" class="btn btn--primary">
-                ${currentStep === 2 ? '✓ Hoàn thành & Lưu dàn ý' : 'Bước tiếp theo →'}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <aside class="card" aria-label="Khung dàn ý gợi ý của giáo viên">
-          <h3 class="card__title mb-2">📌 Khung gợi ý của Giáo viên</h3>
-          ${
-            guide
-              ? `<p class="text-sm"><strong>${VF.escapeHtml(guide.title)}</strong></p>
-                 <p class="text-sm text-muted"><strong>Mở bài gợi ý:</strong> ${VF.escapeHtml(guide.introHint || 'Giới thiệu tác giả, tác phẩm và vấn đề nghị luận.')}</p>
-                 <div style="display:flex; flex-direction:column; gap:10px; margin:12px 0;">
-                   ${(guide.sections || [])
-                     .map(
-                       (sec, idx) => `
-                     <div class="outline-item" style="margin:0;">
-                       <div class="flex-between">
-                         <strong class="text-sm">Gợi ý LĐ ${idx + 1}: ${VF.escapeHtml(sec.point)}</strong>
-                         <button type="button" class="btn btn--sm" data-adopt="${idx}">＋ Đưa vào bài</button>
-                       </div>
-                       <p class="text-sm text-muted" style="margin:4px 0 0;">Dẫn chứng: ${VF.escapeHtml(sec.evidence)}</p>
-                     </div>`
-                     )
-                     .join('')}
-                 </div>
-                 <p class="text-sm text-muted"><strong>Kết bài gợi ý:</strong> ${VF.escapeHtml(guide.conclusionHint || 'Khẳng định giá trị tư tưởng và nghệ thuật.')}</p>`
-              : '<p class="text-sm text-muted">Giáo viên chưa công bố khung gợi ý cho tác phẩm này. Em hãy tự triển khai các luận điểm sáng tạo của riêng mình!</p>'
-          }
-        </aside>
-      </div>
-    `;
-
-    renderCurrentStepBody();
-    bindWorkspaceEvents(guide);
-  }
-
-  function renderCurrentStepBody() {
-    const area = document.getElementById('stepContentArea');
-    if (currentStep === 0) {
-      area.innerHTML = `
-        <div class="form-group">
-          <label for="introTextarea" class="form-label">I. Mở bài (Giới thiệu tác giả, tác phẩm &amp; nêu vấn đề nghị luận — tối thiểu 20 ký tự) *</label>
-          <textarea id="introTextarea" class="form-control" rows="5" placeholder="Nhập ý mở bài của em...">${VF.escapeHtml(draft.intro)}</textarea>
-        </div>
-      `;
-      document.getElementById('introTextarea').addEventListener('input', (e) => {
-        draft.intro = e.target.value;
+      document.querySelectorAll('[data-sec-idx]').forEach((card) => {
+        const idx = Number(card.dataset.secIdx);
+        if (!state.sections[idx]) return;
+        const pInp = card.querySelector('[data-sec-field="point"]');
+        const eInp = card.querySelector('[data-sec-field="evidence"]');
+        if (pInp) state.sections[idx].point = pInp.value;
+        if (eInp) state.sections[idx].evidence = eInp.value;
       });
-      return;
     }
 
-    if (currentStep === 1) {
-      area.innerHTML = `
-        <div class="flex-between mb-2">
-          <span class="text-sm text-muted">💡 Kéo thả thẻ hoặc dùng nút ↑ ↓ để sắp xếp trình tự lập luận (tối thiểu 2 luận điểm).</span>
-          <button type="button" id="addSectionBtn" class="btn btn--sm btn--primary">＋ Thêm luận điểm</button>
-        </div>
-        <div id="sectionsList">
-          ${draft.sections
-            .map(
-              (sec, idx) => `
-            <div class="outline-item" draggable="true" data-secidx="${idx}">
-              <div class="flex-between mb-2">
-                <strong>⠿ Luận điểm ${idx + 1}</strong>
-                <div class="flex-gap">
-                  <button type="button" class="btn btn--sm" data-move="-1" data-idx="${idx}" aria-label="Đưa luận điểm lên" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                  <button type="button" class="btn btn--sm" data-move="1" data-idx="${idx}" aria-label="Đưa luận điểm xuống" ${idx === draft.sections.length - 1 ? 'disabled' : ''}>↓</button>
-                  <button type="button" class="btn btn--sm btn--danger" data-del="${idx}" aria-label="Xóa luận điểm" ${draft.sections.length <= 1 ? 'disabled' : ''}>✕</button>
+    function moveSection(fromIdx, toIdx) {
+      if (toIdx < 0 || toIdx >= state.sections.length || fromIdx === toIdx) return;
+      captureCurrentStepInputs();
+      const [moved] = state.sections.splice(fromIdx, 1);
+      state.sections.splice(toIdx, 0, moved);
+      renderBuilder();
+      window.VF.toast(`Đã chuyển Luận điểm #${fromIdx + 1} sang vị trí #${toIdx + 1}.`);
+    }
+
+    async function saveOutline(targetStatus) {
+      captureCurrentStepInputs();
+
+      const cleanSections = state.sections
+        .map((s, i) => ({
+          id: i + 1,
+          point: String(s.point || '').trim(),
+          evidence: String(s.evidence || '').trim(),
+        }))
+        .filter((s) => s.point || s.evidence);
+
+      if (!state.title.trim() || state.title.trim().length < 4) {
+        state.step = 1;
+        renderBuilder();
+        window.VF.toast('Vui lòng nhập Tiêu đề dàn ý (tối thiểu 4 ký tự).', 'error');
+        return;
+      }
+
+      if (targetStatus === 'done') {
+        if (!state.intro.trim()) {
+          state.step = 1;
+          renderBuilder();
+          window.VF.toast('Hãy điền ý Mở bài trước khi đánh dấu Hoàn thành dàn ý.', 'error');
+          return;
+        }
+        if (!cleanSections.length || cleanSections.some((s) => !s.point)) {
+          state.step = 2;
+          renderBuilder();
+          window.VF.toast('Cần ít nhất 1 Luận điểm rõ ràng ở Thân bài.', 'error');
+          return;
+        }
+        if (!state.conclusion.trim()) {
+          state.step = 3;
+          renderBuilder();
+          window.VF.toast('Hãy điền ý Kết bài ở Bước 3 trước khi hoàn thành.', 'error');
+          return;
+        }
+      }
+
+      const payload = {
+        studentId: user.id,
+        workId: Number(state.workId),
+        outlineId: state.outlineId || null,
+        title: state.title.trim(),
+        intro: state.intro.trim(),
+        sections: cleanSections.length ? cleanSections : [{ id: 1, point: '', evidence: '' }],
+        conclusion: state.conclusion.trim(),
+        status: targetStatus,
+      };
+
+      try {
+        if (state.editingId) {
+          await window.VF.api.update('studentOutlines', state.editingId, payload);
+          window.VF.toast(
+            targetStatus === 'done' ? 'Đã cập nhật & hoàn thành dàn ý!' : 'Đã lưu bản nháp dàn ý!',
+            'success'
+          );
+        } else {
+          const created = await window.VF.api.create('studentOutlines', payload);
+          state.editingId = created.id;
+          window.VF.toast(
+            targetStatus === 'done' ? 'Đã tạo & hoàn thành dàn ý mới!' : 'Đã lưu nháp dàn ý mới!',
+            'success'
+          );
+        }
+        state.status = targetStatus;
+        await loadAll();
+      } catch (err) {
+        window.VF.toast(err.message || 'Không thể lưu dàn ý.', 'error');
+      }
+    }
+
+    function renderBuilder() {
+      const workObj = works.find((w) => Number(w.id) === Number(state.workId)) || works[0];
+      const hasTemplate = teacherOutlines.some((o) => Number(o.workId) === Number(state.workId));
+
+      let stepBody = '';
+      if (state.step === 1) {
+        stepBody = `
+          <div class="form-group">
+            <label class="form-label" for="olWorkId">Tác phẩm trọng tâm</label>
+            <select id="olWorkId" class="form-control">
+              ${works
+                .map(
+                  (w) =>
+                    `<option value="${w.id}" ${Number(w.id) === Number(state.workId) ? 'selected' : ''}>Văn ${w.gradeLevel} · ${window.VF.escapeHtml(w.title)} (${window.VF.escapeHtml(w.author)})</option>`
+                )
+                .join('')}
+            </select>
+          </div>
+          <div class="flex-between mb-2" style="padding:10px 12px; border-radius:var(--radius-sm); background:var(--bg-subtle); border:1px solid var(--border-color);">
+            <span class="text-sm">
+              ${
+                hasTemplate
+                  ? 'Giáo viên đã biên soạn sẵn <strong>Khung dàn ý gợi ý</strong> cho tác phẩm này.'
+                  : 'Tác phẩm này chưa có khung gợi ý — bạn có thể tự xây cây luận điểm bên dưới.'
+              }
+            </span>
+            <button type="button" id="btnLoadTemplate" class="btn btn--secondary btn--sm" ${hasTemplate ? '' : 'disabled'}>
+              ✨ Nạp khung gợi ý GV
+            </button>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="olTitle">Tiêu đề dàn ý cá nhân</label>
+            <input id="olTitle" class="form-control" type="text" value="${window.VF.escapeHtml(state.title)}" placeholder="Ví dụ: Dàn ý phân tích sức sống tiềm tàng của Mị">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="olIntro">I. Mở bài (Dẫn dắt tác giả, tác phẩm và vấn đề nghị luận)</label>
+            <textarea id="olIntro" class="form-control" placeholder="Nêu nét chính về tác giả, xuất xứ tác phẩm và luận đề cần phân tích...">${window.VF.escapeHtml(state.intro)}</textarea>
+          </div>
+        `;
+      } else if (state.step === 2) {
+        stepBody = `
+          <div class="flex-between mb-2">
+            <div>
+              <strong>II. Cây Luận điểm &amp; Dẫn chứng (${state.sections.length} nhánh)</strong>
+              <p class="text-sm text-muted" style="margin:2px 0 0;">Kéo-thả từng thẻ luận điểm hoặc dùng nút ↑ / ↓ để sắp xếp mạch lập luận chặt chẽ.</p>
+            </div>
+            <button type="button" id="btnAddSection" class="btn btn--primary btn--sm">+ Thêm luận điểm</button>
+          </div>
+
+          <div id="outlineDragList">
+            ${state.sections
+              .map(
+                (sec, idx) => `
+              <div class="outline-item" draggable="true" data-sec-idx="${idx}">
+                <div class="flex-between mb-2">
+                  <span class="badge badge--primary" style="cursor:grab;" title="Kéo để sắp xếp lại vị trí">☰ Luận điểm ${idx + 1}</span>
+                  <div class="flex-gap">
+                    <button type="button" class="btn btn--sm" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Đưa luận điểm ${idx + 1} lên trên">↑</button>
+                    <button type="button" class="btn btn--sm" data-move-down="${idx}" ${idx === state.sections.length - 1 ? 'disabled' : ''} aria-label="Đưa luận điểm ${idx + 1} xuống dưới">↓</button>
+                    <button type="button" class="btn btn--danger btn--sm" data-del-sec="${idx}" ${state.sections.length <= 1 ? 'disabled' : ''}>Xóa nhánh</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="secPoint${idx}">Luận điểm chính</label>
+                  <input id="secPoint${idx}" class="form-control" data-sec-field="point" type="text" value="${window.VF.escapeHtml(sec.point)}" placeholder="Ví dụ: Sức sống trỗi dậy trong đêm tình mùa xuân">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="secEv${idx}">Dẫn chứng &amp; Chi tiết nghệ thuật</label>
+                  <textarea id="secEv${idx}" class="form-control" style="min-height:74px;" data-sec-field="evidence" placeholder="Trích chi tiết đắt giá, câu văn/câu thơ và phân tích nghệ thuật...">${window.VF.escapeHtml(sec.evidence)}</textarea>
                 </div>
               </div>
-              <div class="form-group">
-                <label class="form-label text-sm">Nội dung luận điểm *</label>
-                <input type="text" class="form-control" data-field="point" data-idx="${idx}" value="${VF.escapeHtml(sec.point)}" placeholder="Ví dụ: Sức sống trỗi dậy trong đêm tình mùa xuân">
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label text-sm">Luận cứ &amp; Dẫn chứng tiêu biểu trong tác phẩm *</label>
-                <textarea class="form-control" rows="2" style="min-height:68px;" data-field="evidence" data-idx="${idx}" placeholder="Ghi chi tiết, hình ảnh, câu văn dẫn chứng...">${VF.escapeHtml(sec.evidence)}</textarea>
-              </div>
-            </div>`
-            )
-            .join('')}
+            `
+              )
+              .join('')}
+          </div>
+        `;
+      } else {
+        stepBody = `
+          <div class="form-group">
+            <label class="form-label" for="olConclusion">III. Kết bài (Khẳng định giá trị tư tưởng &amp; nghệ thuật)</label>
+            <textarea id="olConclusion" class="form-control" placeholder="Khái quát lại vấn đề, khẳng định tài năng nghệ thuật và giá trị nhân đạo của tác giả...">${window.VF.escapeHtml(state.conclusion)}</textarea>
+          </div>
+
+          <div class="card" style="background:var(--bg-elevated); border-left:4px solid var(--color-primary);">
+            <div class="flex-between mb-2">
+              <h3 class="card__title">Xem trước Cây dàn ý hoàn chỉnh</h3>
+              <span class="badge badge--neutral">${window.VF.escapeHtml(workObj ? workObj.title : '')}</span>
+            </div>
+            <p class="text-sm"><strong>Tiêu đề:</strong> ${window.VF.escapeHtml(state.title || '(Chưa nhập tiêu đề)')}</p>
+            <p class="text-sm"><strong>I. Mở bài:</strong> ${window.VF.escapeHtml(state.intro || '(Chưa nhập mở bài)')}</p>
+            <div class="text-sm mb-2">
+              <strong>II. Thân bài:</strong>
+              <ol style="margin:6px 0 0; padding-left:20px;">
+                ${state.sections
+                  .map(
+                    (s) => `
+                  <li style="margin-bottom:6px;">
+                    <strong>${window.VF.escapeHtml(s.point || '(Chưa nhập luận điểm)')}</strong>
+                    <div class="text-muted">↳ Dẫn chứng: ${window.VF.escapeHtml(s.evidence || '(Chưa nhập dẫn chứng)')}</div>
+                  </li>
+                `
+                  )
+                  .join('')}
+              </ol>
+            </div>
+            <p class="text-sm" style="margin-bottom:0;"><strong>III. Kết bài:</strong> ${window.VF.escapeHtml(state.conclusion || '(Chưa nhập kết bài)')}</p>
+          </div>
+        `;
+      }
+
+      builderHost.innerHTML = `
+        <div class="flex-between mb-2">
+          <div>
+            <h2 class="card__title">${state.editingId ? 'Đang chỉnh sửa dàn ý #' + state.editingId : 'Tạo dàn ý mới theo 3 bước'}</h2>
+            <p class="text-sm text-muted" style="margin:2px 0 0;">Tác phẩm đang chọn: <strong>${window.VF.escapeHtml(workObj ? workObj.title : '')}</strong></p>
+          </div>
+          ${state.editingId ? '<button type="button" id="btnNewOutline" class="btn btn--sm">+ Tạo dàn ý mới</button>' : ''}
+        </div>
+
+        <ol class="stepper" aria-label="Tiến trình lập dàn ý 3 bước">
+          <li class="stepper__item ${state.step === 1 ? 'is-active' : state.step > 1 ? 'is-done' : ''}" data-goto-step="1" style="cursor:pointer;">1. Tác phẩm &amp; Mở bài</li>
+          <li class="stepper__item ${state.step === 2 ? 'is-active' : state.step > 2 ? 'is-done' : ''}" data-goto-step="2" style="cursor:pointer;">2. Luận điểm (Kéo-thả)</li>
+          <li class="stepper__item ${state.step === 3 ? 'is-active' : ''}" data-goto-step="3" style="cursor:pointer;">3. Kết bài &amp; Lưu</li>
+        </ol>
+
+        <div>${stepBody}</div>
+
+        <div class="flex-between mt-3" style="padding-top:14px; border-top:1px solid var(--border-color);">
+          <div class="flex-gap">
+            <button type="button" id="btnStepPrev" class="btn btn--sm" ${state.step === 1 ? 'disabled' : ''}>← Bước trước</button>
+            <button type="button" id="btnStepNext" class="btn btn--secondary btn--sm" ${state.step === 3 ? 'disabled' : ''}>Bước tiếp theo →</button>
+          </div>
+          <div class="flex-gap">
+            <button type="button" id="btnSaveDraft" class="btn btn--sm">Lưu nháp</button>
+            <button type="button" id="btnSaveDone" class="btn btn--primary btn--sm">Hoàn thành &amp; Lưu dàn ý</button>
+          </div>
         </div>
       `;
 
-      const listEl = document.getElementById('sectionsList');
-      listEl.addEventListener('input', (e) => {
-        const idx = Number(e.target.dataset.idx);
-        const field = e.target.dataset.field;
-        if (!Number.isNaN(idx) && field) draft.sections[idx][field] = e.target.value;
+      bindBuilderEvents();
+    }
+
+    function bindBuilderEvents() {
+      const btnNew = document.getElementById('btnNewOutline');
+      if (btnNew) btnNew.addEventListener('click', resetToNewOutline);
+
+      const workSel = document.getElementById('olWorkId');
+      if (workSel) {
+        workSel.addEventListener('change', () => {
+          captureCurrentStepInputs();
+          state.workId = Number(workSel.value);
+          renderBuilder();
+        });
+      }
+
+      const btnTpl = document.getElementById('btnLoadTemplate');
+      if (btnTpl) btnTpl.addEventListener('click', applyTeacherTemplate);
+
+      const btnAdd = document.getElementById('btnAddSection');
+      if (btnAdd) {
+        btnAdd.addEventListener('click', () => {
+          captureCurrentStepInputs();
+          state.sections.push({ id: state.sections.length + 1, point: '', evidence: '' });
+          renderBuilder();
+        });
+      }
+
+      builderHost.querySelectorAll('[data-goto-step]').forEach((el) => {
+        el.addEventListener('click', () => {
+          captureCurrentStepInputs();
+          state.step = Number(el.dataset.gotoStep);
+          renderBuilder();
+        });
       });
 
-      listEl.addEventListener('click', (e) => {
-        const moveBtn = e.target.closest('[data-move]');
-        if (moveBtn) {
-          const from = Number(moveBtn.dataset.idx);
-          const to = from + Number(moveBtn.dataset.move);
-          if (to >= 0 && to < draft.sections.length) {
-            [draft.sections[from], draft.sections[to]] = [draft.sections[to], draft.sections[from]];
-            renderCurrentStepBody();
-          }
-          return;
-        }
-        const delBtn = e.target.closest('[data-del]');
-        if (delBtn && draft.sections.length > 1) {
-          draft.sections.splice(Number(delBtn.dataset.del), 1);
-          renderCurrentStepBody();
-        }
+      document.getElementById('btnStepPrev').addEventListener('click', () => {
+        captureCurrentStepInputs();
+        state.step = Math.max(1, state.step - 1);
+        renderBuilder();
       });
 
-      // Kéo thả sắp xếp trực quan
-      listEl.addEventListener('dragstart', (e) => {
-        const item = e.target.closest('[data-secidx]');
-        if (item) dragSectionIndex = Number(item.dataset.secidx);
+      document.getElementById('btnStepNext').addEventListener('click', () => {
+        captureCurrentStepInputs();
+        state.step = Math.min(3, state.step + 1);
+        renderBuilder();
       });
-      listEl.addEventListener('dragover', (e) => {
-        const item = e.target.closest('[data-secidx]');
-        if (item) {
+
+      document.getElementById('btnSaveDraft').addEventListener('click', () => saveOutline('draft'));
+      document.getElementById('btnSaveDone').addEventListener('click', () => saveOutline('done'));
+
+      // Nút di chuyển ↑ / ↓ & Xóa nhánh
+      builderHost.querySelectorAll('[data-move-up]').forEach((b) =>
+        b.addEventListener('click', () => moveSection(Number(b.dataset.moveUp), Number(b.dataset.moveUp) - 1))
+      );
+      builderHost.querySelectorAll('[data-move-down]').forEach((b) =>
+        b.addEventListener('click', () => moveSection(Number(b.dataset.moveDown), Number(b.dataset.moveDown) + 1))
+      );
+      builderHost.querySelectorAll('[data-del-sec]').forEach((b) =>
+        b.addEventListener('click', () => {
+          if (state.sections.length <= 1) return;
+          captureCurrentStepInputs();
+          state.sections.splice(Number(b.dataset.delSec), 1);
+          renderBuilder();
+        })
+      );
+
+      // Sự kiện Kéo-Thả HTML5 Drag and Drop
+      builderHost.querySelectorAll('#outlineDragList [data-sec-idx]').forEach((item) => {
+        item.addEventListener('dragstart', (e) => {
+          dragFromIdx = Number(item.dataset.secIdx);
+          if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+        });
+        item.addEventListener('dragover', (e) => {
           e.preventDefault();
           item.classList.add('is-dragover');
-        }
+        });
+        item.addEventListener('dragleave', () => item.classList.remove('is-dragover'));
+        item.addEventListener('drop', (e) => {
+          e.preventDefault();
+          item.classList.remove('is-dragover');
+          const toIdx = Number(item.dataset.secIdx);
+          if (dragFromIdx !== null && dragFromIdx !== toIdx) {
+            moveSection(dragFromIdx, toIdx);
+          }
+          dragFromIdx = null;
+        });
       });
-      listEl.addEventListener('dragleave', (e) => {
-        const item = e.target.closest('[data-secidx]');
-        if (item) item.classList.remove('is-dragover');
-      });
-      listEl.addEventListener('drop', (e) => {
-        const item = e.target.closest('[data-secidx]');
-        if (!item || dragSectionIndex === null) return;
-        e.preventDefault();
-        const to = Number(item.dataset.secidx);
-        if (dragSectionIndex !== to) {
-          const [moved] = draft.sections.splice(dragSectionIndex, 1);
-          draft.sections.splice(to, 0, moved);
-          renderCurrentStepBody();
-        }
-        dragSectionIndex = null;
-      });
-
-      document.getElementById('addSectionBtn').addEventListener('click', () => {
-        draft.sections.push({ id: Date.now(), point: '', evidence: '' });
-        renderCurrentStepBody();
-      });
-      return;
     }
 
-    // Bước 3: Kết bài + Xem trước cây dàn ý hoàn chỉnh
-    area.innerHTML = `
-      <div class="form-group">
-        <label for="conclusionTextarea" class="form-label">III. Kết bài (Khẳng định giá trị tác phẩm &amp; liên hệ bản thân — tối thiểu 20 ký tự) *</label>
-        <textarea id="conclusionTextarea" class="form-control" rows="4" placeholder="Nhập ý kết bài...">${VF.escapeHtml(draft.conclusion)}</textarea>
-      </div>
-      <div class="card" style="background:var(--bg-subtle);">
-        <h3 class="card__title mb-2">🌳 Tổng duyệt Cây dàn ý hoàn chỉnh</h3>
-        <p class="text-sm"><strong>I. Mở bài:</strong> ${VF.escapeHtml(draft.intro || '(Chưa nhập)')}</p>
-        <div class="text-sm"><strong>II. Thân bài:</strong>
-          <ol style="margin:6px 0 8px 20px;">
-            ${draft.sections
-              .map(
-                (s) =>
-                  `<li><strong>${VF.escapeHtml(s.point || '(Trống)')}</strong><br><span class="text-muted">↳ Dẫn chứng: ${VF.escapeHtml(s.evidence || '(Trống)')}</span></li>`
-              )
-              .join('')}
-          </ol>
-        </div>
-        <p class="text-sm" style="margin-bottom:0;"><strong>III. Kết bài:</strong> ${VF.escapeHtml(draft.conclusion || '(Chưa nhập)')}</p>
-      </div>
-    `;
-    document.getElementById('conclusionTextarea').addEventListener('input', (e) => {
-      draft.conclusion = e.target.value;
-    });
-  }
-
-  function validateStep(stepIndex) {
-    if (!draft.title.trim() || draft.title.trim().length < 5) {
-      return 'Tiêu đề dàn ý cần ít nhất 5 ký tự.';
-    }
-    if (stepIndex === 0 && draft.intro.trim().length < 20) {
-      return 'Phần Mở bài cần tối thiểu 20 ký tự để nêu rõ tác phẩm và vấn đề nghị luận.';
-    }
-    if (stepIndex === 1) {
-      if (draft.sections.length < 2) return 'Phần Thân bài cần tối thiểu 2 luận điểm.';
-      for (let i = 0; i < draft.sections.length; i++) {
-        if (!draft.sections[i].point.trim()) return `Luận điểm ${i + 1} chưa có nội dung.`;
-        if (!draft.sections[i].evidence.trim()) return `Luận điểm ${i + 1} cần ít nhất một luận cứ/dẫn chứng.`;
-      }
-    }
-    if (stepIndex === 2 && draft.conclusion.trim().length < 20) {
-      return 'Phần Kết bài cần tối thiểu 20 ký tự.';
-    }
-    return '';
-  }
-
-  async function persistOutline(targetStatus) {
-    draft.status = targetStatus;
-    const payload = {
-      studentId: currentUser.id,
-      workId: Number(draft.workId),
-      outlineId: draft.outlineId,
-      title: draft.title.trim(),
-      intro: draft.intro.trim(),
-      sections: draft.sections.map((s, i) => ({ id: i + 1, point: s.point.trim(), evidence: s.evidence.trim() })),
-      conclusion: draft.conclusion.trim(),
-      status: targetStatus,
-    };
-
-    if (draft.id) {
-      const updated = await VanFlowAPI.update('studentOutlines', draft.id, payload);
-      const idx = myOutlines.findIndex((o) => Number(o.id) === Number(draft.id));
-      if (idx >= 0) myOutlines[idx] = updated;
-    } else {
-      const created = await VanFlowAPI.create('studentOutlines', payload);
-      draft.id = created.id;
-      myOutlines.push(created);
-    }
-
-    refreshSavedDropdown(draft.id);
-    VF.toast(targetStatus === 'done' ? 'Đã hoàn thành và lưu dàn ý!' : 'Đã lưu bản nháp dàn ý!', 'success');
-    renderWorkspace();
-  }
-
-  function bindWorkspaceEvents(guide) {
-    const titleInput = document.getElementById('draftTitleInput');
-    const msgEl = document.getElementById('stepValidationMsg');
-
-    titleInput.addEventListener('input', (e) => {
-      draft.title = e.target.value;
-    });
-
-    document.getElementById('prevStepBtn').addEventListener('click', () => {
-      if (currentStep > 0) {
-        currentStep--;
-        msgEl.textContent = '';
-        renderWorkspace();
-      }
-    });
-
-    document.getElementById('saveDraftBtn').addEventListener('click', async () => {
-      if (!draft.title.trim()) {
-        msgEl.textContent = 'Vui lòng nhập tiêu đề dàn ý trước khi lưu nháp.';
+    function renderSavedList() {
+      const workMap = new Map(works.map((w) => [Number(w.id), w]));
+      if (!myOutlines.length) {
+        window.VF.renderEmpty(
+          savedListHost,
+          'Chưa có dàn ý cá nhân',
+          'Hãy bắt đầu lập dàn ý ở khung bên trái hoặc nạp khung gợi ý từ Giáo viên.'
+        );
         return;
       }
-      await persistOutline('draft');
-    });
 
-    document.getElementById('nextOrFinishBtn').addEventListener('click', async () => {
-      const err = validateStep(currentStep);
-      if (err) {
-        msgEl.textContent = err;
-        return;
-      }
-      msgEl.textContent = '';
-      if (currentStep < 2) {
-        currentStep++;
-        renderWorkspace();
-      } else {
-        // Kiểm tra lại cả 3 bước trước khi đánh dấu Hoàn thành
-        const fullErr = validateStep(0) || validateStep(1) || validateStep(2);
-        if (fullErr) {
-          msgEl.textContent = fullErr;
-          return;
-        }
-        await persistOutline('done');
-      }
-    });
+      savedListHost.innerHTML = myOutlines
+        .map((ol) => {
+          const w = workMap.get(Number(ol.workId));
+          return `
+            <article class="outline-item">
+              <div class="flex-between mb-2">
+                <strong>${window.VF.escapeHtml(ol.title)}</strong>
+                ${window.VF.statusBadge(ol.status)}
+              </div>
+              <p class="text-sm text-muted" style="margin:0 0 8px;">
+                ${window.VF.escapeHtml(w ? w.title : 'Tác phẩm #' + ol.workId)} · ${(ol.sections || []).length} luận điểm · ${window.VF.formatDate(ol.updatedAt)}
+              </p>
+              <div class="flex-gap">
+                <button type="button" class="btn btn--sm" data-edit-ol="${ol.id}">Chỉnh sửa</button>
+                <a class="btn btn--primary btn--sm" href="${window.VF.url('student-writing.html')}?outlineId=${ol.id}">Viết bài từ dàn ý →</a>
+                <button type="button" class="btn btn--danger btn--sm" data-archive-ol="${ol.id}">Lưu trữ</button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
 
-    host.querySelectorAll('[data-adopt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!guide || !guide.sections) return;
-        const sec = guide.sections[Number(btn.dataset.adopt)];
-        if (!sec) return;
-        const emptySlot = draft.sections.find((s) => !s.point.trim() && !s.evidence.trim());
-        if (emptySlot) {
-          emptySlot.point = sec.point;
-          emptySlot.evidence = sec.evidence;
-        } else {
-          draft.sections.push({ id: Date.now(), point: sec.point, evidence: sec.evidence });
-        }
-        currentStep = 1;
-        VF.toast('Đã chèn gợi ý vào Thân bài — em hãy diễn đạt lại theo ý riêng nhé!', 'success');
-        renderWorkspace();
+      savedListHost.querySelectorAll('[data-edit-ol]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ol = myOutlines.find((x) => Number(x.id) === Number(btn.dataset.editOl));
+          if (!ol) return;
+          state = {
+            editingId: ol.id,
+            step: 1,
+            workId: Number(ol.workId),
+            outlineId: ol.outlineId || null,
+            title: ol.title || '',
+            intro: ol.intro || '',
+            sections: (ol.sections && ol.sections.length ? ol.sections : [{ id: 1, point: '', evidence: '' }]).map(
+              (s, i) => ({ id: i + 1, point: s.point || '', evidence: s.evidence || '' })
+            ),
+            conclusion: ol.conclusion || '',
+            status: ol.status || 'draft',
+          };
+          renderBuilder();
+          window.VF.toast(`Đang mở chỉnh sửa "${ol.title}".`);
+        });
       });
-    });
-  }
 
-  workSelect.addEventListener('change', () => {
-    refreshSavedDropdown();
-    loadOrResetDraftForWork(Number(workSelect.value));
+      savedListHost.querySelectorAll('[data-archive-ol]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = Number(btn.dataset.archiveOl);
+          await window.VF.api.archive('studentOutlines', id, 'archived');
+          if (state.editingId === id) resetToNewOutline();
+          window.VF.toast('Đã lưu trữ mềm dàn ý cá nhân!', 'success');
+          await loadAll();
+        });
+      });
+    }
+
+    await loadAll();
   });
-
-  savedSelect.addEventListener('change', () => {
-    if (savedSelect.value === 'new') startFreshDraft(Number(workSelect.value));
-    else loadSavedOutline(Number(savedSelect.value));
-  });
-
-  newOutlineBtn.addEventListener('click', () => startFreshDraft(Number(workSelect.value)));
-
-  VF.initRoleLayout({
-    pageKey: 'student-outline',
-    allowedRoles: ['student'],
-    title: 'Lập dàn ý bài văn theo bước',
-    subtitle: 'Xây dựng cây luận điểm – dẫn chứng mạch lạc trước khi bắt tay viết bài hoàn chỉnh',
-  }).then((user) => {
-    if (!user) return;
-    currentUser = user;
-    initData();
-  });
-})();
+})(window, document);

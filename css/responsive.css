@@ -1,11 +1,10 @@
 /* ==========================================================================
    VĂNFLOW — GIAO DIỆN ĐÁP ỨNG ĐA THIẾT BỊ (css/responsive.css)
-   Phụ trách chính: SV1 (Responsive Mobile / Tablet / Desktop)
-   Ghi chú bảo vệ: Khi giảng viên yêu cầu đổi số cột hoặc hành vi mobile,
-   chỉ cần chỉnh trực tiếp tại 2 mốc @media (1024px và 768px) dưới đây.
+   Phụ trách chính: SV1 (Responsive Desktop 1280px · Tablet 1024px · Mobile 390px)
+   Cam kết: 0 tràn ngang (scrollWidth <= innerWidth) trên mọi mốc màn hình.
    ========================================================================== */
 
-/* 1. MÀN HÌNH TABLET (<= 1024px) */
+/* 1. TABLET (<= 1024px) */
 @media (max-width: 1024px) {
   .grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -21,31 +20,33 @@
   }
 
   .app-layout {
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: 228px minmax(0, 1fr);
   }
 }
 
-/* 2. MÀN HÌNH ĐIỆN THOẠI DI ĐỘNG (<= 768px) */
+/* 2. MOBILE PHỔ THÔNG (<= 768px) */
 @media (max-width: 768px) {
   .app-layout {
     grid-template-columns: 1fr;
   }
 
+  .btn.mobile-menu-btn,
   .mobile-menu-btn {
     display: inline-flex;
   }
 
-  /* Sidebar chuyển thành ngăn kéo đóng/mở trên Mobile */
+  /* Sidebar chuyển thành ngăn kéo trượt trên Mobile */
   .sidebar {
     position: fixed;
     left: 0;
     top: 0;
     bottom: 0;
-    width: 270px;
-    z-index: 120;
+    width: 276px;
+    max-width: 85vw;
+    z-index: 140;
     transform: translateX(-105%);
-    transition: transform 0.22s ease;
-    box-shadow: var(--shadow-md);
+    transition: transform var(--dur-base) var(--ease-heritage);
+    box-shadow: var(--shadow-lg);
   }
 
   .sidebar.is-open {
@@ -55,27 +56,35 @@
   .sidebar-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.5);
-    z-index: 110;
+    background: rgba(26, 20, 18, 0.58);
+    z-index: 130;
   }
 
   .grid-4,
   .grid-3,
-  .grid-2 {
+  .grid-2,
+  .gallery-grid {
     grid-template-columns: 1fr;
   }
 
   .app-content,
   .container {
-    padding: 16px 14px 36px;
+    padding: 16px 14px 40px;
   }
 
-  .topbar {
-    padding: 10px 14px;
+  .topbar,
+  .guest-header__inner,
+  .curriculum-ribbon__inner {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .guest-header {
+    position: static;
   }
 
   .hero-banner {
-    padding: 24px 18px;
+    padding: 22px 18px;
   }
 
   .filter-bar {
@@ -91,5 +100,54 @@
 
   .stepper {
     flex-direction: column;
+  }
+
+  .work-reader,
+  body.is-reading-zen .work-reader {
+    padding: 18px 16px;
+  }
+
+  .literary-quote {
+    padding: 18px 16px 16px 20px;
+  }
+}
+
+/* 3. ĐIỆN THOẠI NHỎ (<= 480px — Tối ưu cho mốc kiểm thử 390px) */
+@media (max-width: 480px) {
+  body::before,
+  body::after {
+    display: none;
+  }
+
+  .topbar {
+    position: static;
+  }
+
+  .toolbar-utilities {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .util-select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  .topbar__title {
+    font-size: 1.12rem;
+  }
+
+  .toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: none;
   }
 }

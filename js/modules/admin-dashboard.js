@@ -1,152 +1,261 @@
 /* ==========================================================================
-   MODULE MÀN HÌNH 14: DASHBOARD QUẢN TRỊ VIÊN (js/modules/admin-dashboard.js)
-   Tệp HTML: pages/admin-dashboard.html | Vai trò: Admin | CRUD: R | SV3
+   VĂNFLOW — BẢNG QUẢN TRỊ HỆ THỐNG (js/modules/admin-dashboard.js)
+   Phụ trách chính: SV3 (admin-dashboard.html · Route Guard: admin)
+   Thống kê hệ thống, cảnh báo duyệt GV, biểu đồ & nhật ký lọc theo khoảng ngày.
    ========================================================================== */
 
-(function () {
+(function (window, document) {
   'use strict';
 
-  const kpiHost = document.getElementById('adminKpis');
-  const roleChart = document.getElementById('adminRoleChart');
-  const contentChart = document.getElementById('adminContentChart');
-  const activityHost = document.getElementById('adminActivityHost');
-  const dateForm = document.getElementById('dateFilterForm');
-  const dateErr = document.getElementById('dateErrMsg');
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = await window.VF.initRoleLayout({
+      pageKey: 'admin-dashboard',
+      allowedRoles: ['admin'],
+      title: 'Quản trị hệ thống VănFlow',
+      subtitle: 'Giám sát người dùng theo vai trò, hồ sơ Giáo viên chờ duyệt, kho học liệu và nhật ký hoạt động.',
+    });
+    if (!user) return;
 
-  let activities = [];
+    const host = document.getElementById('adminDashboardHost');
+    let cache = { users: [], works: [], genres: [], tasks: [], submissions: [], quizzes: [] };
 
-  async function loadAdminDashboard() {
-    VF.renderLoading(activityHost, 'Đang tổng hợp số liệu vận hành toàn hệ thống...');
-    try {
-      const [users, works, genres, tasks, submissions, quizResults] = await Promise.all([
-        VanFlowAPI.getAll('users', { includeArchived: true }),
-        VanFlowAPI.getAll('works', { includeArchived: true, ignoreDemoState: true }),
-        VanFlowAPI.getAll('genres', { includeArchived: true, ignoreDemoState: true }),
-        VanFlowAPI.getAll('writingTasks', { includeArchived: true, ignoreDemoState: true }),
-        VanFlowAPI.getAll('essaySubmissions', { includeArchived: true, ignoreDemoState: true }),
-        VanFlowAPI.getAll('quizResults', { includeArchived: true, ignoreDemoState: true }),
-      ]);
+    async function loadAll() {
+      window.VF.renderLoading(host, 'Đang tổng hợp thống kê toàn hệ thống...');
+      try {
+        const [users, works, genres, tasks, submissions, quizzes] = await Promise.all([
+          window.VF.api.getAll('users', { includeArchived: true, delay: 70 }),
+          window.VF.api.getAll('works', { includeArchived: true, delay: 60 }),
+          window.VF.api.getAll('genres', { includeArchived: true, delay: 50 }),
+          window.VF.api.getAll('writingTasks', { includeArchived: true, delay: 60 }),
+          window.VF.api.getAll('essaySubmissions', { includeArchived: true, delay: 60 }),
+          window.VF.api.getAll('quizResults', { includeArchived: true, delay: 60 }),
+        ]);
 
-      const pendingTeachers = users.filter((u) => u.role === 'teacher' && u.status === 'pending');
+        cache = { users, works, genres, tasks, submissions, quizzes };
 
-      kpiHost.innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-card__label">Tổng người dùng</div>
-          <div class="kpi-card__value">${users.length}</div>
-          <div class="kpi-card__hint">${pendingTeachers.length} Giáo viên chờ duyệt</div>
+        if (!users.length && !works.length) {
+          window.VF.renderEmpty(
+            host,
+            'Hệ thống chưa có dữ liệu thống kê',
+            'Không có bản ghi nào trả về (có thể đang bật chế độ Giả lập Rỗng).'
+          );
+          return;
+        }
+
+        renderDashboard();
+      } catch (err) {
+        window.VF.renderError(host, err.message, loadAll);
+      }
+    }
+
+    function buildActivityLogs() {
+      const logs = [];
+      cache.users.forEach((u) => {
+        logs.push({
+          date: u.updatedAt || u.createdAt,
+          type: 'Tài khoản',
+          actor: u.name,
+          desc: `Tài khoản ${window.VF.ROLE_LABELS[u.role] || u.role} (${u.email}) — trạng thái ${u.status}`,
+          status: u.status,
+        });
+      });
+      cache.works.forEach((w) => {
+        logs.push({
+          date: w.updatedAt || w.createdAt,
+          type: 'Tác phẩm',
+          actor: w.author,
+          desc: `Tác phẩm "${w.title}" (Văn ${w.gradeLevel}) — ${w.status}`,
+          status: w.status,
+        });
+      });
+      cache.submissions.forEach((s) => {
+        logs.push({
+          date: s.updatedAt || s.createdAt,
+          type: 'Bài viết',
+          actor: `Học sinh #${s.studentId}`,
+          desc: `Bài nộp đề #${s.taskId} (${s.wordCount || 0} từ${typeof s.score === 'number' ? ', điểm ' + s.score : ''})`,
+          status: s.status,
+        });
+      });
+      return logs
+        .filter((l) => l.date)
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
+
+    function renderDashboard() {
+      const pendingTeachers = cache.users.filter((u) => u.role === 'teacher' && u.status === 'pending');
+      const students = cache.users.filter((u) => u.role === 'student');
+      const teachers = cache.users.filter((u) => u.role === 'teacher');
+      const admins = cache.users.filter((u) => u.role === 'admin');
+      const totalUsers = Math.max(1, cache.users.length);
+
+      const g10 = cache.works.filter((w) => Number(w.gradeLevel) === 10 && w.status !== 'archived').length;
+      const g11 = cache.works.filter((w) => Number(w.gradeLevel) === 11 && w.status !== 'archived').length;
+      const g12 = cache.works.filter((w) => Number(w.gradeLevel) === 12 && w.status !== 'archived').length;
+      const totalActiveWorks = Math.max(1, g10 + g11 + g12);
+
+      host.innerHTML = `
+        ${
+          pendingTeachers.length
+            ? `
+          <div class="card mb-3" role="status" style="border-left:5px solid var(--color-warning); background:var(--color-warning-bg);">
+            <div class="flex-between">
+              <div>
+                <strong style="color:var(--color-warning);">Có ${pendingTeachers.length} tài khoản Giáo viên đang ở trạng thái Chờ duyệt!</strong>
+                <p class="text-sm" style="margin:4px 0 0; color:var(--color-warning);">
+                  Xác minh hồ sơ để phê duyệt hoặc từ chối (kèm lý do) giúp bảo đảm an toàn hệ thống.
+                </p>
+              </div>
+              <a class="btn btn--primary btn--sm" href="${window.VF.url('admin-user-management.html')}?status=pending">
+                Duyệt Giáo viên ngay →
+              </a>
+            </div>
+          </div>
+        `
+            : ''
+        }
+
+        <section aria-labelledby="adKpiHeading" class="mb-3">
+          <h2 id="adKpiHeading" class="sr-only">Chỉ số quản trị hệ thống</h2>
+          <div class="grid-4">
+            <div class="kpi-card vf-reveal" style="--stagger-index:0">
+              <div class="kpi-card__label">Tổng người dùng</div>
+              <div class="kpi-card__value">${String(cache.users.length).padStart(2, '0')}</div>
+              <div class="kpi-card__hint">${pendingTeachers.length} GV chờ duyệt · ${cache.users.filter((u) => u.status === 'active').length} hoạt động</div>
+            </div>
+            <div class="kpi-card vf-reveal" style="--stagger-index:1">
+              <div class="kpi-card__label">Tác phẩm xuất bản</div>
+              <div class="kpi-card__value">${String(cache.works.filter((w) => w.status === 'published').length).padStart(2, '0')}</div>
+              <div class="kpi-card__hint">${cache.works.filter((w) => w.status === 'draft').length} bản nháp · ${cache.genres.filter((g) => g.status === 'visible').length} thể loại</div>
+            </div>
+            <div class="kpi-card vf-reveal" style="--stagger-index:2">
+              <div class="kpi-card__label">Bài nghị luận &amp; Đề mở</div>
+              <div class="kpi-card__value">${String(cache.submissions.length).padStart(2, '0')}</div>
+              <div class="kpi-card__hint">${cache.tasks.filter((t) => t.status === 'open').length} đề đang mở nộp</div>
+            </div>
+            <div class="kpi-card vf-reveal" style="--stagger-index:3">
+              <div class="kpi-card__label">Lượt ôn tập Quiz</div>
+              <div class="kpi-card__value">${String(cache.quizzes.length).padStart(2, '0')}</div>
+              <div class="kpi-card__hint">Hoạt động ổn định</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid-2 mb-3">
+          <section class="card card--heritage vf-reveal" style="--stagger-index:1" aria-labelledby="adRoleChartTitle">
+            <div class="card__header">
+              <h2 id="adRoleChartTitle" class="card__title">Cơ cấu tài khoản theo vai trò</h2>
+              <a class="btn btn--sm" href="${window.VF.url('admin-user-management.html')}">Quản lý tài khoản →</a>
+            </div>
+            ${window.VF.renderBarList([
+              { label: 'Học sinh THPT', value: students.length, max: totalUsers, display: `${students.length} tài khoản`, color: 'var(--color-primary)' },
+              { label: 'Giáo viên Ngữ văn', value: teachers.length, max: totalUsers, display: `${teachers.length} tài khoản (${pendingTeachers.length} chờ duyệt)`, color: 'var(--color-gold)' },
+              { label: 'Quản trị viên', value: admins.length, max: totalUsers, display: `${admins.length} tài khoản`, color: 'var(--color-bamboo)' },
+            ])}
+          </section>
+
+          <section class="card vf-reveal" style="--stagger-index:2" aria-labelledby="adGradeChartTitle">
+            <div class="card__header">
+              <h2 id="adGradeChartTitle" class="card__title">Phân bổ Tác phẩm theo Khối lớp</h2>
+              <a class="btn btn--sm" href="${window.VF.url('admin-config.html')}">Cấu hình &amp; Thể loại →</a>
+            </div>
+            ${window.VF.renderBarList([
+              { label: 'Ngữ văn 10', value: g10, max: totalActiveWorks, display: `${g10} tác phẩm` },
+              { label: 'Ngữ văn 11', value: g11, max: totalActiveWorks, display: `${g11} tác phẩm` },
+              { label: 'Ngữ văn 12', value: g12, max: totalActiveWorks, display: `${g12} tác phẩm` },
+            ])}
+          </section>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-card__label">Tác phẩm &amp; Thể loại</div>
-          <div class="kpi-card__value">${works.length}</div>
-          <div class="kpi-card__hint">${genres.filter((g) => g.status === 'visible').length} thể loại đang mở</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card__label">Bài viết nghị luận</div>
-          <div class="kpi-card__value">${submissions.length}</div>
-          <div class="kpi-card__hint">Trên ${tasks.length} đề đã giao</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card__label">Lượt làm Quiz ôn tập</div>
-          <div class="kpi-card__value">${quizResults.length}</div>
-          <div class="kpi-card__hint">Hoạt động tự đánh giá</div>
-        </div>
+
+        <section class="card vf-reveal" style="--stagger-index:3" aria-labelledby="adLogsTitle">
+          <div class="card__header">
+            <h2 id="adLogsTitle" class="card__title">Nhật ký hoạt động toàn hệ thống</h2>
+            <span class="badge badge--neutral">Lọc theo khoảng ngày</span>
+          </div>
+
+          <form id="logFilterForm" class="filter-bar" novalidate>
+            <label class="form-label" for="logFromDate" style="margin:0;">Từ ngày:</label>
+            <input id="logFromDate" name="fromDate" class="form-control" type="date" style="width:auto;">
+            <label class="form-label" for="logToDate" style="margin:0;">Đến ngày:</label>
+            <input id="logToDate" name="toDate" class="form-control" type="date" style="width:auto;">
+            <button type="submit" class="btn btn--primary btn--sm">Lọc nhật ký</button>
+            <button type="button" id="btnResetLogs" class="btn btn--sm">Xem tất cả</button>
+          </form>
+          <div id="logFilterError" class="mb-2"></div>
+          <div id="adLogsTableHost"></div>
+        </section>
       `;
 
-      const totalUsers = Math.max(1, users.length);
-      roleChart.innerHTML =
-        VF.renderBarList([
-          { label: 'Học sinh', value: users.filter((u) => u.role === 'student').length, max: totalUsers, display: `${users.filter((u) => u.role === 'student').length} TK` },
-          { label: 'Giáo viên (Hoạt động)', value: users.filter((u) => u.role === 'teacher' && u.status === 'active').length, max: totalUsers, display: `${users.filter((u) => u.role === 'teacher' && u.status === 'active').length} TK`, color: 'var(--color-success)' },
-          { label: 'Giáo viên (Chờ duyệt)', value: pendingTeachers.length, max: totalUsers, display: `${pendingTeachers.length} TK`, color: 'var(--color-warning)' },
-          { label: 'Quản trị viên', value: users.filter((u) => u.role === 'admin').length, max: totalUsers, display: `${users.filter((u) => u.role === 'admin').length} TK` },
-        ]) +
-        (pendingTeachers.length
-          ? `<div class="mt-2"><a href="admin-user-management.html?status=pending" class="btn btn--primary btn--sm">Xét duyệt ${pendingTeachers.length} Giáo viên mới →</a></div>`
-          : '');
+      const allLogs = buildActivityLogs();
 
-      contentChart.innerHTML = VF.renderBarList([
-        { label: 'Tác phẩm đã xuất bản', value: works.filter((w) => w.status === 'published').length, max: Math.max(1, works.length) },
-        { label: 'Tác phẩm bản nháp / lưu trữ', value: works.filter((w) => w.status !== 'published').length, max: Math.max(1, works.length), color: 'var(--color-warning)' },
-        { label: 'Bài nộp đã chấm điểm', value: submissions.filter((s) => s.status === 'graded').length, max: Math.max(1, submissions.length), color: 'var(--color-success)' },
-        { label: 'Bài nộp chờ chấm / viết lại', value: submissions.filter((s) => s.status === 'submitted' || s.status === 'revision').length, max: Math.max(1, submissions.length), color: 'var(--color-accent)' },
-      ]);
+      function renderLogsTable(list) {
+        const tableHost = document.getElementById('adLogsTableHost');
+        if (!list.length) {
+          window.VF.renderEmpty(tableHost, 'Không có nhật ký trong khoảng ngày này', 'Thử mở rộng khoảng ngày hoặc bấm "Xem tất cả".');
+          return;
+        }
+        tableHost.innerHTML = `
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Phân hệ</th>
+                  <th>Chủ thể</th>
+                  <th>Chi tiết hoạt động</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list
+                  .slice(0, 12)
+                  .map(
+                    (l) => `
+                  <tr>
+                    <td>${window.VF.formatDate(l.date)}</td>
+                    <td><span class="badge badge--neutral">${window.VF.escapeHtml(l.type)}</span></td>
+                    <td><strong>${window.VF.escapeHtml(l.actor)}</strong></td>
+                    <td>${window.VF.escapeHtml(l.desc)}</td>
+                    <td>${window.VF.statusBadge(l.status)}</td>
+                  </tr>
+                `
+                  )
+                  .join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
 
-      // Tổng hợp nhật ký hoạt động từ timestamps thực của các bảng
-      activities = [
-        ...users.map((u) => ({ date: u.updatedAt || u.createdAt, type: 'Tài khoản', detail: `${u.name} (${VF.ROLE_LABELS[u.role]})`, status: u.status })),
-        ...works.map((w) => ({ date: w.updatedAt || w.createdAt, type: 'Tác phẩm', detail: `${w.title} — ${w.author}`, status: w.status })),
-        ...submissions.map((s) => ({ date: s.updatedAt || s.createdAt, type: 'Bài nộp', detail: `Bài nộp #${s.id} (${s.wordCount} từ)`, status: s.status })),
-      ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      renderLogsTable(allLogs);
 
-      renderActivities();
-    } catch (err) {
-      VF.renderError(activityHost, err.message, loadAdminDashboard);
+      const form = document.getElementById('logFilterForm');
+      const errBox = document.getElementById('logFilterError');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        errBox.innerHTML = '';
+        const from = form.elements.fromDate.value;
+        const to = form.elements.toDate.value;
+        if (from && to && from > to) {
+          errBox.innerHTML = '<p class="field-error" role="alert">Ngày bắt đầu không được lớn hơn ngày kết thúc.</p>';
+          return;
+        }
+        const filtered = allLogs.filter((l) => {
+          const d = String(l.date).slice(0, 10);
+          if (from && d < from) return false;
+          if (to && d > to) return false;
+          return true;
+        });
+        renderLogsTable(filtered);
+      });
+
+      document.getElementById('btnResetLogs').addEventListener('click', () => {
+        form.reset();
+        errBox.innerHTML = '';
+        renderLogsTable(allLogs);
+      });
     }
-  }
 
-  function renderActivities() {
-    const fromVal = document.getElementById('fromDate').value;
-    const toVal = document.getElementById('toDate').value;
-
-    if (fromVal && toVal && fromVal > toVal) {
-      dateErr.textContent = 'Ngày bắt đầu không được lớn hơn ngày kết thúc.';
-      return;
-    }
-    dateErr.textContent = '';
-
-    const filtered = activities.filter((act) => {
-      const day = String(act.date || '').slice(0, 10);
-      if (fromVal && day < fromVal) return false;
-      if (toVal && day > toVal) return false;
-      return true;
-    });
-
-    if (!filtered.length) {
-      VF.renderEmpty(activityHost, 'Không có hoạt động trong khoảng ngày đã chọn', 'Hãy mở rộng khoảng thời gian lọc.');
-      return;
-    }
-
-    activityHost.innerHTML = `
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Thời gian</th>
-              <th>Phân hệ</th>
-              <th>Chi tiết hoạt động</th>
-              <th>Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${filtered
-              .slice(0, 12)
-              .map(
-                (a) => `
-              <tr>
-                <td>${VF.formatDate(a.date)}</td>
-                <td><span class="badge badge--neutral">${VF.escapeHtml(a.type)}</span></td>
-                <td><strong>${VF.escapeHtml(a.detail)}</strong></td>
-                <td>${VF.statusBadge(a.status)}</td>
-              </tr>`
-              )
-              .join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
-  }
-
-  dateForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    renderActivities();
+    await loadAll();
   });
-
-  VF.initRoleLayout({
-    pageKey: 'admin-dashboard',
-    allowedRoles: ['admin'],
-    title: 'Bảng điều khiển Quản trị hệ thống',
-    subtitle: 'Giám sát tài khoản, danh mục học liệu và hoạt động toàn nền tảng VănFlow',
-  }).then((user) => {
-    if (user) loadAdminDashboard();
-  });
-})();
+})(window, document);

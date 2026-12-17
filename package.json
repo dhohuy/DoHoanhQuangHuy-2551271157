@@ -1,0 +1,28 @@
+{
+  "name": "vanflow-cse122",
+  "version": "2.0.0",
+  "description": "VanFlow — He thong ho tro giang day va hoc tap mon Ngu van THPT (CSE122, Theme Hoai co & Truyen thong)",
+  "private": true,
+  "author": "DoHoanhQuangHuy (2551271157)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dhohuy/DoHoanhQuangHuy-2551271157.git"
+  },
+  "homepage": "https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/",
+  "scripts": {
+    "mock-api": "npx json-server --watch db.json --port 3000",
+    "dev": "npx live-server --port=5500",
+    "verify:db": "node -e \"const fs=require('fs'); const db=JSON.parse(fs.readFileSync('db.json','utf8')); Object.entries(db).forEach(([k,v])=>console.log(k+': '+v.length+' records'));\""
+  },
+  "keywords": [
+    "cse122",
+    "vanflow",
+    "vietnamese-literature",
+    "vietnamese-heritage",
+    "html5",
+    "css3",
+    "vanilla-js",
+    "mock-api"
+  ]
+}

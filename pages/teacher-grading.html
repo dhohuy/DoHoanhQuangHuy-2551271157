@@ -3,26 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chấm bài viết & Phản hồi theo tiêu chí — VănFlow</title>
+  <meta name="description" content="Chấm bài viết nghị luận theo tiêu chí Rubric (Nội dung, Kết cấu, Diễn đạt) tự động cộng điểm, phân tích điểm mạnh/yếu và cập nhật điểm TB Học sinh.">
+  <title>Chấm bài theo tiêu chí Rubric — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
   <div class="app-layout">
-    <aside id="appSidebar" class="sidebar"></aside>
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng Giáo viên"></aside>
+
     <div class="app-main-wrap">
       <header id="appTopbar" class="topbar"></header>
+
       <main id="mainContent" class="app-content">
-        <div id="gradingHost"></div>
+        <div class="split-4-8">
+          <aside class="card vf-reveal" aria-labelledby="grQueueHeading">
+            <h2 id="grQueueHeading" class="card__title mb-2">Hàng đợi bài nộp</h2>
+            <div class="form-group">
+              <label class="sr-only" for="grStatusFilter">Lọc trạng thái chấm</label>
+              <select id="grStatusFilter" class="form-control">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="submitted">Đang chờ chấm</option>
+                <option value="revision">Yêu cầu viết lại</option>
+                <option value="late">Nộp trễ hạn</option>
+                <option value="graded">Đã chấm điểm</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="sr-only" for="grTaskFilter">Lọc theo đề bài</label>
+              <select id="grTaskFilter" class="form-control">
+                <option value="all">Tất cả đề bài</option>
+              </select>
+            </div>
+            <div id="gradingQueueHost"></div>
+          </aside>
+
+          <section class="vf-reveal" style="--stagger-index:1" aria-label="Khung đọc bài và chấm điểm Rubric">
+            <div id="gradingPanelHost"></div>
+          </section>
+        </div>
       </main>
+
       <footer id="appFooter" class="app-footer"></footer>
     </div>
   </div>
 
   <script src="../assets/data/seed-data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
   <script src="../js/modules/teacher-grading.js"></script>
 </body>
 </html>

@@ -1,340 +1,393 @@
 /* ==========================================================================
-   MODULE MÀN HÌNH 13: CHẤM BÀI & PHẢN HỒI CHI TIẾT THEO TIÊU CHÍ (RUBRIC)
-   (js/modules/teacher-grading.js) — ĐIỂM NHẤN TRUYỀN ĐẠT #4 (MỤC 11)
-   Tệp HTML: pages/teacher-grading.html | Vai trò: Giáo viên | CRUD: R/U | SV2
+   VĂNFLOW — CHẤM BÀI RUBRIC TỰ PHÂN TÍCH ĐIỂM MẠNH/YẾU (teacher-grading.js)
+   Phụ trách chính: SV2 (Cách truyền đạt 4 — Mục 11 · teacher-grading.html)
+   Tự cộng điểm 0.25, tự sinh phân tích điểm mạnh/yếu & tự cập nhật essayAvg HS.
    ========================================================================== */
 
-(function () {
+(function (window, document) {
   'use strict';
 
-  const host = document.getElementById('gradingHost');
-
-  let currentUser = null;
-  let submissions = [];
-  let tasks = [];
-  let users = [];
-  let filterStatus = 'all';
-  let selectedSubId = null;
-
-  const DEFAULT_RUBRIC = [
-    {
-      key: 'content',
-      name: 'Nội dung & Dẫn chứng',
-      max: 4,
-      chips: ['Nắm chắc luận điểm trọng tâm', 'Trích dẫn chi tiết tác phẩm đắt giá', 'Cần bổ sung dẫn chứng cụ thể hơn'],
-    },
-    {
-      key: 'structure',
-      name: 'Kết cấu & Lập luận',
-      max: 3,
-      chips: ['Bố cục Mở – Thân – Kết mạch lạc', 'Chuyển ý giữa các đoạn tự nhiên', 'Cần tách đoạn rõ từng luận điểm'],
-    },
-    {
-      key: 'style',
-      name: 'Diễn đạt & Sáng tạo',
-      max: 3,
-      chips: ['Lời văn giàu cảm xúc văn chương', 'Có góc nhìn liên hệ sâu sắc', 'Cần rà soát câu dài và lỗi chính tả'],
-    },
-  ];
-
-  function scoreBand(ratio) {
-    if (ratio < 0.5) return { label: 'Cần cố gắng', color: 'var(--color-danger)' };
-    if (ratio < 0.7) return { label: 'Đạt yêu cầu', color: 'var(--color-warning)' };
-    if (ratio < 0.85) return { label: 'Khá', color: 'var(--color-primary)' };
-    return { label: 'Tốt / Xuất sắc', color: 'var(--color-success)' };
-  }
-
-  async function initGrading() {
-    VF.renderLoading(host, 'Đang tải danh sách bài nộp và bảng tiêu chí chấm...');
-    try {
-      const [sList, tList, uList] = await Promise.all([
-        VanFlowAPI.getAll('essaySubmissions'),
-        VanFlowAPI.getAll('writingTasks', { includeArchived: true, ignoreDemoState: true }),
-        VanFlowAPI.getAll('users', { includeArchived: true, ignoreDemoState: true }),
-      ]);
-
-      submissions = sList.filter((s) => s.status !== 'draft');
-      tasks = tList;
-      users = uList;
-
-      const params = new URLSearchParams(window.location.search);
-      const reqSub = Number(params.get('submissionId'));
-      const firstWaiting = submissions.find((s) => s.status === 'submitted');
-      selectedSubId = submissions.some((s) => Number(s.id) === reqSub)
-        ? reqSub
-        : firstWaiting
-        ? firstWaiting.id
-        : submissions[0]?.id || null;
-
-      renderGradingWorkspace();
-    } catch (err) {
-      VF.renderError(host, err.message, initGrading);
-    }
-  }
-
-  function renderGradingWorkspace() {
-    const filteredList = submissions.filter((s) =>
-      filterStatus === 'all' ? true : s.status === filterStatus
-    );
-
-    if (!submissions.length) {
-      VF.renderEmpty(host, 'Chưa có bài nộp nào từ Học sinh', 'Khi Học sinh nộp bài chính thức, danh sách chấm sẽ hiện tại đây.');
-      return;
-    }
-
-    const activeSub =
-      filteredList.find((s) => Number(s.id) === Number(selectedSubId)) ||
-      filteredList[0] ||
-      null;
-    if (activeSub) selectedSubId = activeSub.id;
-
-    const stuMap = Object.fromEntries(users.map((u) => [u.id, u]));
-    const taskMap = Object.fromEntries(tasks.map((t) => [t.id, t]));
-
-    host.innerHTML = `
-      <div class="split-4-8">
-        <!-- Cột trái: Danh sách bài nộp -->
-        <aside class="card">
-          <div class="card__header">
-            <h2 class="card__title">Bài nộp (${filteredList.length})</h2>
-            <select id="gradeStatusFilter" class="form-control" style="width:auto;">
-              <option value="all" ${filterStatus === 'all' ? 'selected' : ''}>Tất cả</option>
-              <option value="submitted" ${filterStatus === 'submitted' ? 'selected' : ''}>Đang chờ chấm</option>
-              <option value="graded" ${filterStatus === 'graded' ? 'selected' : ''}>Đã chấm</option>
-              <option value="revision" ${filterStatus === 'revision' ? 'selected' : ''}>Yêu cầu viết lại</option>
-              <option value="late" ${filterStatus === 'late' ? 'selected' : ''}>Nộp trễ</option>
-            </select>
-          </div>
-
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            ${
-              !filteredList.length
-                ? '<p class="text-sm text-muted">Không có bài nộp ở trạng thái này.</p>'
-                : filteredList
-                    .map((s) => {
-                      const stu = stuMap[s.studentId] || { name: `HS #${s.studentId}`, class: '' };
-                      const task = taskMap[s.taskId] || { title: `Đề #${s.taskId}` };
-                      const isSel = activeSub && Number(s.id) === Number(activeSub.id);
-                      return `
-                        <button type="button" data-picksub="${s.id}" class="card" style="text-align:left; padding:12px; cursor:pointer; border-color:${isSel ? 'var(--color-primary)' : 'var(--border-color)'}; background:${isSel ? 'var(--color-primary-soft)' : 'var(--bg-surface)'}">
-                          <div class="flex-between mb-2">
-                            <strong>${VF.escapeHtml(stu.name)} (${VF.escapeHtml(stu.class || '')})</strong>
-                            ${VF.statusBadge(s.status)}
-                          </div>
-                          <div class="text-sm text-muted">${VF.escapeHtml(task.title)}</div>
-                          <div class="text-sm mt-1">Số từ: ${s.wordCount} · Điểm: <strong>${s.score ?? 'Chưa chấm'}</strong></div>
-                        </button>
-                      `;
-                    })
-                    .join('')
-            }
-          </div>
-        </aside>
-
-        <!-- Cột phải: Nội dung bài làm + Bảng chấm theo tiêu chí -->
-        <section>
-          ${activeSub ? renderActiveSubmissionPanel(activeSub, stuMap[activeSub.studentId], taskMap[activeSub.taskId]) : '<div class="state-box"><p class="text-muted">Chọn một bài nộp bên trái để bắt đầu chấm.</p></div>'}
-        </section>
-      </div>
-    `;
-
-    document.getElementById('gradeStatusFilter').addEventListener('change', (e) => {
-      filterStatus = e.target.value;
-      renderGradingWorkspace();
+  document.addEventListener('DOMContentLoaded', async () => {
+    const user = await window.VF.initRoleLayout({
+      pageKey: 'teacher-grading',
+      allowedRoles: ['teacher'],
+      title: 'Chấm bài viết theo tiêu chí Rubric',
+      subtitle: 'Phân rã điểm theo Nội dung, Kết cấu và Diễn đạt; hệ thống tự phân tích điểm mạnh/yếu và cập nhật điểm TB Học sinh.',
     });
-
-    host.querySelectorAll('[data-picksub]').forEach((btn) =>
-      btn.addEventListener('click', () => {
-        selectedSubId = Number(btn.dataset.picksub);
-        renderGradingWorkspace();
-      })
-    );
-
-    if (activeSub) bindRubricInteractiveForm(activeSub);
-  }
-
-  function renderActiveSubmissionPanel(sub, student, task) {
-    const existingScores = Object.fromEntries((sub.rubricScores || []).map((r) => [r.key, r.score]));
-    const rubricRows = DEFAULT_RUBRIC.map((r) => ({
-      ...r,
-      score: existingScores[r.key] !== undefined ? existingScores[r.key] : r.max * 0.75,
-    }));
-
-    return `
-      <article class="card mb-3">
-        <div class="flex-between mb-2">
-          <div>
-            <h2 class="card__title">${VF.escapeHtml(student?.name || 'Học sinh')} · Lớp ${VF.escapeHtml(student?.class || '—')}</h2>
-            <p class="text-sm text-muted" style="margin:2px 0 0;">
-              <strong>${VF.escapeHtml(task?.title || '')}</strong> · Đã nộp ngày ${VF.formatDate(sub.submittedAt)} · Độ dài: <strong>${sub.wordCount} từ</strong>
-            </p>
-          </div>
-          ${VF.statusBadge(sub.status)}
-        </div>
-        <p class="text-sm text-muted"><strong>Đề bài:</strong> ${VF.escapeHtml(task?.prompt || '')}</p>
-        <div class="work-reader" style="font-size:1rem;">${VF.escapeHtml(sub.content)}</div>
-      </article>
-
-      <section class="card" aria-label="Bảng chấm điểm theo tiêu chí Rubric">
-        <h3 class="card__title mb-2">🏅 Chấm điểm theo Nhóm tiêu chí &amp; Phản hồi chi tiết</h3>
-        <div class="grid-2">
-          <form id="rubricGradeForm" novalidate>
-            ${rubricRows
-              .map(
-                (r) => `
-              <div class="form-group">
-                <label class="flex-between form-label" for="slider-${r.key}">
-                  <span>${VF.escapeHtml(r.name)}</span>
-                  <span><strong data-scoreout="${r.key}">${r.score}</strong> / ${r.max} điểm</span>
-                </label>
-                <input type="range" id="slider-${r.key}" data-rubrickey="${r.key}" data-max="${r.max}" data-name="${VF.escapeHtml(r.name)}" min="0" max="${r.max}" step="0.25" value="${r.score}" style="width:100%;">
-                <div class="flex-gap mt-1">
-                  ${r.chips
-                    .map(
-                      (c) => `<button type="button" class="chip-btn" data-chip="• [${VF.escapeHtml(r.name)}] ${VF.escapeHtml(c)}">＋ ${VF.escapeHtml(c)}</button>`
-                    )
-                    .join('')}
-                </div>
-              </div>`
-              )
-              .join('')}
-
-            <div class="form-group">
-              <label class="form-label" for="gradeDecision">Quyết định sau khi chấm</label>
-              <select id="gradeDecision" class="form-control">
-                <option value="graded" ${sub.status !== 'revision' ? 'selected' : ''}>Công bố điểm hoàn tất (Đã chấm)</option>
-                <option value="revision" ${sub.status === 'revision' ? 'selected' : ''}>Yêu cầu Học sinh viết lại (Bắt buộc kèm nhận xét)</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="teacherCommentBox">Nhận xét &amp; Hướng dẫn cải thiện cho Học sinh *</label>
-              <textarea id="teacherCommentBox" class="form-control" rows="4" placeholder="Bấm các gợi ý nhanh ở trên hoặc nhập lời phê cụ thể...">${VF.escapeHtml(sub.teacherComment || '')}</textarea>
-            </div>
-
-            <p id="gradeErrMsg" class="field-error" role="alert"></p>
-            <button type="submit" class="btn btn--primary" style="width:100%;">💾 Lưu điểm &amp; Gửi phản hồi cho Học sinh</button>
-          </form>
-
-          <!-- Khung xem trước trực quan Học sinh sẽ nhận được -->
-          <div class="card" style="background:var(--bg-subtle);">
-            <h4 style="margin-top:0;">Xem trước Phản hồi Học sinh nhìn thấy</h4>
-            <div style="font-size:2rem; font-weight:700; font-family:var(--font-serif);" id="liveTotalScore">0 / 10</div>
-            <div id="liveRubricBars" class="mt-2 mb-2"></div>
-            <div id="liveStrengthHint" class="text-sm" style="border-top:1px solid var(--border-color); padding-top:10px;"></div>
-          </div>
-        </div>
-      </section>
-    `;
-  }
-
-  function bindRubricInteractiveForm(sub) {
-    const form = document.getElementById('rubricGradeForm');
-    if (!form) return;
-    const sliders = [...form.querySelectorAll('[data-rubrickey]')];
-    const commentBox = document.getElementById('teacherCommentBox');
-    const decisionSelect = document.getElementById('gradeDecision');
-    const errEl = document.getElementById('gradeErrMsg');
-
-    function collectScores() {
-      return sliders.map((sl) => ({
-        key: sl.dataset.rubrickey,
-        name: sl.dataset.name,
-        score: Number(sl.value),
-        max: Number(sl.dataset.max),
-      }));
-    }
-
-    function refreshPreview() {
-      const scores = collectScores();
-      const total = Math.round(scores.reduce((s, r) => s + r.score, 0) * 100) / 100;
-      const overallBand = scoreBand(total / 10);
-
-      const totalEl = document.getElementById('liveTotalScore');
-      totalEl.textContent = `${total} / 10 điểm`;
-      totalEl.style.color = overallBand.color;
-
-      document.getElementById('liveRubricBars').innerHTML = VF.renderBarList(
-        scores.map((r) => {
-          const b = scoreBand(r.score / r.max);
-          return {
-            label: `${r.name} (${b.label})`,
-            value: r.score,
-            max: r.max,
-            display: `${r.score}/${r.max}`,
-            color: b.color,
-          };
-        })
-      );
-
-      const sorted = [...scores].sort((a, b) => a.score / a.max - b.score / b.max);
-      document.getElementById('liveStrengthHint').innerHTML = `
-        <p style="margin:0 0 6px;">💪 <strong>Kỹ năng nổi bật:</strong> ${VF.escapeHtml(sorted[sorted.length - 1].name)}</p>
-        <p style="margin:0;">🎯 <strong>Kỹ năng cần rèn thêm ở bài sau:</strong> ${VF.escapeHtml(sorted[0].name)}</p>
-      `;
-    }
-
-    sliders.forEach((sl) => {
-      sl.addEventListener('input', () => {
-        const out = form.querySelector(`[data-scoreout="${sl.dataset.rubrickey}"]`);
-        if (out) out.textContent = sl.value;
-        refreshPreview();
-      });
-    });
-
-    form.querySelectorAll('[data-chip]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        commentBox.value = (commentBox.value.trim() ? commentBox.value.trim() + '\n' : '') + chip.dataset.chip;
-      });
-    });
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const scores = collectScores();
-      const total = Math.round(scores.reduce((s, r) => s + r.score, 0) * 100) / 100;
-      const comment = commentBox.value.trim();
-      const targetStatus = total < 5 ? 'revision' : decisionSelect.value;
-
-      if ((targetStatus === 'revision' || total < 5) && comment.length < 10) {
-        errEl.textContent = 'Với bài điểm dưới 5 hoặc yêu cầu viết lại, Giáo viên bắt buộc nhập nhận xét tối thiểu 10 ký tự để hướng dẫn học sinh.';
-        commentBox.focus();
-        return;
-      }
-      if (!comment) {
-        errEl.textContent = 'Vui lòng nhập hoặc chọn ít nhất một nhận xét cho bài viết.';
-        commentBox.focus();
-        return;
-      }
-      errEl.textContent = '';
-
-      const updated = await VanFlowAPI.update('essaySubmissions', sub.id, {
-        gradedBy: currentUser.id,
-        rubricScores: scores,
-        score: total,
-        teacherComment: comment,
-        status: targetStatus,
-        gradedAt: new Date().toISOString(),
-      });
-
-      // Tự động cập nhật điểm viết trung bình (essayAvg) của Học sinh trong bảng users
-      await VanFlowAPI.recalcStudentEssayAvg(sub.studentId);
-
-      submissions = submissions.map((s) => (Number(s.id) === Number(sub.id) ? updated : s));
-      VF.toast(`Đã chấm ${total} điểm và cập nhật điểm trung bình của học sinh!`, 'success');
-      renderGradingWorkspace();
-    });
-
-    refreshPreview();
-  }
-
-  VF.initRoleLayout({
-    pageKey: 'teacher-grading',
-    allowedRoles: ['teacher'],
-    title: 'Chấm bài & Phản hồi theo tiêu chí',
-    subtitle: 'Đánh giá minh bạch theo Nội dung, Kết cấu, Diễn đạt giúp học sinh biết rõ cách tiến bộ',
-  }).then((user) => {
     if (!user) return;
-    currentUser = user;
-    initGrading();
+
+    const queueHost = document.getElementById('gradingQueueHost');
+    const panelHost = document.getElementById('gradingPanelHost');
+    const statusFilter = document.getElementById('grStatusFilter');
+    const taskFilter = document.getElementById('grTaskFilter');
+
+    const params = new URLSearchParams(window.location.search);
+    let selectedSubId = Number(params.get('submissionId')) || null;
+    const paramTaskId = params.get('taskId') || 'all';
+
+    let cache = { submissions: [], tasks: [], users: [], works: [] };
+
+    async function loadAll() {
+      window.VF.renderLoading(panelHost, 'Đang tải hàng đợi bài nộp và biểu mẫu chấm Rubric...');
+      try {
+        const [submissions, tasks, users, works] = await Promise.all([
+          window.VF.api.getAll('essaySubmissions', { delay: 70 }),
+          window.VF.api.getAll('writingTasks', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('users', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('works', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+        ]);
+
+        // Ưu tiên đưa bài chờ chấm (submitted) lên đầu hàng đợi
+        const priority = { submitted: 0, late: 1, revision: 2, graded: 3, draft: 4 };
+        cache = {
+          submissions: submissions
+            .filter((s) => s.status !== 'draft')
+            .sort((a, b) => (priority[a.status] ?? 9) - (priority[b.status] ?? 9)),
+          tasks,
+          users,
+          works,
+        };
+
+        if (!cache.submissions.length) {
+          queueHost.innerHTML = '';
+          window.VF.renderEmpty(
+            panelHost,
+            'Chưa có bài nộp nào để chấm',
+            'Học sinh chưa nộp bài viết nghị luận (hoặc chế độ giả lập Rỗng đang bật).'
+          );
+          return;
+        }
+
+        // Nạp bộ lọc đề bài
+        if (taskFilter.options.length <= 1) {
+          tasks.forEach((t) => {
+            const opt = document.createElement('option');
+            opt.value = String(t.id);
+            opt.textContent = t.title;
+            taskFilter.appendChild(opt);
+          });
+          if (paramTaskId !== 'all') taskFilter.value = String(paramTaskId);
+        }
+
+        if (!selectedSubId || !cache.submissions.some((s) => Number(s.id) === selectedSubId)) {
+          selectedSubId = Number(cache.submissions[0].id);
+        }
+
+        renderQueue();
+        renderGradingPanel();
+      } catch (err) {
+        queueHost.innerHTML = '';
+        window.VF.renderError(panelHost, err.message, loadAll);
+      }
+    }
+
+    function getFilteredSubmissions() {
+      const sv = statusFilter.value;
+      const tv = taskFilter.value;
+      return cache.submissions.filter((s) => {
+        const okStatus = sv === 'all' || s.status === sv;
+        const okTask = tv === 'all' || String(s.taskId) === String(tv);
+        return okStatus && okTask;
+      });
+    }
+
+    function renderQueue() {
+      const userMap = new Map(cache.users.map((u) => [Number(u.id), u]));
+      const taskMap = new Map(cache.tasks.map((t) => [Number(t.id), t]));
+      const visible = getFilteredSubmissions();
+
+      if (!visible.length) {
+        window.VF.renderEmpty(queueHost, 'Không có bài nộp khớp bộ lọc', 'Thử chọn trạng thái "Tất cả" để xem toàn bộ bài.');
+        return;
+      }
+
+      queueHost.innerHTML = visible
+        .map((s) => {
+          const stu = userMap.get(Number(s.studentId));
+          const task = taskMap.get(Number(s.taskId));
+          const active = Number(s.id) === Number(selectedSubId);
+          return `
+            <article
+              class="outline-item"
+              data-pick-sub="${s.id}"
+              style="cursor:pointer; ${active ? 'border-color:var(--color-primary); border-left:4px solid var(--color-primary); background:var(--color-primary-soft);' : ''}"
+            >
+              <div class="flex-between mb-2">
+                <strong>${window.VF.escapeHtml(stu ? stu.name : 'HS #' + s.studentId)}</strong>
+                ${window.VF.statusBadge(s.status)}
+              </div>
+              <div class="text-sm text-muted mb-1">${window.VF.escapeHtml(task ? task.title : 'Đề #' + s.taskId)}</div>
+              <div class="flex-between text-sm">
+                <span class="text-muted">${s.wordCount || 0} từ · Lớp ${window.VF.escapeHtml(stu ? stu.class : '—')}</span>
+                <strong>${typeof s.score === 'number' ? s.score.toFixed(2) + ' đ' : 'Chưa chấm'}</strong>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      queueHost.querySelectorAll('[data-pick-sub]').forEach((card) => {
+        card.addEventListener('click', () => {
+          selectedSubId = Number(card.dataset.pickSub);
+          renderQueue();
+          renderGradingPanel();
+        });
+      });
+    }
+
+    /** Phân tích tự động điểm mạnh / điểm yếu từ mảng điểm Rubric */
+    function buildAutoRubricInsight(scores) {
+      const strengths = [];
+      const improvements = [];
+      scores.forEach((r) => {
+        const ratio = r.max > 0 ? r.score / r.max : 0;
+        if (ratio >= 0.8) {
+          strengths.push(`${r.name} (${r.score}/${r.max}đ — Rất vững)`);
+        } else if (ratio < 0.65) {
+          improvements.push(`${r.name} (${r.score}/${r.max}đ — Cần bổ sung thêm dẫn chứng & liên kết ý)`);
+        }
+      });
+
+      const total = +(scores.reduce((sum, r) => sum + Number(r.score || 0), 0)).toFixed(2);
+      let suggestedComment = '';
+      if (strengths.length) {
+        suggestedComment += `Điểm mạnh nổi bật: ${strengths.join('; ')}. `;
+      }
+      if (improvements.length) {
+        suggestedComment += `Cần cải thiện: ${improvements.join('; ')}. `;
+      }
+      if (!strengths.length && !improvements.length) {
+        suggestedComment = 'Bài viết đạt mức Khá đồng đều ở cả 3 nhóm tiêu chí Nội dung, Kết cấu và Diễn đạt. Có thể đào sâu thêm chi tiết nghệ thuật đắt giá để nâng lên mức Xuất sắc.';
+      }
+      return { total, strengths, improvements, suggestedComment: suggestedComment.trim() };
+    }
+
+    function renderGradingPanel() {
+      const sub = cache.submissions.find((s) => Number(s.id) === Number(selectedSubId)) || cache.submissions[0];
+      if (!sub) return;
+
+      const stu = cache.users.find((u) => Number(u.id) === Number(sub.studentId));
+      const task = cache.tasks.find((t) => Number(t.id) === Number(sub.taskId));
+      const rubricDef =
+        task && task.rubric && task.rubric.length
+          ? task.rubric
+          : [
+              { key: 'content', name: 'Nội dung & Dẫn chứng', max: 4 },
+              { key: 'structure', name: 'Kết cấu & Lập luận', max: 3 },
+              { key: 'style', name: 'Diễn đạt & Sáng tạo', max: 3 },
+            ];
+
+      const existingMap = new Map((sub.rubricScores || []).map((r) => [r.key, Number(r.score)]));
+      const currentScores = rubricDef.map((def) => ({
+        key: def.key,
+        name: def.name,
+        max: Number(def.max),
+        score: existingMap.has(def.key) ? existingMap.get(def.key) : +(Number(def.max) * 0.75).toFixed(2),
+      }));
+
+      panelHost.innerHTML = `
+        <section class="card card--heritage mb-3" aria-labelledby="grEssayTitle">
+          <div class="flex-between mb-2">
+            <div>
+              <span class="badge badge--primary">${window.VF.escapeHtml(stu ? stu.name : 'HS #' + sub.studentId)} · Lớp ${window.VF.escapeHtml(stu ? stu.class : '—')}</span>
+              ${window.VF.statusBadge(sub.status)}
+            </div>
+            <span class="text-sm text-muted">
+              ${sub.wordCount || 0} từ · Nộp ngày ${window.VF.formatDate(sub.submittedAt || sub.updatedAt)}
+            </span>
+          </div>
+          <h2 id="grEssayTitle" style="font-size:1.35rem; margin-bottom:6px;">${window.VF.escapeHtml(task ? task.title : 'Bài viết #' + sub.id)}</h2>
+          <p class="text-sm text-muted mb-2"><strong>Yêu cầu đề:</strong> ${window.VF.escapeHtml(task ? task.prompt : '')}</p>
+          <article class="work-reader" style="padding:18px 22px; font-size:0.98rem; max-height:320px; overflow-y:auto;">${window.VF.escapeHtml(sub.content)}</article>
+        </section>
+
+        <section class="card" aria-labelledby="grRubricFormTitle">
+          <div class="flex-between mb-2">
+            <h3 id="grRubricFormTitle" class="card__title">Bảng chấm điểm Rubric &amp; Tự phân tích kỹ năng</h3>
+            <div style="text-align:right;">
+              <div class="text-sm text-muted">Tổng điểm tự cộng</div>
+              <div id="rubricTotalDisplay" style="font-family:var(--font-serif); font-size:1.85rem; font-weight:700; color:var(--color-primary);">0.00 / 10</div>
+            </div>
+          </div>
+
+          <form id="gradingForm" novalidate>
+            <div id="rubricInputsHost" class="mb-3">
+              ${currentScores
+                .map(
+                  (r, i) => `
+                <div class="outline-item" style="padding:12px 14px;">
+                  <div class="flex-between mb-2">
+                    <label class="form-label" for="rbNum${i}" style="margin:0;">${window.VF.escapeHtml(r.name)} (Tối đa ${r.max}đ)</label>
+                    <input
+                      id="rbNum${i}"
+                      type="number"
+                      step="0.25"
+                      min="0"
+                      max="${r.max}"
+                      value="${r.score}"
+                      data-rb-num="${r.key}"
+                      class="form-control"
+                      style="width:96px; min-height:36px; text-align:center; font-weight:700;"
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    step="0.25"
+                    min="0"
+                    max="${r.max}"
+                    value="${r.score}"
+                    data-rb-range="${r.key}"
+                    aria-label="Thanh trượt điểm ${window.VF.escapeHtml(r.name)}"
+                    style="width:100%; accent-color:var(--color-primary);"
+                  >
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+
+            <div id="rubricAutoInsightBox" class="card mb-3" style="background:var(--bg-subtle); border-left:4px solid var(--color-gold);"></div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="grDecision">Kết luận sau chấm</label>
+                <select id="grDecision" name="decision" class="form-control">
+                  <option value="graded" ${sub.status !== 'revision' ? 'selected' : ''}>Công bố điểm (Đã chấm điểm)</option>
+                  <option value="revision" ${sub.status === 'revision' ? 'selected' : ''}>Yêu cầu Học sinh viết lại (revision)</option>
+                </select>
+              </div>
+              <div class="form-group" style="display:flex; align-items:flex-end;">
+                <button type="button" id="btnInsertInsight" class="btn btn--secondary btn--sm" style="width:100%;">
+                  ✨ Chèn gợi ý phân tích vào Nhận xét
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="grComment">Nhận xét chi tiết gửi Học sinh</label>
+              <textarea id="grComment" name="teacherComment" class="form-control" style="min-height:105px;" placeholder="Ghi rõ điểm mạnh, chi tiết dẫn chứng cần bổ sung và hướng cải thiện ở bài sau...">${window.VF.escapeHtml(sub.teacherComment || '')}</textarea>
+            </div>
+
+            <div class="flex-between">
+              <span class="text-sm text-muted">Khi lưu, điểm TB viết của <strong>${window.VF.escapeHtml(stu ? stu.name : 'HS')}</strong> sẽ tự động tính lại.</span>
+              <button type="submit" class="btn btn--primary">Lưu điểm &amp; Gửi phản hồi</button>
+            </div>
+          </form>
+        </section>
+      `;
+
+      let latestInsight = null;
+
+      function readScoresFromDom() {
+        return currentScores.map((r) => {
+          const inp = panelHost.querySelector(`[data-rb-num="${r.key}"]`);
+          const raw = Math.min(r.max, Math.max(0, Number(inp ? inp.value : r.score) || 0));
+          const snapped = Math.round(raw * 4) / 4; // bước 0.25
+          return { key: r.key, name: r.name, max: r.max, score: snapped };
+        });
+      }
+
+      function refreshRubricPreview() {
+        const scores = readScoresFromDom();
+        latestInsight = buildAutoRubricInsight(scores);
+        document.getElementById('rubricTotalDisplay').textContent = `${latestInsight.total.toFixed(2)} / 10`;
+
+        const insightBox = document.getElementById('rubricAutoInsightBox');
+        insightBox.innerHTML = `
+          <div class="flex-between mb-2">
+            <strong>Phân tích tự động theo từng kỹ năng viết (Mục 11)</strong>
+            <span class="badge ${latestInsight.total >= 8 ? 'badge--success' : latestInsight.total >= 5 ? 'badge--warning' : 'badge--danger'}">
+              ${latestInsight.total >= 8 ? 'Mức Giỏi' : latestInsight.total >= 6.5 ? 'Mức Khá' : latestInsight.total >= 5 ? 'Mức Trung bình' : 'Cần viết lại'}
+            </span>
+          </div>
+          ${window.VF.renderBarList(
+            scores.map((r) => ({
+              label: r.name,
+              value: r.score,
+              max: r.max,
+              display: `${r.score} / ${r.max}đ (${Math.round((r.score / r.max) * 100)}%)`,
+              color:
+                r.score / r.max >= 0.8
+                  ? 'var(--color-success)'
+                  : r.score / r.max >= 0.65
+                    ? 'var(--color-primary)'
+                    : 'var(--color-danger)',
+            }))
+          )}
+          <p class="text-sm" style="margin:8px 0 0;"><strong>Gợi ý phản hồi:</strong> ${window.VF.escapeHtml(latestInsight.suggestedComment)}</p>
+        `;
+      }
+
+      // Đồng bộ 2 chiều giữa Range Slider và ô Number
+      currentScores.forEach((r) => {
+        const rangeEl = panelHost.querySelector(`[data-rb-range="${r.key}"]`);
+        const numEl = panelHost.querySelector(`[data-rb-num="${r.key}"]`);
+        rangeEl.addEventListener('input', () => {
+          numEl.value = rangeEl.value;
+          refreshRubricPreview();
+        });
+        numEl.addEventListener('input', () => {
+          rangeEl.value = numEl.value;
+          refreshRubricPreview();
+        });
+      });
+
+      refreshRubricPreview();
+
+      document.getElementById('btnInsertInsight').addEventListener('click', () => {
+        const ta = document.getElementById('grComment');
+        if (latestInsight && ta) {
+          ta.value = latestInsight.suggestedComment;
+          window.VF.toast('Đã điền sẵn nhận xét phân tích Rubric!', 'success');
+        }
+      });
+
+      document.getElementById('gradingForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        window.VF.clearFormErrors(form);
+
+        const decision = form.elements.decision.value;
+        const comment = form.elements.teacherComment.value.trim();
+        const scores = readScoresFromDom();
+        const totalScore = +(scores.reduce((sum, r) => sum + r.score, 0)).toFixed(2);
+
+        if (totalScore < 0 || totalScore > 10) {
+          window.VF.toast('Tổng điểm phải nằm trong khoảng 0 đến 10.', 'error');
+          return;
+        }
+        if (decision === 'revision' && comment.length < 10) {
+          window.VF.showFieldError(
+            form.elements.teacherComment,
+            'Khi chọn Yêu cầu viết lại, Giáo viên bắt buộc ghi rõ nhận xét hướng dẫn (tối thiểu 10 ký tự).'
+          );
+          form.elements.teacherComment.focus();
+          return;
+        }
+
+        try {
+          await window.VF.api.update('essaySubmissions', sub.id, {
+            gradedBy: user.id,
+            rubricScores: scores,
+            score: totalScore,
+            teacherComment: comment || (latestInsight ? latestInsight.suggestedComment : ''),
+            status: decision,
+            gradedAt: new Date().toISOString(),
+          });
+          const newAvg = await window.VF.api.recalcStudentEssayAvg(sub.studentId);
+          window.VF.toast(
+            `Đã lưu điểm ${totalScore.toFixed(2)}/10! Điểm TB mới của Học sinh: ${newAvg.toFixed(2)}.`,
+            'success'
+          );
+          await loadAll();
+        } catch (err) {
+          window.VF.toast(err.message || 'Không thể lưu kết quả chấm bài.', 'error');
+        }
+      });
+    }
+
+    statusFilter.addEventListener('change', renderQueue);
+    taskFilter.addEventListener('change', renderQueue);
+    await loadAll();
   });
-})();
+})(window, document);

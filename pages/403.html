@@ -3,36 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>403 — Không đủ quyền truy cập — VănFlow</title>
+  <meta name="description" content="Thông báo 403 Forbidden — Không có quyền truy cập khu vực dành cho vai trò khác trên hệ thống VănFlow.">
+  <title>403 — Không có quyền truy cập · VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
-<body>
+<body data-error-page="403">
   <div id="guestHeader"></div>
-  <main id="mainContent" class="container" style="max-width:600px;">
-    <section class="state-box state-box--error">
-      <div style="font-size:2.6rem;" aria-hidden="true">🚫</div>
-      <h1>403 — Truy cập bị từ chối</h1>
-      <p>Tài khoản hiện tại của bạn không có quyền mở màn hình dành cho vai trò khác.</p>
-      <div class="flex-gap mt-3" style="justify-content:center;" id="forbiddenActions">
-        <a href="../index.html" class="btn">Về Trang chủ</a>
-        <a href="login.html" class="btn btn--primary">Đổi tài khoản đăng nhập</a>
+
+  <main id="mainContent" class="container">
+    <section class="hero-banner vf-reveal" style="max-width:740px; margin:24px auto; text-align:center;" aria-labelledby="err403Title">
+      <div style="font-family:var(--font-serif); font-size:4rem; font-weight:700; color:var(--color-primary); line-height:1;">403</div>
+      <span class="badge badge--danger mt-1 mb-2">Từ chối truy cập · Route Guard RBAC</span>
+      <h1 id="err403Title" style="font-size:1.75rem; margin-bottom:10px;">Bạn không có quyền truy cập màn hình này</h1>
+      <p id="errorRoleContext" class="text-muted" style="max-width:560px; margin:0 auto 20px;">
+        Khu vực này chỉ mở cho đúng vai trò được phân quyền trong hệ thống VănFlow.
+      </p>
+      <div class="flex-gap" style="justify-content:center;">
+        <a id="errorPrimaryCta" class="btn btn--primary" href="../index.html">Về Trang chủ</a>
+        <a class="btn" href="../index.html">Xem Kho tác phẩm công khai</a>
+        <button type="button" id="errorSwitchAccountBtn" class="btn btn--secondary" hidden>Đăng xuất &amp; đổi tài khoản</button>
       </div>
     </section>
   </main>
+
   <div id="guestFooter"></div>
 
   <script src="../assets/data/seed-data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js"></script>
-  <script>
-    VF.initGuestLayout('403').then(() => {
-      const user = VF.auth.getCurrentUser();
-      if (user && VF.ROLE_HOME[user.role]) {
-        const box = document.getElementById('forbiddenActions');
-        box.innerHTML = `<a href="${VF.ROLE_HOME[user.role]}" class="btn btn--primary">Quay về Bảng điều khiển của ${VF.escapeHtml(user.name)}</a>` + box.innerHTML;
-      }
-    });
-  </script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/modules/error-pages.js"></script>
 </body>
 </html>

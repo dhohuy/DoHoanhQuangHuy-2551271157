@@ -3,52 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bảng điều khiển Quản trị viên — VănFlow</title>
+  <meta name="description" content="Bảng điều khiển Quản trị viên VănFlow: thống kê tài khoản, cảnh báo hồ sơ Giáo viên chờ duyệt, phân bổ tác phẩm và nhật ký hoạt động lọc theo ngày.">
+  <title>Quản trị hệ thống — VănFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/animations.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
   <div class="app-layout">
-    <aside id="appSidebar" class="sidebar"></aside>
+    <aside id="appSidebar" class="sidebar" aria-label="Thanh điều hướng Quản trị viên"></aside>
+
     <div class="app-main-wrap">
       <header id="appTopbar" class="topbar"></header>
+
       <main id="mainContent" class="app-content">
-        <section id="adminKpis" class="grid-4 mb-3" aria-label="Chỉ số toàn hệ thống"></section>
-
-        <div class="grid-2 mb-3">
-          <section class="card" aria-labelledby="roleChartTitle">
-            <h2 id="roleChartTitle" class="card__title mb-2">Cơ cấu Tài khoản theo Vai trò &amp; Trạng thái</h2>
-            <div id="adminRoleChart"></div>
-          </section>
-          <section class="card" aria-labelledby="contentChartTitle">
-            <h2 id="contentChartTitle" class="card__title mb-2">Thống kê Học liệu &amp; Hoạt động Luyện viết</h2>
-            <div id="adminContentChart"></div>
-          </section>
-        </div>
-
-        <section class="card" aria-labelledby="activityLogTitle">
-          <div class="card__header">
-            <h2 id="activityLogTitle" class="card__title">Nhật ký Hoạt động Hệ thống gần đây</h2>
-            <form id="dateFilterForm" class="flex-gap" novalidate>
-              <label class="text-sm" for="fromDate">Từ:</label>
-              <input type="date" id="fromDate" name="fromDate" class="form-control" style="width:auto;" value="2026-09-01">
-              <label class="text-sm" for="toDate">Đến:</label>
-              <input type="date" id="toDate" name="toDate" class="form-control" style="width:auto;" value="2026-12-31">
-              <button type="submit" class="btn btn--primary btn--sm">Lọc ngày</button>
-            </form>
-          </div>
-          <p id="dateErrMsg" class="field-error" role="alert"></p>
-          <div id="adminActivityHost"></div>
-        </section>
+        <div id="adminDashboardHost"></div>
       </main>
+
       <footer id="appFooter" class="app-footer"></footer>
     </div>
   </div>
 
   <script src="../assets/data/seed-data.js"></script>
   <script src="../js/api.js"></script>
-  <script src="../js/main.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/ui.js"></script>
   <script src="../js/modules/admin-dashboard.js"></script>
 </body>
 </html>
