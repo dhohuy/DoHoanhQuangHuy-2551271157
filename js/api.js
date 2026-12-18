@@ -10,7 +10,7 @@
   'use strict';
 
   const API_BASE_URL = 'http://localhost:3000';
-  const STORAGE_KEY = 'vanflow_db_v4_sgk';
+  const STORAGE_KEY = 'vanflow_db_v5_covers';
   const DEMO_STATE_KEY = 'vanflow_demo_state';
   const API_PREF_KEY = 'vanflow_api_mode'; // 'localstorage' (mặc định, 0 lỗi mạng) | 'json-server'
 

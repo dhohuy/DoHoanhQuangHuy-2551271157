@@ -26,14 +26,14 @@
 
   /* Bổ sung thông tin Tập SGK cho 8 tác phẩm cốt lõi đã có (id 1..8) */
   const CORE_WORK_PATCHES = {
-    1: { textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 19 · Học kì II', status: 'published' },
-    2: { textbookVolume: 'SGK Ngữ văn 11 — Tập 1', weekInfo: 'Tuần 13–14 · Trang 137', status: 'published' },
-    3: { textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 21 · Học kì II', status: 'published' },
-    4: { textbookVolume: 'SGK Ngữ văn 12 — Tập 1', weekInfo: 'Tuần 9 · Học kì I', status: 'published' },
-    5: { textbookVolume: 'SGK Ngữ văn 10 — Tập 2', weekInfo: 'Tuần 19–20 · Trang 8–16', status: 'published' },
-    6: { textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 7 · Trang 65', status: 'published' },
-    7: { textbookVolume: 'SGK Ngữ văn 12 — Tập 1', weekInfo: 'Tuần 14 · Học kì I', gradeLevel: 12, status: 'published' },
-    8: { textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 29 · Học kì II', status: 'published' },
+    1: { textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 19 · Học kì II', status: 'published', coverImage: 'assets/images/covers/work-01.jpg' },
+    2: { textbookVolume: 'SGK Ngữ văn 11 — Tập 1', weekInfo: 'Tuần 13–14 · Trang 137', status: 'published', coverImage: 'assets/images/covers/work-02.jpg' },
+    3: { textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 21 · Học kì II', status: 'published', coverImage: 'assets/images/covers/work-03.jpg' },
+    4: { textbookVolume: 'SGK Ngữ văn 12 — Tập 1', weekInfo: 'Tuần 9 · Học kì I', status: 'published', coverImage: 'assets/images/covers/work-04.jpg' },
+    5: { textbookVolume: 'SGK Ngữ văn 10 — Tập 2', weekInfo: 'Tuần 19–20 · Trang 8–16', status: 'published', coverImage: 'assets/images/covers/work-05.jpg' },
+    6: { textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 7 · Trang 65', status: 'published', coverImage: 'assets/images/covers/work-06.jpg' },
+    7: { textbookVolume: 'SGK Ngữ văn 12 — Tập 1', weekInfo: 'Tuần 14 · Học kì I', gradeLevel: 12, status: 'published', coverImage: 'assets/images/covers/work-07.jpg' },
+    8: { textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 29 · Học kì II', status: 'published', coverImage: 'assets/images/covers/work-08.jpg' },
   };
 
   /* 42 TÁC PHẨM BỔ SUNG ĐỦ 6 TẬP SGK NGỮ VĂN 10, 11, 12 (id 9..50) */
@@ -735,7 +735,7 @@
       weekInfo: rw.weekInfo,
       curriculumTrack: rw.curriculumTrack,
       era: rw.era,
-      coverImage: rw.coverImage,
+      coverImage: `assets/images/covers/work-${String(rw.id).padStart(2, '0')}.jpg`,
       featuredQuote: rw.featuredQuote,
       summary: rw.summary,
       content: rw.content,

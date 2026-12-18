@@ -226,7 +226,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 12,
       "curriculumTrack": "Đọc hiểu",
       "era": "Văn học kháng chiến",
-      "coverImage": "assets/images/gallery/work-a-phu-spring-night.jpg",
+      "coverImage": "assets/images/covers/work-01.jpg",
       "featuredQuote": {
         "text": "Mị trẻ lắm. Mị vẫn còn trẻ. Mị muốn đi chơi. Bao nhiêu người có chồng cũng đi chơi ngày Tết.",
         "source": "Tô Hoài — Vợ chồng A Phủ (Đêm tình mùa xuân)"
@@ -249,7 +249,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 11,
       "curriculumTrack": "Nghị luận văn học",
       "era": "Văn học hiện đại 1930–1945",
-      "coverImage": "assets/images/gallery/work-chi-pheo-onion-porridge.jpg",
+      "coverImage": "assets/images/covers/work-02.jpg",
       "featuredQuote": {
         "text": "Tao muốn làm người lương thiện!... Không được! Ai cho tao lương thiện? Làm thế nào cho mất được những vết mảnh chai trên mặt này?",
         "source": "Nam Cao — Chí Phèo"
@@ -272,7 +272,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 12,
       "curriculumTrack": "Nghị luận văn học",
       "era": "Văn học hiện đại 1945–1975",
-      "coverImage": "assets/images/gallery/work-picked-wife-famine-meal.jpg",
+      "coverImage": "assets/images/covers/work-03.jpg",
       "featuredQuote": {
         "text": "Chè khoán đây, ngon đáo để cơ. — Bà cụ Tứ lễ mễ bưng ra một nồi khói bốc lên nghi ngút, miệng cười nhưng hai con mắt rưng rưng.",
         "source": "Kim Lân — Vợ nhặt"
@@ -295,7 +295,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 12,
       "curriculumTrack": "Đọc hiểu",
       "era": "Văn học kháng chiến",
-      "coverImage": "assets/images/gallery/work-tay-tien-ma-river.jpg",
+      "coverImage": "assets/images/covers/work-04.jpg",
       "featuredQuote": {
         "text": "Chiến trường đi chẳng tiếc đời xanh\nÁo bào thay chiếu anh về đất\nSông Mã gầm lên khúc độc hành.",
         "source": "Quang Dũng — Tây Tiến (1948)"
@@ -318,7 +318,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 10,
       "curriculumTrack": "Soạn bài",
       "era": "Văn học trung đại",
-      "coverImage": "assets/images/gallery/work-binh-ngo-imperial-scroll.jpg",
+      "coverImage": "assets/images/covers/work-05.jpg",
       "featuredQuote": {
         "text": "Việc nhân nghĩa cốt ở yên dân,\nQuân điếu phạt trước lo trừ bạo.\nNhư nước Đại Việt ta từ trước,\nVốn xưng nền văn hiến đã lâu.",
         "source": "Nguyễn Trãi — Bình Ngô đại cáo (1428)"
@@ -341,7 +341,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 10,
       "curriculumTrack": "Soạn bài",
       "era": "Văn học dân gian",
-      "coverImage": "assets/images/gallery/work-tam-cam-lotus-pond.jpg",
+      "coverImage": "assets/images/covers/work-06.jpg",
       "featuredQuote": {
         "text": "Thị ơi thị rụng bị bà,\nBà để bà ngửi chứ bà không ăn.",
         "source": "Truyện cổ tích Tấm Cám — Kho tàng Văn học dân gian"
@@ -364,7 +364,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 11,
       "curriculumTrack": "Đọc hiểu",
       "era": "Văn học hiện đại 1945–1975",
-      "coverImage": "assets/images/gallery/work-waves-ocean-moon.jpg",
+      "coverImage": "assets/images/covers/work-07.jpg",
       "featuredQuote": {
         "text": "Dữ dội và dịu êm\nỒn ào và lặng lẽ\nSông không hiểu nổi mình\nSóng tìm ra tận bể.",
         "source": "Xuân Quỳnh — Sóng (1967)"
@@ -387,7 +387,7 @@ window.VANFLOW_SEED_DB = {
       "gradeLevel": 12,
       "curriculumTrack": "Nghị luận văn học",
       "era": "Văn học sau 1975",
-      "coverImage": "assets/images/gallery/work-truong-ba-chess.jpg",
+      "coverImage": "assets/images/covers/work-08.jpg",
       "featuredQuote": {
         "text": "Không thể bên trong một đằng, bên ngoài một nẻo được. Tôi muốn được là tôi toàn vẹn.",
         "source": "Lưu Quang Vũ — Hồn Trương Ba, da hàng thịt"

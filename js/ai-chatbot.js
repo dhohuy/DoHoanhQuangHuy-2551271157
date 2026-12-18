@@ -399,7 +399,7 @@
     }
 
     // 7. Tìm khớp trong 50 tác phẩm SGK (hoặc tác phẩm đang mở trên trang)
-    const dbRaw = localStorage.getItem('vanflow_db_v4_sgk') || localStorage.getItem('vanflow_db_v3');
+    const dbRaw = localStorage.getItem('vanflow_db_v5_covers') || localStorage.getItem('vanflow_db_v4_sgk') || localStorage.getItem('vanflow_db_v3');
     let works = [];
     try { works = (JSON.parse(dbRaw || '{}').works) || []; } catch (_) {}
     if (!works.length && window.VANFLOW_SEED_DB) works = window.VANFLOW_SEED_DB.works || [];
