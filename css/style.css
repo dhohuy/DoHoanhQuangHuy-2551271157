@@ -501,7 +501,452 @@ a:hover {
   font-size: 1.04rem;
 }
 
-/* Hero Bento thanh mảnh kèm dấu ấn mặt trời Đông Sơn mờ nhẹ */
+/* Editorial Literary Hero — Lấy cảm hứng LitCharts × Fine Editorial Press × Brilliant */
+.vf-hero {
+  position: relative;
+  padding: 14px 0 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.vf-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 40px;
+  align-items: center;
+}
+
+.vf-hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  color: var(--color-gold-text);
+  margin-bottom: 14px;
+}
+
+.vf-hero__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  flex-shrink: 0;
+}
+
+.vf-hero__title {
+  font-family: var(--font-editorial);
+  font-size: clamp(2.1rem, 3.7vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  margin: 0 0 14px;
+}
+
+.vf-hero__title em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(166, 130, 75, 0.45);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+}
+
+.vf-hero__lead {
+  font-size: 0.98rem;
+  line-height: 1.68;
+  color: var(--text-muted);
+  max-width: 54ch;
+  margin: 0 0 20px;
+}
+
+/* Thanh tìm kiếm ngay trong Hero */
+.vf-hero__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 560px;
+  padding: 5px 5px 5px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+
+.vf-hero__search:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring), var(--shadow-md);
+}
+
+.vf-hero__search-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+.vf-hero__search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 6px 8px 6px 0;
+  outline: none;
+}
+
+.vf-hero__search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.vf-hero__search-btn {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 14px;
+}
+
+/* Gợi ý tác phẩm tiêu biểu dưới ô tìm kiếm */
+.vf-hero__trending {
+  display: flex;
+  align-items: center;
+  gap: 6px 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 22px;
+  font-size: 0.8rem;
+}
+
+.vf-hero__trending-label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.vf-hero__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.vf-hero__chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+/* Hàng hành động gọn 1 dòng (Primary + Secondary + Inline link) */
+.vf-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.vf-hero__text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  padding: 6px 4px;
+  text-decoration: none;
+}
+
+.vf-hero__text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Cột phải: Bệ trưng bày "Tác phẩm tiêu điểm" kiểu tạp chí văn học + phân tích tương tác */
+.vf-hero__stage {
+  position: relative;
+  min-width: 0;
+}
+
+.vf-folio {
+  position: relative;
+  background: var(--bg-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--color-gold);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px 15px;
+  box-shadow: var(--shadow-md);
+}
+
+.vf-folio::before {
+  content: "";
+  position: absolute;
+  inset: 6px -8px -8px 10px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  opacity: 0.55;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.vf-folio__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+
+.vf-folio__kicker {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-gold-text);
+}
+
+.vf-folio__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vf-folio__nav {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-size: 0.95rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.vf-folio__nav:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.vf-folio__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vf-folio__dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: width 220ms var(--ease-heritage), background-color 180ms ease;
+}
+
+.vf-folio__dot.is-active {
+  width: 18px;
+  background: var(--color-primary);
+}
+
+.vf-folio__media {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+}
+
+.vf-folio__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 420ms var(--ease-heritage);
+}
+
+.vf-folio:hover .vf-folio__media img {
+  transform: scale(1.025);
+}
+
+.vf-folio__media::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 54%;
+  background: linear-gradient(to top, rgba(12, 18, 19, 0.86) 0%, rgba(12, 18, 19, 0.35) 58%, transparent 100%);
+  pointer-events: none;
+}
+
+.vf-folio__vol {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 21, 22, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(214, 188, 137, 0.32);
+  color: #f4f2ec;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.vf-folio__caption {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 11px;
+  z-index: 2;
+  color: #ffffff;
+}
+
+.vf-folio__work-title {
+  font-family: var(--font-editorial);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.vf-folio__work-author {
+  font-size: 0.77rem;
+  color: rgba(239, 236, 230, 0.86);
+  margin-top: 2px;
+}
+
+.vf-folio__excerpt {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-left: 2.5px solid var(--color-gold);
+}
+
+.vf-folio__quote {
+  margin: 0 0 7px;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 0.9rem;
+  line-height: 1.56;
+  color: var(--text-main);
+}
+
+.vf-folio__mark {
+  background: var(--color-primary-soft);
+  color: inherit;
+  padding: 1px 3px;
+  border-bottom: 1.5px solid var(--color-primary);
+  border-radius: 3px;
+}
+
+.vf-folio__note {
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.vf-folio__note strong {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.vf-folio__footer {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vf-folio__cta {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.vf-folio__cta:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vf-folio__subcta {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.vf-folio__subcta:hover {
+  color: var(--text-main);
+}
+
+/* Dải số liệu biên tập siêu mảnh ở chân Hero */
+.vf-hero__metrics {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-color);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.vf-hero__metric {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-right: 14px;
+  border-right: 1px solid var(--border-color);
+  min-width: 0;
+}
+
+.vf-hero__metric:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.vf-hero__metric-val {
+  font-family: var(--font-editorial);
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.vf-hero__metric-lbl {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* Hero Bento thanh mảnh kèm dấu ấn mặt trời Đông Sơn mờ nhẹ (dùng cho 403/404) */
 .hero-banner {
   position: relative;
   overflow: hidden;

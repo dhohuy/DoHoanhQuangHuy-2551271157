@@ -16,8 +16,24 @@
 
   .split-7-5,
   .split-4-8,
-  .hero-bento {
+  .hero-bento,
+  .vf-hero__grid {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .vf-hero__stage {
+    max-width: 560px;
+  }
+
+  .vf-hero__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+  }
+
+  .vf-hero__metric:nth-child(2n) {
+    border-right: 0;
+    padding-right: 0;
   }
 
   .app-layout {
@@ -86,6 +102,23 @@
 
   .hero-banner {
     padding: 22px 18px;
+  }
+
+  .vf-hero {
+    padding: 8px 0 22px;
+    margin-bottom: 22px;
+  }
+
+  .vf-folio::before {
+    display: none;
+  }
+
+  .vf-hero__search {
+    max-width: 100%;
+  }
+
+  .vf-hero__actions .btn {
+    flex: 1 1 auto;
   }
 
   .filter-bar {
