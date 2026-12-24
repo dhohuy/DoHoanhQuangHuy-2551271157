@@ -73,7 +73,7 @@
   .sidebar-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(26, 20, 18, 0.58);
+    background: var(--surface-overlay);
     z-index: 130;
   }
 

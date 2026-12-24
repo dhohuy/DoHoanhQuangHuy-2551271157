@@ -8,9 +8,9 @@
   'use strict';
 
   const TYPE_META = {
-    character: { label: 'Nhân vật',    icon: '👤', fill: '#1f635e', stroke: '#6bc4b8', badgeCls: 'badge--primary' },
-    event:     { label: 'Sự kiện',     icon: '📜', fill: '#8c6b3f', stroke: '#c9ad76', badgeCls: 'badge--warning' },
-    relation:  { label: 'Mối liên hệ', icon: '🔗', fill: '#2d7a67', stroke: '#52b79a', badgeCls: 'badge--success' },
+    character: { label: 'Nhân vật',    icon: '👤', fill: '#713c46', stroke: '#d48a95', badgeCls: 'badge--primary' },
+    event:     { label: 'Sự kiện',     icon: '📜', fill: '#8a6840', stroke: '#cca876', badgeCls: 'badge--warning' },
+    relation:  { label: 'Mối liên hệ', icon: '🔗', fill: '#5b6952', stroke: '#9ca891', badgeCls: 'badge--success' },
   };
 
   function truncate(str, max) {
@@ -103,7 +103,7 @@
         .map((e) => {
           const midX = (e.a.x + e.b.x) / 2;
           const midY = (e.a.y + e.b.y) / 2 - (e.kind === 'relation' ? 0 : 18);
-          const stroke = e.kind === 'relation' ? '#8c2d19' : '#c89b3c';
+          const stroke = e.kind === 'relation' ? 'var(--color-primary)' : 'var(--color-accent)';
           const dash = e.kind === 'relation' ? '' : 'stroke-dasharray="6 5"';
           const width = e.kind === 'relation' ? 2.6 : 1.9;
           return `
@@ -152,7 +152,7 @@
                 height="${h}"
                 rx="${rx}"
                 fill="${meta.fill}"
-                stroke="${isSelected ? '#f5efe0' : meta.stroke}"
+                stroke="${isSelected ? '#fcfaf6' : meta.stroke}"
                 stroke-width="${strokeW}"
               />
               ${
@@ -164,7 +164,7 @@
                 x="${x + w / 2}"
                 y="${y + h / 2 + 5}"
                 text-anchor="middle"
-                fill="#fcf9f2"
+                fill="#fcfaf6"
                 font-size="12.5"
                 font-weight="600"
                 font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif"
@@ -179,11 +179,11 @@
           <svg viewBox="0 0 680 350" role="img" aria-label="Bản đồ tương tác tác phẩm ${window.VF.escapeHtml(workTitle)}">
             <defs>
               <pattern id="vfMapGrid" width="34" height="34" patternUnits="userSpaceOnUse">
-                <path d="M 34 0 L 0 0 0 34" fill="none" stroke="#64748b" stroke-opacity="0.14" stroke-width="1"/>
+                <path d="M 34 0 L 0 0 0 34" fill="none" stroke="var(--border-strong)" stroke-opacity="0.32" stroke-width="1"/>
               </pattern>
             </defs>
-            <rect width="680" height="350" rx="10" fill="url(#vfMapGrid)" />
-            <text x="16" y="24" font-size="11.5" font-weight="600" fill="#a6824b" opacity="0.92" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">
+            <rect width="680" height="350" rx="6" fill="url(#vfMapGrid)" />
+            <text x="16" y="24" font-size="11.5" font-weight="600" fill="var(--color-gold-text)" font-family="Be Vietnam Pro, Segoe UI, Arial, sans-serif">
               SƠ ĐỒ CẤU TRÚC: ${window.VF.escapeHtml(workTitle.toUpperCase())}
             </text>
             <g class="map-edges-layer">${edgeSvg}</g>

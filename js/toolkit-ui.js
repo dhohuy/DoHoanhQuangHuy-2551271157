@@ -143,7 +143,7 @@
       hits.forEach((h) => {
         if (h.start < cursor) return; // Tránh chồng lấn
         out += esc(rawText.slice(cursor, h.start));
-        const st = themes[h.note.themeKey] || { color: '#8c2d19', bg: 'rgba(140,45,25,0.14)' };
+        const st = themes[h.note.themeKey] || { color: 'var(--color-primary)', bg: 'var(--color-primary-soft)' };
         const muted = activeTheme !== 'all' && h.note.themeKey !== activeTheme;
         const selected = h.note.id === selectedNoteId;
         out += `<button type="button" class="cr-highlight ${muted ? 'is-muted' : ''} ${selected ? 'is-selected' : ''}" data-cr-id="${esc(h.note.id)}" style="--cr-color:${st.color}; --cr-bg:${st.bg};" title="Nhấp để xem phân tích chi tiết">${esc(rawText.slice(h.start, h.end))}</button>`;
@@ -172,7 +172,7 @@
             </button>
             ${presentThemes
               .map((key) => {
-                const st = themes[key] || { label: key, color: '#8c2d19' };
+                const st = themes[key] || { label: key, color: 'var(--color-primary)' };
                 return `
                   <button type="button" class="cr-theme-chip ${activeTheme === key ? 'is-active' : ''}" data-cr-theme="${esc(key)}">
                     <span class="cr-dot" style="background:${st.color};"></span>

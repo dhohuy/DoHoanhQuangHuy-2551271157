@@ -4,7 +4,7 @@
 > **Sinh viên thực hiện chính:** **DoHoanhQuangHuy (2551271157)**  
 > **Kho mã nguồn GitHub:** https://github.com/dhohuy/DoHoanhQuangHuy-2551271157  
 > **Trang chạy trực tuyến (GitHub Pages):** https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/  
-> **Chủ đề thiết kế (v2.0):** **Thanh Lam & Đồng Cổ Đông Sơn** — Sứ ngọc `#FAF9F6`, Thanh Lam `#1F635E`, viền chỉ mảnh Kim Đồng `#A6824B`, họa tiết nền **Trống đồng Đông Sơn** nét mảnh (`Mặt Trời 14 tia` & `8 Chim Lạc`), cùng Chế độ Tối Mực Lam `#0F1516` (đạt tương phản WCAG AA+ `>= 4.5:1`).
+> **Chủ đề thiết kế (v3.0):** **Modern Literary Editorial — Tạp chí Văn học Hiện đại** — Giấy ngà tự nhiên `#F5F0E7` / `#FCFAF6`, đỏ rượu vang `#713C46`, mực đen ấm `#292724` / `#4B4640`, xanh olive `#74806A`, vàng giấy `#B18A5B`, cùng Chế độ Tối phòng đọc đêm độc lập `#191817` / `#282522` / `#D48A95` (đạt tương phản WCAG 2.2 AA `>= 5.05:1`).
 
 ---
 
@@ -23,7 +23,7 @@
 
 ## 2. Ảnh chụp giao diện thực tế (Desktop 1280px & Mobile 390px)
 
-| Trang chủ — Chế độ Sáng (Sứ Ngọc & Đông Sơn `1280px`) | Trang chủ — Chế độ Tối (Mực Lam & Kim Đồng `1280px`) |
+| Trang chủ — Chế độ Sáng (Giấy ngà & Đỏ rượu vang `1280px`) | Trang chủ — Chế độ Tối (Phòng đọc đêm `1280px`) |
 | :---: | :---: |
 | ![Trang chủ VănFlow Light Mode 1280px](docs/screenshots/home-desktop-1280.png) | ![Trang chủ VănFlow Dark Mode 1280px](docs/screenshots/home-dark-1280.png) |
 

@@ -16,7 +16,7 @@
   animation: vf-page-in 220ms var(--ease-heritage) both;
 }
 
-/* 2. THANH TIẾN ĐỘ ĐỌC SIÊU MẢNH (THANH LAM -> KIM ĐỒNG) */
+/* 2. THANH TIẾN ĐỘ ĐỌC SIÊU MẢNH (ĐỎ RƯỢU VANG PHẲNG TINH TẾ) */
 .vf-scroll-progress {
   position: fixed;
   top: 0;
@@ -27,7 +27,7 @@
   pointer-events: none;
   transform-origin: left center;
   transform: scaleX(var(--vf-scroll-pct, 0));
-  background: linear-gradient(90deg, var(--color-primary), var(--color-gold));
+  background: var(--color-primary);
   will-change: transform;
 }
 
@@ -117,16 +117,17 @@
 }
 
 .kpi-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: var(--shadow-md);
-  border-color: rgba(166, 130, 75, 0.42);
+  border-color: var(--border-strong);
+  border-top-color: var(--color-primary);
 }
 
 .vf-card-lift:hover,
 .gallery-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: rgba(166, 130, 75, 0.42);
+  border-color: var(--border-strong);
 }
 
 .work-card__media .work-card__cover,
@@ -170,7 +171,7 @@
   opacity: 0;
   background: radial-gradient(
     280px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(166, 130, 75, 0.08),
+    var(--color-primary-soft),
     transparent 65%
   );
   transition: opacity var(--dur-base) ease;
@@ -271,7 +272,7 @@ dialog.vf-modal[open] {
 
 .vf-back-to-top:hover {
   background: var(--color-primary-btn-bg);
-  color: #ffffff;
+  color: var(--color-primary-btn-text);
   border-color: var(--color-primary-btn-bg);
   transform: translateY(-2px);
 }

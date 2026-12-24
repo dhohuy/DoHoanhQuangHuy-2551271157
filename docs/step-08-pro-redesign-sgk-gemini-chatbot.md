@@ -21,14 +21,14 @@ Toàn bộ nâng cấp v2.0 được thiết kế theo nguyên tắc **bổ sung
 
 ---
 
-## 2. Thiết kế Theme "Thanh Lam & Đồng Cổ Đông Sơn" (`css/tokens.css`, `css/style.css`)
+## 2. Thiết kế Theme "Modern Literary Editorial — Tạp chí Văn học Hiện đại" (`css/tokens.css`, `css/style.css`)
 
-- **Bảng màu thanh mảnh chuẩn WCAG AA+ (`>= 4.5:1`):**
-  - **Sáng (Sứ Ngọc):** Nền `#FAF9F6`, màu chủ đạo Thanh Lam `#1F635E` (`7.0:1`), viền chỉ mảnh ánh đồng `rgba(146, 123, 88, 0.18)`, thẻ kính mờ `backdrop-filter: blur(8px)`.
-  - **Tối (Mực Lam):** Nền `#0F1516`, chữ ngọc trai `#EFECE6`, điểm nhấn Ngọc Lam mảnh `#6BC4B8` (`8.4:1`) và Kim Đồng `#C9AD76`.
-- **Họa tiết nền Trống đồng Đông Sơn chuẩn hình học:**
-  - Hai tệp vector nét mảnh [dong-son-drum-light.svg](../assets/images/dong-son-drum-light.svg) và [dong-son-drum-dark.svg](../assets/images/dong-son-drum-dark.svg) mô phỏng **Mặt Trời 14 tia Ngọc Lũ**, hoa văn lông công, vòng tròn tiếp tuyến có chấm tâm, vòng răng lược và **8 Chim Lạc bay ngược chiều kim đồng hồ**.
-  - Gắn vào `body::before` (góc trên-phải) và `body::after` (góc dưới-trái) ở chế độ `position: fixed; pointer-events: none; z-index: 0;` để không gây tràn ngang và không che cản thao tác chuột.
+- **Bảng màu xuất bản chuẩn WCAG 2.2 AA (`>= 5.05:1` Light & `>= 5.71:1` Dark):**
+  - **Sáng (Giấy ngà):** Nền chính `#F5F0E7`, nền phụ `#ECE5D9`, thẻ giấy `#FCFAF6`, thanh điều hướng `#EFE8DC`, **Đỏ rượu vang `#713C46`** (hành động chính), mực đen ấm `#292724` / `#4B4640`, **Xanh olive `#74806A`** (hỗ trợ), **Vàng giấy `#B18A5B`** (nhấn tiết chế).
+  - **Tối độc lập (Phòng đọc đêm):** Nền `#191817`, nền phụ `#211F1D`, thẻ `#282522`, nổi `#302C28`, chữ `#F0E9DE` / `#DCD3C5`, Đỏ rượu vang sáng dịu `#D48A95` (nút `#8D4956`), viền `#403A34`.
+- **Ngôn ngữ thiết kế tạp chí & thanh bên cố định:**
+  - Dùng Serif `Lora` cho tiêu đề, tên tác phẩm, số KPI và mặt trước Flashcard; `Be Vietnam Pro` & `Noto Serif` cho văn bản dài; đường kẻ phân mục `§`, nút bấm phẳng không gradient, nền giấy sớ cực mảnh (`opacity: 0.026`).
+  - Dùng `overflow-x: clip` trên `html, body` kết hợp `position: sticky; top: 0; align-self: start; height: 100dvh;` giúp **thanh công cụ bên trái `.sidebar` cố định hoàn toàn** trong khi phần nội dung bên phải cuộn độc lập.
 
 ---
 

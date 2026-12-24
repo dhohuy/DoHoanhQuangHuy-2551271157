@@ -16,10 +16,10 @@
   'use strict';
 
   const THEME_STYLES = {
-    'nhan-dao':  { label: 'Giá trị nhân đạo',     color: '#1f635e', bg: 'rgba(31, 99, 94, 0.11)' },
-    'hien-thuc': { label: 'Giá trị hiện thực',    color: '#a6824b', bg: 'rgba(166, 130, 75, 0.14)' },
-    'nghe-thuat':{ label: 'Bút pháp nghệ thuật',  color: '#2d7a67', bg: 'rgba(45, 122, 103, 0.12)' },
-    'khat-vong': { label: 'Khát vọng & Lý tưởng', color: '#a84a42', bg: 'rgba(168, 74, 66, 0.11)' },
+    'nhan-dao':  { label: 'Giá trị nhân đạo',     color: 'var(--color-primary)',    bg: 'var(--color-primary-soft)' },
+    'hien-thuc': { label: 'Giá trị hiện thực',    color: 'var(--color-gold-text)',  bg: 'var(--color-gold-soft)' },
+    'nghe-thuat':{ label: 'Bút pháp nghệ thuật',  color: 'var(--color-olive-text)', bg: 'var(--color-olive-soft)' },
+    'khat-vong': { label: 'Khát vọng & Lý tưởng', color: 'var(--color-danger)',     bg: 'var(--color-danger-bg)' },
   };
 
   /* 1. CHÚ GIẢI PHÂN TÍCH SÂU TRONG VĂN BẢN (KIỂU GENIUS + LITCHARTS) */

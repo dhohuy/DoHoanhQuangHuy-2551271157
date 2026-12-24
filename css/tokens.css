@@ -1,57 +1,83 @@
 /* ==========================================================================
-   VĂNFLOW — HỆ THỐNG DESIGN TOKENS THANH MẢNH & ĐÔNG SƠN (css/tokens.css)
-   Theme: "Thanh Lam & Đồng Cổ Đông Sơn" (Mảnh mai · Thoáng nhẹ · Tinh tế)
-   Chuẩn tương phản: WCAG AA+ (>= 4.5:1) trên cả Sáng (Sứ Ngọc) & Tối (Mực Lam)
-   Phông chữ an toàn dấu Tiếng Việt trên Windows: Be Vietnam Pro + Lora / Noto Serif
+   VĂNFLOW — HỆ THỐNG DESIGN TOKENS "MODERN LITERARY EDITORIAL" (css/tokens.css)
+   Phong cách: Tạp chí Văn học Hiện đại (Giấy ngà · Đỏ rượu vang · Mực đen · Xanh olive)
+   Chuẩn tương phản: WCAG 2.2 AA (>= 4.5:1) trên cả Light Mode & Dark Mode độc lập
+   Phông chữ an toàn dấu Tiếng Việt trên Windows: Lora (Editorial Serif) + Be Vietnam Pro (Sans)
    ========================================================================== */
 
 :root {
-  /* 1. BẢNG MÀU SÁNG THANH MẢNH — SỨ NGỌC · THANH LAM · VIỀN ĐỒNG MẢNH */
-  --bg-page: #faf9f6;                    /* Nền sứ ngọc sáng nhẹ, thoáng mắt */
-  --bg-surface: rgba(255, 255, 255, 0.90); /* Thẻ trắng mờ tinh khiết, thoáng nền Đông Sơn */
-  --bg-subtle: #f4f2ec;                  /* Khối phụ màu đá ngọc nhạt */
-  --bg-elevated: rgba(255, 255, 255, 0.95);
-  --bg-glass: rgba(250, 249, 246, 0.86);
-  --bg-sidebar: rgba(255, 255, 255, 0.93);
-  --bg-dark-btn: #253636;                /* Nút phụ màu mực lam trầm mảnh */
+  /* 1. BẢNG MÀU SÁNG — GIẤY NGÀ TỰ NHIÊN · ĐỎ RƯỢU VANG · MỰC IN · XANH OLIVE */
+  --bg-page: #f5f0e7;            /* Giấy ngà tự nhiên — nền đọc ấm áp, dễ chịu */
+  --bg-subtle: #ece5d9;          /* Giấy ngà trầm — nền phụ, rãnh tab, khối trích dẫn */
+  --bg-surface: #fcfaf6;         /* Trang giấy sáng ấm — nền Card, Modal, khung đọc */
+  --bg-elevated: #fdfbf8;        /* Lớp nổi cao hơn (dropdown, popover, mặt sau flashcard) */
+  --bg-glass: rgba(245, 240, 231, 0.92);
+  --bg-sidebar: #efe8dc;         /* Vùng điều hướng tách nhẹ khỏi nội dung chính */
+  --bg-dark-btn: #35312d;        /* Nút phụ trung tính màu mực than ấm (hover #292724) */
+  --bg-dark-btn-hover: #292724;
 
-  --text-main: #1c2626;                  /* Mực lam đậm dịu mắt (contrast ~14.7:1) */
-  --text-muted: #5b6867;                 /* Chữ phụ xám ngọc (contrast ~5.6:1 AA+) */
-  --text-sidebar: #1c2626;
-  --text-sidebar-muted: #5b6867;
+  /* Phân cấp chữ mực in */
+  --text-heading: #292724;       /* Mực in đen ấm cho tiêu đề (~14.3:1 trên #FCFAF6) */
+  --text-main: #292724;          /* Tương thích biến chữ chính toàn hệ thống */
+  --text-body: #4b4640;          /* Mực chữ nội dung dài dễ đọc (~9.0:1 trên #FCFAF6) */
+  --text-muted: #6d655b;         /* Tinh chỉnh từ #82796E đạt chuẩn WCAG AA (~5.6:1 trên #FCFAF6, ~5.1:1 trên #F5F0E7) */
+  --text-sidebar: #292724;
+  --text-sidebar-muted: #59534c;
 
-  --border-color: rgba(146, 123, 88, 0.18);  /* Viền chỉ mảnh ánh đồng cổ */
-  --border-strong: rgba(146, 123, 88, 0.32); /* Viền ô nhập liệu thanh thoát */
+  /* Hệ đường kẻ mảnh kiểu ấn phẩm tạp chí */
+  --border-color: #e4dacb;       /* Viền mảnh màu giấy ấm */
+  --border-strong: #cfc3b1;      /* Viền ô nhập liệu, thẻ nổi & khung tương tác */
+  --border-editorial: rgba(113, 60, 70, 0.24);
 
-  --color-primary: #1f635e;              /* Thanh Lam học thuật (~7.0:1 trên #FFF) */
-  --color-primary-hover: #174e4a;
-  --color-primary-soft: rgba(31, 99, 94, 0.08);
-  --color-primary-btn-bg: #1f635e;
-  --color-primary-btn-text: #ffffff;
+  /* Màu chủ đạo — Đỏ rượu vang (nhận diện & hành động chính) */
+  --color-primary: #713c46;         /* Đỏ rượu vang (~8.3:1 trên #FCFAF6, ~6.5:1 trên #EDE0DF) */
+  --color-primary-hover: #5e3039;   /* Hover sâu ấm (~10.3:1) */
+  --color-primary-active: #4c252d;  /* Active rõ ràng */
+  --color-primary-soft: #ede0df;    /* Nền nhấn rượu vang nhạt */
+  --color-primary-btn-bg: #713c46;
+  --color-primary-btn-text: #fcfaf6;
 
-  --color-secondary: #1c2626;
-  --color-gold: #a6824b;                 /* Kim đồng Đông Sơn thanh mảnh */
-  --color-gold-text: #856129;            /* Nhấn đồng cổ (~5.5:1 trên #FFF) */
-  --color-bamboo: #2d7a67;               /* Ngọc lục trầm cho tiến độ */
+  /* Màu hỗ trợ — Xanh Olive (phân loại phụ, tiến độ, hoàn thành) */
+  --color-secondary: #74806a;       /* Xanh olive nền/đồ họa */
+  --color-olive: #74806a;
+  --color-olive-text: #4d5945;      /* Olive mực in đạt WCAG AA (~7.0:1 trên #FCFAF6, ~5.8:1 trên #E7E9E0) */
+  --color-olive-soft: #e7e9e0;
+  --color-bamboo: #5b6952;          /* Thanh tiến độ phụ & hoàn thành */
 
-  /* 2. MÀU TRẠNG THÁI NGHIỆP VỤ (NHẸ NHÀNG · ĐẠT WCAG AA >= 4.5:1) */
-  --color-success: #1d6f56;
-  --color-success-bg: rgba(29, 111, 86, 0.09);
-  --color-warning: #926018;
-  --color-warning-bg: rgba(180, 126, 42, 0.11);
-  --color-danger: #a93226;
-  --color-danger-bg: rgba(185, 52, 42, 0.09);
-  --color-neutral: #465454;
-  --color-neutral-bg: rgba(70, 84, 84, 0.09);
+  /* Điểm nhấn tiết chế — Vàng giấy (chỉ dùng cho đường kẻ, chỉ mục, trích dẫn) */
+  --color-accent: #b18a5b;
+  --color-gold: #b18a5b;
+  --color-gold-text: #7c5c34;       /* Vàng giấy trầm đạt WCAG AA (~5.7:1 trên #FCFAF6) */
+  --color-gold-soft: #f3eadc;
 
-  /* 3. HỆ THỐNG PHÔNG CHỮ THANH THOÁT & AN TOÀN TIẾNG VIỆT WINDOWS */
+  /* 2. MÀU TRẠNG THÁI NGHIỆP VỤ (HÀI HÒA ẤN PHẨM · ĐẠT WCAG 2.2 AA >= 4.5:1) */
+  --color-success: #4a5942;
+  --color-success-bg: #e7e9e0;
+  --color-success-border: rgba(116, 128, 106, 0.38);
+  --color-warning: #7c5725;
+  --color-warning-bg: #f4ebdc;
+  --color-warning-border: rgba(177, 138, 91, 0.42);
+  --color-danger: #8f3030;
+  --color-danger-bg: #f4e3e2;
+  --color-danger-border: rgba(143, 48, 48, 0.35);
+  --color-neutral: #4b4640;
+  --color-neutral-bg: #ece5d9;
+
+  /* Bề mặt overlay, tooltip & toast đồng bộ tông ấm */
+  --surface-overlay: rgba(25, 24, 23, 0.56);
+  --surface-ink: #292724;
+  --surface-ink-text: #f5f0e7;
+  --surface-scrim: rgba(25, 24, 23, 0.84);
+  --mark-bg: rgba(177, 138, 91, 0.24);
+
+  /* 3. HỆ THỐNG TYPOGRAPHY XUẤT BẢN (AN TOÀN DẤU TIẾNG VIỆT WINDOWS) */
   --font-sans: "Be Vietnam Pro", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  --font-serif: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
+  --font-serif: "Lora", Cambria, "Times New Roman", serif;
   --font-editorial: "Lora", Cambria, "Times New Roman", serif;
   --font-reading: "Noto Serif", "Lora", Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
 
-  /* 4. KÍCH THƯỚC, BO GÓC & ĐỔ BÓNG MẢNH NHẸ */
+  /* 4. KÍCH THƯỚC, BO GÓC TẠP CHÍ & ĐỔ BÓNG TỰ NHIÊN NHẸ */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -59,125 +85,168 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  --radius-sm: 7px;
-  --radius-md: 11px;
-  --radius-lg: 15px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
-  --shadow-sm: 0 1px 2px rgba(28, 38, 38, 0.035), 0 1px 3px rgba(146, 123, 88, 0.04);
-  --shadow-md: 0 6px 18px rgba(28, 38, 38, 0.055), 0 2px 6px rgba(146, 123, 88, 0.05);
-  --shadow-lg: 0 16px 36px rgba(28, 38, 38, 0.11);
-  --focus-ring: 0 0 0 3px rgba(31, 99, 94, 0.15);
+  --shadow-sm: 0 1px 2px rgba(41, 39, 36, 0.045), 0 1px 3px rgba(41, 39, 36, 0.03);
+  --shadow-md: 0 6px 18px rgba(41, 39, 36, 0.065), 0 2px 6px rgba(41, 39, 36, 0.04);
+  --shadow-lg: 0 16px 38px rgba(41, 39, 36, 0.13);
+  --focus-ring: 0 0 0 3px rgba(113, 60, 70, 0.18);
 
-  /* 5. THAM SỐ BỐ CỤC & CHẾ ĐỘ ĐỌC (READING MODE) */
-  --sidebar-width: 244px;
+  /* 5. BỐ CỤC & CHẾ ĐỘ ĐỌC (READING MODE) */
+  --sidebar-width: 248px;
   --container-max: 1240px;
-  --reading-size: 1.06rem;
-  --reading-line-height: 1.88;
+  --reading-size: 1.07rem;
+  --reading-line-height: 1.9;
   --reading-font: var(--font-reading);
 
-  /* 6. THAM SỐ CHUYỂN ĐỘNG MƯỢT MÀ */
-  --ease-heritage: cubic-bezier(0.16, 1, 0.3, 1);
+  /* 6. CHUYỂN ĐỘNG TINH TẾ, ĐIỀM TĨNH */
+  --ease-heritage: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur-base: 240ms;
-  --dur-slow: 380ms;
+  --dur-slow: 360ms;
 
-  /* 7. HỌA TIẾT NỀN TRỐNG ĐỒNG ĐÔNG SƠN */
-  --dongson-bg-url: url("../assets/images/dong-son-drum-light.svg");
-  --dongson-glow: radial-gradient(ellipse 75% 42% at 50% -8%, rgba(166, 130, 75, 0.07), transparent 72%);
+  /* 7. HƠI THỞ NỀN TẠP CHÍ (ẤM ÁP, KHÔNG LẠM DỤNG HOA VĂN CỔ) */
+  --editorial-bg-glow: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(113, 60, 70, 0.045), transparent 72%);
 }
 
-/* CHẾ ĐỘ TỐI TỰ ĐỘNG THEO HỆ ĐIỀU HÀNH */
+/* ==========================================================================
+   CHẾ ĐỘ TỐI ĐỘC LẬP — PHÒNG ĐỌC ĐÊM ẤM (TỰ ĐỘNG THEO HỆ ĐIỀU HÀNH)
+   ========================================================================== */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg-page: #0f1516;                    /* Mực lam đen thanh mảnh, không chói */
-    --bg-surface: rgba(21, 29, 30, 0.88);
-    --bg-subtle: #1a2426;
-    --bg-elevated: rgba(24, 34, 36, 0.94);
-    --bg-glass: rgba(15, 21, 22, 0.86);
-    --bg-sidebar: rgba(17, 24, 25, 0.94);
-    --bg-dark-btn: #2a393b;
+    --bg-page: #191817;
+    --bg-subtle: #211f1d;
+    --bg-surface: #282522;
+    --bg-elevated: #302c28;
+    --bg-glass: rgba(25, 24, 23, 0.92);
+    --bg-sidebar: #1f1d1b;
+    --bg-dark-btn: #3a3530;
+    --bg-dark-btn-hover: #47413b;
 
-    --text-main: #efece6;                  /* Ngọc trai ấm (contrast ~14.5:1) */
-    --text-muted: #98a6a5;                 /* Xám ngọc nhạt (contrast ~6.8:1) */
-    --text-sidebar: #efece6;
-    --text-sidebar-muted: #98a6a5;
+    --text-heading: #f0e9de;
+    --text-main: #f0e9de;
+    --text-body: #dcd3c5;
+    --text-muted: #b5aa9c;         /* Đạt WCAG AA (~6.3:1 trên #282522, ~6.8:1 trên #211F1D) */
+    --text-sidebar: #f0e9de;
+    --text-sidebar-muted: #b8aea0;
 
-    --border-color: rgba(212, 184, 134, 0.14);  /* Chỉ mảnh kim đồng */
-    --border-strong: rgba(212, 184, 134, 0.25);
+    --border-color: #403a34;
+    --border-strong: #544c44;
+    --border-editorial: rgba(212, 138, 149, 0.28);
 
-    --color-primary: #6bc4b8;              /* Ngọc lam mảnh sáng dịu (~8.4:1) */
-    --color-primary-hover: #56b0a4;
-    --color-primary-soft: rgba(107, 196, 184, 0.11);
-    --color-primary-btn-bg: #226862;       /* Nút chính lam trầm (~6.2:1 với #FFF) */
-    --color-primary-btn-text: #ffffff;
+    /* Đỏ rượu vang điều chỉnh sáng dịu cho nền tối */
+    --color-primary: #d48a95;         /* ~5.85:1 trên #282522, ~6.8:1 trên #191817 */
+    --color-primary-hover: #e29ea8;
+    --color-primary-active: #c27682;
+    --color-primary-soft: rgba(181, 101, 114, 0.19);
+    --color-primary-btn-bg: #8d4956;  /* Nút rượu vang ấm sâu (~6.1:1 với #F8F4ED) */
+    --color-primary-btn-text: #f8f4ed;
 
-    --color-secondary: #e2e8e6;
-    --color-gold: #c9ad76;                 /* Vàng đồng Đông Sơn thanh mảnh */
-    --color-gold-text: #dec38c;
-    --color-bamboo: #52b79a;
+    /* Xanh olive & vàng giấy tiết chế cho nền tối */
+    --color-secondary: #9ca891;
+    --color-olive: #9ca891;
+    --color-olive-text: #aebaa3;
+    --color-olive-soft: rgba(140, 154, 128, 0.18);
+    --color-bamboo: #9ca891;
 
-    --color-success: #6fd3b2;
-    --color-success-bg: rgba(82, 183, 154, 0.14);
-    --color-warning: #e5c07b;
-    --color-warning-bg: rgba(201, 173, 118, 0.15);
-    --color-danger: #eb8c84;
-    --color-danger-bg: rgba(220, 96, 86, 0.16);
-    --color-neutral: #bac6c5;
-    --color-neutral-bg: rgba(152, 166, 165, 0.13);
+    --color-accent: #cca876;
+    --color-gold: #cca876;
+    --color-gold-text: #d7b686;
+    --color-gold-soft: rgba(204, 168, 118, 0.16);
 
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
-    --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.36);
-    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.5);
-    --focus-ring: 0 0 0 3px rgba(107, 196, 184, 0.22);
+    --color-success: #aebaa3;
+    --color-success-bg: rgba(140, 154, 128, 0.18);
+    --color-success-border: rgba(174, 186, 163, 0.32);
+    --color-warning: #dfc08d;
+    --color-warning-bg: rgba(204, 168, 118, 0.17);
+    --color-warning-border: rgba(223, 192, 141, 0.34);
+    --color-danger: #e89b96;
+    --color-danger-bg: rgba(208, 104, 100, 0.2);
+    --color-danger-border: rgba(232, 155, 150, 0.35);
+    --color-neutral: #d1c7b8;
+    --color-neutral-bg: rgba(194, 184, 170, 0.13);
 
-    --dongson-bg-url: url("../assets/images/dong-son-drum-dark.svg");
-    --dongson-glow: radial-gradient(ellipse 75% 42% at 50% -8%, rgba(201, 173, 118, 0.08), transparent 72%);
+    --surface-overlay: rgba(12, 11, 10, 0.68);
+    --surface-ink: #302c28;
+    --surface-ink-text: #f0e9de;
+    --surface-scrim: rgba(18, 17, 16, 0.88);
+    --mark-bg: rgba(204, 168, 118, 0.24);
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.56);
+    --focus-ring: 0 0 0 3px rgba(212, 138, 149, 0.26);
+
+    --editorial-bg-glow: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(141, 73, 86, 0.11), transparent 72%);
   }
 }
 
-/* CHẾ ĐỘ TỐI KÍCH HOẠT THỦ CÔNG */
+/* ==========================================================================
+   CHẾ ĐỘ TỐI KÍCH HOẠT THỦ CÔNG ([data-theme="dark"])
+   ========================================================================== */
 :root[data-theme="dark"] {
-  --bg-page: #0f1516;
-  --bg-surface: rgba(21, 29, 30, 0.88);
-  --bg-subtle: #1a2426;
-  --bg-elevated: rgba(24, 34, 36, 0.94);
-  --bg-glass: rgba(15, 21, 22, 0.86);
-  --bg-sidebar: rgba(17, 24, 25, 0.94);
-  --bg-dark-btn: #2a393b;
+  --bg-page: #191817;
+  --bg-subtle: #211f1d;
+  --bg-surface: #282522;
+  --bg-elevated: #302c28;
+  --bg-glass: rgba(25, 24, 23, 0.92);
+  --bg-sidebar: #1f1d1b;
+  --bg-dark-btn: #3a3530;
+  --bg-dark-btn-hover: #47413b;
 
-  --text-main: #efece6;
-  --text-muted: #98a6a5;
-  --text-sidebar: #efece6;
-  --text-sidebar-muted: #98a6a5;
+  --text-heading: #f0e9de;
+  --text-main: #f0e9de;
+  --text-body: #dcd3c5;
+  --text-muted: #b5aa9c;
+  --text-sidebar: #f0e9de;
+  --text-sidebar-muted: #b8aea0;
 
-  --border-color: rgba(212, 184, 134, 0.14);
-  --border-strong: rgba(212, 184, 134, 0.25);
+  --border-color: #403a34;
+  --border-strong: #544c44;
+  --border-editorial: rgba(212, 138, 149, 0.28);
 
-  --color-primary: #6bc4b8;
-  --color-primary-hover: #56b0a4;
-  --color-primary-soft: rgba(107, 196, 184, 0.11);
-  --color-primary-btn-bg: #226862;
-  --color-primary-btn-text: #ffffff;
+  --color-primary: #d48a95;
+  --color-primary-hover: #e29ea8;
+  --color-primary-active: #c27682;
+  --color-primary-soft: rgba(181, 101, 114, 0.19);
+  --color-primary-btn-bg: #8d4956;
+  --color-primary-btn-text: #f8f4ed;
 
-  --color-secondary: #e2e8e6;
-  --color-gold: #c9ad76;
-  --color-gold-text: #dec38c;
-  --color-bamboo: #52b79a;
+  --color-secondary: #9ca891;
+  --color-olive: #9ca891;
+  --color-olive-text: #aebaa3;
+  --color-olive-soft: rgba(140, 154, 128, 0.18);
+  --color-bamboo: #9ca891;
 
-  --color-success: #6fd3b2;
-  --color-success-bg: rgba(82, 183, 154, 0.14);
-  --color-warning: #e5c07b;
-  --color-warning-bg: rgba(201, 173, 118, 0.15);
-  --color-danger: #eb8c84;
-  --color-danger-bg: rgba(220, 96, 86, 0.16);
-  --color-neutral: #bac6c5;
-  --color-neutral-bg: rgba(152, 166, 165, 0.13);
+  --color-accent: #cca876;
+  --color-gold: #cca876;
+  --color-gold-text: #d7b686;
+  --color-gold-soft: rgba(204, 168, 118, 0.16);
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.36);
-  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.5);
-  --focus-ring: 0 0 0 3px rgba(107, 196, 184, 0.22);
+  --color-success: #aebaa3;
+  --color-success-bg: rgba(140, 154, 128, 0.18);
+  --color-success-border: rgba(174, 186, 163, 0.32);
+  --color-warning: #dfc08d;
+  --color-warning-bg: rgba(204, 168, 118, 0.17);
+  --color-warning-border: rgba(223, 192, 141, 0.34);
+  --color-danger: #e89b96;
+  --color-danger-bg: rgba(208, 104, 100, 0.2);
+  --color-danger-border: rgba(232, 155, 150, 0.35);
+  --color-neutral: #d1c7b8;
+  --color-neutral-bg: rgba(194, 184, 170, 0.13);
 
-  --dongson-bg-url: url("../assets/images/dong-son-drum-dark.svg");
-  --dongson-glow: radial-gradient(ellipse 75% 42% at 50% -8%, rgba(201, 173, 118, 0.08), transparent 72%);
+  --surface-overlay: rgba(12, 11, 10, 0.68);
+  --surface-ink: #302c28;
+  --surface-ink-text: #f0e9de;
+  --surface-scrim: rgba(18, 17, 16, 0.88);
+  --mark-bg: rgba(204, 168, 118, 0.24);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.56);
+  --focus-ring: 0 0 0 3px rgba(212, 138, 149, 0.26);
+
+  --editorial-bg-glow: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(141, 73, 86, 0.11), transparent 72%);
 }
