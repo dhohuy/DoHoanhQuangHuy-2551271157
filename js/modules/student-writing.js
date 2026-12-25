@@ -21,6 +21,7 @@
 
     const params = new URLSearchParams(window.location.search);
     let selectedTaskId = Number(params.get('taskId')) || null;
+    const paramWorkId = Number(params.get('workId')) || null;
     const preselectedOutlineId = Number(params.get('outlineId')) || null;
 
     let tasks = [];
@@ -30,6 +31,7 @@
     let examTimerId = null;
     let examRemainingSec = 60 * 60;
     let examRunning = false;
+    let mobileActiveTab = 'editor'; // 'prompt' | 'outline' | 'editor' | 'feedback' trên điện thoại
 
     function formatClock(sec) {
       const s = Math.max(0, Math.floor(sec));
@@ -63,6 +65,18 @@
           return;
         }
 
+        // Nếu mở từ Lộ trình học theo tác phẩm (?workId=...), tự chọn đề viết khớp tác phẩm đó
+        if (!selectedTaskId && paramWorkId) {
+          const matchedByWork = tasks.find((t) => Number(t.workId) === paramWorkId);
+          if (matchedByWork) {
+            selectedTaskId = Number(matchedByWork.id);
+          } else {
+            const wObj = works.find((w) => Number(w.id) === paramWorkId);
+            if (wObj) {
+              window.VF.toast(`Chưa có đề giao riêng cho "${wObj.title}" — đang mở đề gần nhất để luyện viết.`, 'info');
+            }
+          }
+        }
         // Nếu mở từ nút "Viết bài từ dàn ý", tự chọn đề viết khớp workId của dàn ý đó
         if (!selectedTaskId && preselectedOutlineId) {
           const refOl = myOutlines.find((o) => Number(o.id) === preselectedOutlineId);
@@ -105,6 +119,9 @@
             <article
               class="outline-item"
               data-select-task="${t.id}"
+              tabindex="0"
+              role="button"
+              aria-pressed="${isSelected}"
               style="cursor:pointer; ${isSelected ? 'border-color:var(--color-primary); border-left:4px solid var(--color-primary); background:var(--color-primary-soft);' : ''}"
             >
               <div class="flex-between mb-2">
@@ -124,11 +141,18 @@
         .join('');
 
       listHost.querySelectorAll('[data-select-task]').forEach((card) => {
-        card.addEventListener('click', () => {
+        const pick = () => {
           selectedTaskId = Number(card.dataset.selectTask);
           window.history.replaceState({}, '', `${window.VF.url('student-writing.html')}?taskId=${selectedTaskId}`);
           renderTaskList();
           renderEditor();
+        };
+        card.addEventListener('click', pick);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pick();
+          }
         });
       });
     }
@@ -139,6 +163,21 @@
 
       const work = works.find((w) => Number(w.id) === Number(task.workId));
       const sub = mySubs.find((s) => Number(s.taskId) === Number(task.id)) || null;
+
+      // Dựng Lộ trình học 5 bước gắn với tác phẩm của đề bài hiện tại
+      const spHost = document.getElementById('writingStudyPathHost');
+      if (spHost && work && window.VFToolkit) {
+        window.VFToolkit.recordStudyActivity({
+          workId: work.id,
+          title: work.title,
+          author: work.author,
+          stepKey: 'write',
+        });
+        window.VFToolkit.renderWorkStudyPath(spHost, work, {
+          activeStep: 'write',
+          isStudent: true,
+        });
+      }
       const relatedOutlines = myOutlines.filter((o) => Number(o.workId) === Number(task.workId));
       const defaultOl =
         relatedOutlines.find((o) => Number(o.id) === preselectedOutlineId) || relatedOutlines[0] || null;
@@ -146,12 +185,41 @@
       const isReadOnly =
         (task.status === 'closed' && (!sub || sub.status !== 'revision')) ||
         (sub && sub.status === 'graded');
+      const hasRubricFeedback = !!(
+        sub &&
+        (sub.status === 'graded' || sub.status === 'revision' || sub.status === 'late') &&
+        typeof sub.score === 'number'
+      );
       const currentText = sub ? sub.content || '' : '';
       const wordsNow = window.VF.countWords(currentText);
       const wordPct = Math.min(100, Math.round((wordsNow / (task.minWords || 150)) * 100));
 
       editorHost.innerHTML = `
-        <div class="card card--heritage mb-3">
+        <!-- Thanh chọn đề nhanh & 4 tab gọn trên điện thoại (ẩn trên Desktop để giữ bố cục song song) -->
+        <div class="writing-mobile-bar">
+          <div class="writing-mobile-picker">
+            <label class="sr-only" for="wtMobileTaskSel">Chọn nhanh đề viết nghị luận</label>
+            <select id="wtMobileTaskSel" class="form-control">
+              ${tasks
+                .map((t) => {
+                  const s = mySubs.find((x) => Number(x.taskId) === Number(t.id));
+                  const tag = s && typeof s.score === 'number' ? ` (${s.score.toFixed(1)}đ)` : s ? '' : ' · Mới';
+                  return `<option value="${t.id}" ${Number(t.id) === Number(task.id) ? 'selected' : ''}>${window.VF.escapeHtml(t.title)}${tag}</option>`;
+                })
+                .join('')}
+            </select>
+          </div>
+          <div class="tabs writing-mobile-tabs" role="tablist" aria-label="Chuyển nhanh vùng làm bài trên điện thoại">
+            <button type="button" class="tab-btn ${mobileActiveTab === 'prompt' ? 'is-active' : ''}" role="tab" aria-selected="${mobileActiveTab === 'prompt'}" data-wt-tab="prompt">Đề bài</button>
+            <button type="button" class="tab-btn ${mobileActiveTab === 'outline' ? 'is-active' : ''}" role="tab" aria-selected="${mobileActiveTab === 'outline'}" data-wt-tab="outline">Dàn ý</button>
+            <button type="button" class="tab-btn ${mobileActiveTab === 'editor' ? 'is-active' : ''}" role="tab" aria-selected="${mobileActiveTab === 'editor'}" data-wt-tab="editor">Viết bài</button>
+            <button type="button" class="tab-btn ${mobileActiveTab === 'feedback' ? 'is-active' : ''}" role="tab" aria-selected="${mobileActiveTab === 'feedback'}" data-wt-tab="feedback">
+              Phản hồi${hasRubricFeedback ? ' •' : ''}
+            </button>
+          </div>
+        </div>
+
+        <div class="card card--heritage mb-3 writing-panel ${mobileActiveTab === 'prompt' ? 'is-mobile-active' : ''}" data-wt-panel="prompt">
           <div class="flex-between mb-2">
             <div class="flex-gap">
               ${window.VF.statusBadge(task.status)}
@@ -170,10 +238,15 @@
           </div>
         </div>
 
-        ${
-          sub && (sub.status === 'graded' || sub.status === 'revision' || sub.status === 'late') && typeof sub.score === 'number'
-            ? `
-          <section class="card mb-3" style="border-left:5px solid ${sub.status === 'revision' ? 'var(--color-danger)' : 'var(--color-success)'};" aria-labelledby="rubricFeedbackTitle">
+        <section
+          class="card mb-3 writing-panel ${mobileActiveTab === 'feedback' ? 'is-mobile-active' : ''} ${hasRubricFeedback ? '' : 'writing-panel--mobile-only-empty'}"
+          data-wt-panel="feedback"
+          style="${hasRubricFeedback ? `border-left:5px solid ${sub.status === 'revision' ? 'var(--color-danger)' : 'var(--color-success)'};` : ''}"
+          aria-labelledby="rubricFeedbackTitle"
+        >
+          ${
+            hasRubricFeedback
+              ? `
             <div class="flex-between mb-2">
               <h3 id="rubricFeedbackTitle" class="card__title">Phản hồi chấm bài chi tiết theo Rubric</h3>
               <span style="font-family:var(--font-serif); font-size:1.65rem; font-weight:700; color:var(--color-primary);">
@@ -192,12 +265,17 @@
               <strong>Nhận xét của Giáo viên:</strong>
               <p class="text-sm" style="margin:6px 0 0;">${window.VF.escapeHtml(sub.teacherComment || 'Chưa có nhận xét bổ sung.')}</p>
             </div>
-          </section>
-        `
-            : ''
-        }
+          `
+              : `
+            <h3 id="rubricFeedbackTitle" class="card__title mb-2">Phản hồi chấm bài Rubric</h3>
+            <p class="text-sm text-muted" style="margin:0;">
+              ${sub && sub.status === 'submitted' ? 'Bài viết đã gửi tới Giáo viên và đang chờ chấm điểm theo Rubric.' : 'Chưa có điểm Rubric cho đề này. Hãy hoàn thiện bài viết ở tab Viết bài hoặc dùng nút Tự rà soát bài viết để kiểm tra trước khi nộp.'}
+            </p>
+          `
+          }
+        </section>
 
-        <section class="card mb-3" aria-labelledby="refOutlineTitle">
+        <section class="card mb-3 writing-panel ${mobileActiveTab === 'outline' ? 'is-mobile-active' : ''}" data-wt-panel="outline" aria-labelledby="refOutlineTitle">
           <div class="card__header">
             <h3 id="refOutlineTitle" class="card__title">Tham chiếu Dàn ý cá nhân</h3>
             <div class="flex-gap">
@@ -222,7 +300,7 @@
           <div id="refOutlinePreview" class="text-sm text-muted"></div>
         </section>
 
-        <section class="card" aria-labelledby="essayComposerTitle">
+        <section class="card writing-panel ${mobileActiveTab === 'editor' ? 'is-mobile-active' : ''}" data-wt-panel="editor" aria-labelledby="essayComposerTitle">
           <div class="flex-between mb-2">
             <h3 id="essayComposerTitle" class="card__title">Khung soạn thảo &amp; Phòng thi bấm giờ THPT</h3>
             <span id="wordCounterBadge" class="badge ${wordsNow >= task.minWords ? 'badge--success' : 'badge--warning'}">
@@ -232,7 +310,7 @@
 
           <div class="exam-timer-bar" role="region" aria-label="Đồng hồ bấm giờ luyện viết phòng thi">
             <div class="flex-gap">
-              <span class="text-sm" style="font-weight:700;">⏱️ Phòng thi thử:</span>
+              <span class="text-sm" style="font-weight:700;">Phòng thi thử:</span>
               <span id="examClockDisplay" class="exam-timer-clock">${formatClock(examRemainingSec)}</span>
               <select id="examPresetSel" class="util-select" aria-label="Chọn chế độ thời gian thi">
                 <option value="20">Đoạn 200 chữ (20 phút)</option>
@@ -277,7 +355,7 @@
               <div class="flex-between">
                 <div class="flex-gap">
                   <button type="button" id="btnSaveEssayDraft" class="btn">Lưu bản nháp</button>
-                  <button type="button" id="btnCoachCheck" class="btn btn--secondary">🔎 Tự rà soát bài viết</button>
+                  <button type="button" id="btnCoachCheck" class="btn btn--secondary">${window.VF.icon('search')} Tự rà soát bài viết</button>
                   <button type="submit" id="btnSubmitEssay" class="btn btn--primary">
                     ${sub && sub.status === 'revision' ? 'Nộp lại bài đã sửa' : 'Nộp bài cho Giáo viên'}
                   </button>
@@ -291,8 +369,35 @@
           <div id="writingCoachHost"></div>
         </section>
 
-        <div id="writingAssistantHost"></div>
+        <div id="writingAssistantHost" class="writing-panel ${mobileActiveTab === 'outline' ? 'is-mobile-active' : ''}" data-wt-panel="outline"></div>
       `;
+
+      // Xử lý chuyển 4 tab gọn trên điện thoại (giữ nguyên nội dung đang gõ trong textarea)
+      function setMobileTab(nextTab) {
+        mobileActiveTab = nextTab;
+        editorHost.querySelectorAll('[data-wt-tab]').forEach((btn) => {
+          const on = btn.dataset.wtTab === nextTab;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-selected', String(on));
+        });
+        editorHost.querySelectorAll('[data-wt-panel]').forEach((panel) => {
+          panel.classList.toggle('is-mobile-active', panel.dataset.wtPanel === nextTab);
+        });
+      }
+
+      editorHost.querySelectorAll('[data-wt-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => setMobileTab(btn.dataset.wtTab));
+      });
+
+      const mobileTaskSel = document.getElementById('wtMobileTaskSel');
+      if (mobileTaskSel) {
+        mobileTaskSel.addEventListener('change', () => {
+          selectedTaskId = Number(mobileTaskSel.value);
+          window.history.replaceState({}, '', `${window.VF.url('student-writing.html')}?taskId=${selectedTaskId}`);
+          renderTaskList();
+          renderEditor();
+        });
+      }
 
       // Hiển thị xem trước dàn ý tham chiếu
       const previewEl = document.getElementById('refOutlinePreview');
@@ -379,7 +484,7 @@
             window.clearInterval(examTimerId);
             examTimerId = null;
             syncClockDom();
-            window.VF.toast('⏰ Hết thời gian làm bài! Hãy rà soát nhanh và nộp bài.', 'error');
+            window.VF.toast('Hết thời gian làm bài! Hãy rà soát nhanh và nộp bài.', 'error');
           }
         }, 1000);
       }
@@ -432,14 +537,14 @@
           coachHost.innerHTML = `
             <div class="coach-report" role="status">
               <div class="flex-between mb-2">
-                <strong>🔎 Báo cáo Tự rà soát bài viết (Writing Coach)</strong>
+                <strong>${window.VF.icon('search')} Báo cáo Tự rà soát bài viết (Writing Coach)</strong>
                 <span class="badge ${rep.readinessPct >= 75 ? 'badge--success' : 'badge--warning'}">Mức độ sẵn sàng: ${rep.readinessPct}%</span>
               </div>
               <ul class="coach-check-list">
                 ${rep.checks
                   .map(
                     (c) =>
-                      `<li><span>${c.ok ? '✅' : '⚠️'}</span><span>${window.VF.escapeHtml(c.text)}</span></li>`
+                      `<li><span style="color:${c.ok ? 'var(--color-olive-text)' : 'var(--color-warning)'};">${window.VF.icon(c.ok ? 'check' : 'alert')}</span><span>${window.VF.escapeHtml(c.text)}</span></li>`
                   )
                   .join('')}
               </ul>
@@ -450,7 +555,7 @@
               }
               ${
                 rep.foundUpgrades.length
-                  ? `<div class="text-sm mt-2"><strong>✨ Gợi ý nâng cấp từ vựng văn chương:</strong> ${rep.foundUpgrades.map((u) => `<em>“${window.VF.escapeHtml(u.weak)}”</em> → <strong>${window.VF.escapeHtml(u.better)}</strong>`).join(' · ')}</div>`
+                  ? `<div class="text-sm mt-2"><strong>${window.VF.icon('spark')} Gợi ý nâng cấp từ vựng văn chương:</strong> ${rep.foundUpgrades.map((u) => `<em>“${window.VF.escapeHtml(u.weak)}”</em> → <strong>${window.VF.escapeHtml(u.better)}</strong>`).join(' · ')}</div>`
                   : ''
               }
             </div>
@@ -493,6 +598,7 @@
             .join('\n\n');
           textarea.value = textarea.value.trim() ? `${textarea.value.trim()}\n\n${draftText}` : draftText;
           updateWordCounter();
+          setMobileTab('editor');
           window.VF.toast('Đã chèn khung dàn ý vào khung soạn thảo!', 'success');
         });
       }
@@ -549,6 +655,12 @@
                 : 'Đã nộp bài nghị luận thành công cho Giáo viên!',
             'success'
           );
+          if (window.VFToolkit && work) {
+            window.VFToolkit.markWorkStep(work.id, 'write', true, {
+              title: work.title,
+              author: work.author,
+            });
+          }
           await loadAll();
         } catch (err) {
           window.VF.toast(err.message || 'Không thể lưu bài viết.', 'error');

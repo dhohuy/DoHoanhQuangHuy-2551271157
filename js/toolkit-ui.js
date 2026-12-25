@@ -31,6 +31,8 @@
             completedDrills: Array.isArray(parsed.completedDrills) ? parsed.completedDrills : [],
             streakDays: Number(parsed.streakDays) || 1,
             lastStudyDate: parsed.lastStudyDate || '',
+            workProgress: parsed.workProgress && typeof parsed.workProgress === 'object' ? parsed.workProgress : {},
+            lastActivity: parsed.lastActivity && typeof parsed.lastActivity === 'object' ? parsed.lastActivity : null,
           };
         }
       }
@@ -43,6 +45,8 @@
       completedDrills: [],
       streakDays: 1,
       lastStudyDate: '',
+      workProgress: {},
+      lastActivity: null,
     };
   }
 
@@ -146,7 +150,7 @@
         const st = themes[h.note.themeKey] || { color: 'var(--color-primary)', bg: 'var(--color-primary-soft)' };
         const muted = activeTheme !== 'all' && h.note.themeKey !== activeTheme;
         const selected = h.note.id === selectedNoteId;
-        out += `<button type="button" class="cr-highlight ${muted ? 'is-muted' : ''} ${selected ? 'is-selected' : ''}" data-cr-id="${esc(h.note.id)}" style="--cr-color:${st.color}; --cr-bg:${st.bg};" title="Nhấp để xem phân tích chi tiết">${esc(rawText.slice(h.start, h.end))}</button>`;
+        out += `<span role="button" tabindex="0" class="cr-highlight ${muted ? 'is-muted' : ''} ${selected ? 'is-selected' : ''}" data-cr-id="${esc(h.note.id)}" style="--cr-color:${st.color}; --cr-bg:${st.bg};" title="Nhấp để xem phân tích chi tiết">${esc(rawText.slice(h.start, h.end))}</span>`;
         cursor = h.end;
       });
       out += esc(rawText.slice(cursor));
@@ -158,14 +162,26 @@
       const currentNote = notes.find((n) => n.id === selectedNoteId) || notes[0] || null;
       const saved = currentNote ? isBookmarked(currentNote.id) : false;
 
+      const fullRawText =
+        !work.isCustomContent && window.VANFLOW_FULL_TEXTS && window.VANFLOW_FULL_TEXTS[String(work.id)]
+          ? window.VANFLOW_FULL_TEXTS[String(work.id)]
+          : (work.content || '');
+      const totalWords = fullRawText.trim() ? fullRawText.trim().split(/\s+/).length : 0;
+      const readMins = Math.max(1, Math.round(totalWords / 210));
+
       hostEl.innerHTML = `
         <div id="vfCrReadingToolbar"></div>
+        ${
+          totalWords > 0
+            ? `<div class="text-sm text-muted mb-2 zen-hide">Văn bản đầy đủ theo SGK · <strong>${totalWords.toLocaleString('vi-VN')} từ</strong> · Ước tính đọc ~${readMins} phút</div>`
+            : ''
+        }
         ${
           notes.length
             ? `
           <div class="cr-theme-legend zen-hide" role="region" aria-label="Bộ lọc chủ đề Đọc phân tích sâu">
             <button type="button" class="btn btn--sm ${closeModeOn ? 'btn--primary' : ''}" data-cr-toggle="1">
-              ${closeModeOn ? '✨ Đang bật Chú giải phân tích sâu' : '✨ Bật Chú giải phân tích sâu'}
+              ${closeModeOn ? `${window.VF ? window.VF.icon('spark') : ''} Đang bật Chú giải phân tích sâu` : `${window.VF ? window.VF.icon('spark') : ''} Bật Chú giải phân tích sâu`}
             </button>
             <button type="button" class="cr-theme-chip ${activeTheme === 'all' ? 'is-active' : ''}" data-cr-theme="all">
               Tất cả (${notes.length})
@@ -187,7 +203,7 @@
         }
 
         <div class="${closeModeOn && notes.length ? 'split-7-5' : ''}" style="align-items:start;">
-          <article class="work-reader" aria-label="Nội dung tác phẩm ${esc(work.title)}">${buildAnnotatedHtml(work.content || '')}</article>
+          <article class="work-reader" aria-label="Nội dung tác phẩm ${esc(work.title)}">${buildAnnotatedHtml(fullRawText)}</article>
 
           ${
             closeModeOn && currentNote
@@ -208,14 +224,14 @@
               </p>
               <div class="cr-model-box">
                 <div class="text-sm" style="font-family:var(--font-sans); font-style:normal; font-weight:700; color:var(--color-gold-text); margin-bottom:4px;">
-                  ✍️ Câu bình mẫu điểm 9+:
+                  ${window.VF ? window.VF.icon('pen') : ''} Câu bình mẫu điểm 9+:
                 </div>
                 ${esc(currentNote.modelSentence)}
               </div>
               <div class="flex-gap mt-2">
-                <button type="button" class="btn btn--sm" data-cr-copy="1">📋 Chép câu bình</button>
+                <button type="button" class="btn btn--sm" data-cr-copy="1">${window.VF ? window.VF.icon('scroll') : ''} Chép câu bình</button>
                 <button type="button" class="btn btn--sm ${saved ? 'btn--secondary' : 'btn--primary'}" data-cr-save="1">
-                  ${saved ? '✓ Đã lưu Sổ tay' : '🔖 Lưu Sổ tay'}
+                  ${saved ? `${window.VF ? window.VF.icon('check') : ''} Đã lưu Sổ tay` : `${window.VF ? window.VF.icon('bookmark') : ''} Lưu Sổ tay`}
                 </button>
               </div>
               <div class="mt-2" style="padding-top:10px; border-top:1px dashed var(--border-color);">
@@ -261,11 +277,27 @@
       });
 
       hostEl.querySelectorAll('[data-cr-id]').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        const activate = (fromCardPicker) => {
           selectedNoteId = btn.dataset.crId;
           touchStreak();
           render();
-        });
+          if (fromCardPicker) {
+            const targetMark = hostEl.querySelector(`.work-reader [data-cr-id="${selectedNoteId}"]`);
+            if (targetMark && typeof targetMark.scrollIntoView === 'function') {
+              targetMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+        };
+        const isPicker = btn.tagName === 'BUTTON';
+        btn.addEventListener('click', () => activate(isPicker));
+        if (!isPicker) {
+          btn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              activate(false);
+            }
+          });
+        }
       });
 
       const copyBtn = hostEl.querySelector('[data-cr-copy]');
@@ -364,7 +396,7 @@
           </div>
 
           <div style="padding:14px 16px; border-radius:var(--radius-md); background:var(--bg-subtle); border-left:4px solid var(--color-primary);">
-            <strong>💡 Gợi ý khung lập luận so sánh:</strong>
+            <strong>${window.VF ? window.VF.icon('bulb') : ''} Gợi ý khung lập luận so sánh:</strong>
             <ul style="margin:6px 0 0; padding-left:18px;" class="text-sm">
               <li><strong>Điểm tương đồng:</strong> Cả <em>${esc(wA.title)}</em> và <em>${esc(wB.title)}</em> đều gặp nhau ở tấm lòng nhân đạo sâu sắc, đặt con người làm trung tâm nghệ thuật${sameEra ? ` trong cùng giai đoạn ${esc(wA.era)}` : ''}.</li>
               <li><strong>Điểm khác biệt (tạo nên phong cách riêng):</strong> ${esc(wA.author)} nghiêng về <em>${esc((pA.style || '').toLowerCase())}</em>, trong khi ${esc(wB.author)} để lại dấu ấn bằng <em>${esc((pB.style || '').toLowerCase())}</em>${sameGenre ? ' dù cùng chung thể loại' : ' ở hai thể loại khác nhau'}.</li>
@@ -421,16 +453,16 @@
       hostEl.innerHTML = `
         <div class="tabs" role="tablist" aria-label="Bộ công cụ chuyên sâu ôn thi Ngữ văn THPT">
           <button type="button" class="tab-btn ${activeTab === 'devices' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'devices'}" data-hub-tab="devices">
-            📚 Sổ tay 12 Biện pháp tu từ
+            ${window.VF ? window.VF.icon('book') : ''} Sổ tay 12 Biện pháp tu từ
           </button>
           <button type="button" class="tab-btn ${activeTab === 'quotes' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'quotes'}" data-hub-tab="quotes">
-            💎 Kho Lý luận &amp; Dẫn chứng NLXH (${theories.length + evidences.length})
+            ${window.VF ? window.VF.icon('gem') : ''} Kho Lý luận &amp; Dẫn chứng NLXH (${theories.length + evidences.length})
           </button>
           <button type="button" class="tab-btn ${activeTab === 'formulas' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'formulas'}" data-hub-tab="formulas">
-            ✍️ Công thức Mở – Kết bài (${formulas.length})
+            ${window.VF ? window.VF.icon('pen') : ''} Công thức Mở – Kết bài (${formulas.length})
           </button>
           <button type="button" class="tab-btn ${activeTab === 'drills' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'drills'}" data-hub-tab="drills">
-            📝 Luyện Đọc hiểu ngoài SGK 4,0đ (${drills.length} đề)
+            ${window.VF ? window.VF.icon('list') : ''} Luyện Đọc hiểu ngoài SGK 4,0đ (${drills.length} đề)
           </button>
         </div>
 
@@ -445,25 +477,34 @@
               </div>
               <input type="search" id="hubDeviceSearch" class="form-control" value="${esc(deviceQuery)}" placeholder="Tìm ẩn dụ, điệp ngữ, nhân hóa..." style="max-width:260px;">
             </div>
-            <div class="grid-3">
-              ${filteredDevices
-                .map(
-                  (d) => `
-                <article class="toolkit-quote-card">
-                  <div class="flex-between mb-2">
-                    <strong style="font-family:var(--font-serif); font-size:1.05rem; color:var(--color-primary);">${esc(d.name)}</strong>
-                    <span class="badge badge--neutral">${esc(d.group)}</span>
-                  </div>
-                  <p class="text-sm" style="margin:0 0 6px;"><strong>Nhận biết:</strong> ${esc(d.sign)}</p>
-                  <p class="text-sm text-muted" style="margin:0 0 8px;"><strong>Ví dụ:</strong> <em>${esc(d.example)}</em></p>
-                  <div class="text-sm" style="padding:8px 10px; border-radius:var(--radius-sm); background:var(--bg-subtle); margin-bottom:8px;">
-                    <strong>Mẫu nêu tác dụng:</strong> ${esc(d.effectTemplate)}
-                  </div>
-                  <button type="button" class="btn btn--sm" data-hub-copy="${esc(d.name + ': ' + d.effectTemplate)}">📋 Chép mẫu tác dụng</button>
-                </article>
-              `
-                )
-                .join('')}
+            <div class="rhetoric-accordion">
+              ${
+                filteredDevices.length
+                  ? filteredDevices
+                      .map(
+                        (d) => `
+                  <details class="rhetoric-item" ${deviceQuery && filteredDevices.length <= 3 ? 'open' : ''}>
+                    <summary class="rhetoric-item__summary">
+                      <span class="rhetoric-item__name">${esc(d.name)}</span>
+                      <span class="rhetoric-item__meta">
+                        <span class="rhetoric-item__group">${esc(d.group)}</span>
+                        <span class="rhetoric-item__chev" aria-hidden="true">›</span>
+                      </span>
+                    </summary>
+                    <div class="rhetoric-item__body">
+                      <p class="text-sm" style="margin:0 0 6px;"><strong>Nhận biết:</strong> ${esc(d.sign)}</p>
+                      <p class="text-sm text-muted" style="margin:0 0 8px;"><strong>Ví dụ:</strong> <em>${esc(d.example)}</em></p>
+                      <div class="text-sm rhetoric-item__tpl">
+                        <strong>Mẫu nêu tác dụng:</strong> ${esc(d.effectTemplate)}
+                      </div>
+                      <button type="button" class="btn btn--sm" data-hub-copy="${esc(d.name + ': ' + d.effectTemplate)}">${window.VF ? window.VF.icon('scroll') : ''} Chép mẫu tác dụng</button>
+                    </div>
+                  </details>
+                `
+                      )
+                      .join('')
+                  : '<p class="text-sm text-muted" style="margin:0;">Không tìm thấy biện pháp tu từ phù hợp.</p>'
+              }
             </div>
           </div>
         `
@@ -483,7 +524,7 @@
                   Dẫn chứng Nghị luận Xã hội (${evidences.length})
                 </button>
               </div>
-              <span class="badge badge--success">🔖 Đã lưu trong Sổ tay: ${st.bookmarks.length} mục</span>
+              <span class="badge badge--success">${window.VF ? window.VF.icon('bookmark') : ''} Đã lưu trong Sổ tay: ${st.bookmarks.length} mục</span>
             </div>
 
             ${
@@ -502,9 +543,9 @@
                         <p class="toolkit-quote-card__text">“${esc(q.quote)}”</p>
                         <p class="text-sm text-muted" style="margin:0 0 10px;"><strong>Gợi ý áp dụng:</strong> ${esc(q.usage)}</p>
                         <div class="flex-gap">
-                          <button type="button" class="btn btn--sm" data-hub-copy="${esc(q.author + ' từng viết: "' + q.quote + '"')}">📋 Sao chép</button>
+                          <button type="button" class="btn btn--sm" data-hub-copy="${esc(q.author + ' từng viết: "' + q.quote + '"')}">${window.VF ? window.VF.icon('scroll') : ''} Sao chép</button>
                           <button type="button" class="btn btn--sm ${saved ? 'btn--secondary' : 'btn--primary'}" data-hub-save-id="${esc(q.id)}" data-hub-save-kind="Lý luận Văn học" data-hub-save-title="${esc(q.author + ' · ' + q.topic)}" data-hub-save-content="${esc(q.quote)}">
-                            ${saved ? '✓ Đã lưu Sổ tay' : '🔖 Lưu Sổ tay'}
+                            ${saved ? `${window.VF ? window.VF.icon('check') : ''} Đã lưu Sổ tay` : `${window.VF ? window.VF.icon('bookmark') : ''} Lưu Sổ tay`}
                           </button>
                         </div>
                       </article>
@@ -529,9 +570,9 @@
                         <h4 style="margin:0 0 6px; font-size:1.02rem;">${esc(ev.title)}</h4>
                         <p class="text-sm" style="margin:0 0 10px;">${esc(ev.summary)}</p>
                         <div class="flex-gap">
-                          <button type="button" class="btn btn--sm" data-hub-copy="${esc(ev.title + ': ' + ev.summary)}">📋 Chép dẫn chứng</button>
+                          <button type="button" class="btn btn--sm" data-hub-copy="${esc(ev.title + ': ' + ev.summary)}">${window.VF ? window.VF.icon('scroll') : ''} Chép dẫn chứng</button>
                           <button type="button" class="btn btn--sm ${saved ? 'btn--secondary' : 'btn--primary'}" data-hub-save-id="${esc(ev.id)}" data-hub-save-kind="Dẫn chứng NLXH" data-hub-save-title="${esc(ev.title)}" data-hub-save-content="${esc(ev.summary)}">
-                            ${saved ? '✓ Đã lưu Sổ tay' : '🔖 Lưu Sổ tay'}
+                            ${saved ? `${window.VF ? window.VF.icon('check') : ''} Đã lưu Sổ tay` : `${window.VF ? window.VF.icon('bookmark') : ''} Lưu Sổ tay`}
                           </button>
                         </div>
                       </article>
@@ -562,9 +603,9 @@
                       </div>
                       <p class="toolkit-quote-card__text">${esc(f.template)}</p>
                       <div class="flex-gap">
-                        <button type="button" class="btn btn--sm" data-hub-copy="${esc(f.template)}">📋 Sao chép khung</button>
+                        <button type="button" class="btn btn--sm" data-hub-copy="${esc(f.template)}">${window.VF ? window.VF.icon('scroll') : ''} Sao chép khung</button>
                         <button type="button" class="btn btn--sm ${saved ? 'btn--secondary' : 'btn--primary'}" data-hub-save-id="${esc(f.id)}" data-hub-save-kind="Công thức Mở/Kết bài" data-hub-save-title="${esc(f.kind)}" data-hub-save-content="${esc(f.template)}">
-                          ${saved ? '✓ Đã lưu Sổ tay' : '🔖 Lưu Sổ tay'}
+                          ${saved ? `${window.VF ? window.VF.icon('check') : ''} Đã lưu Sổ tay` : `${window.VF ? window.VF.icon('bookmark') : ''} Lưu Sổ tay`}
                         </button>
                       </div>
                     </article>
@@ -784,7 +825,7 @@
             <button type="button" id="fcOnlyUnmastered" class="btn btn--sm ${onlyUnmastered ? 'btn--primary' : ''}">
               ${onlyUnmastered ? '✓ Đang lọc: Chưa thuộc' : 'Chỉ ôn thẻ chưa thuộc'}
             </button>
-            <button type="button" id="fcShuffleBtn" class="btn btn--sm">🔀 Trộn ngẫu nhiên</button>
+            <button type="button" id="fcShuffleBtn" class="btn btn--sm">${window.VF ? window.VF.icon('shuffle') : ''} Trộn ngẫu nhiên</button>
           </div>
 
           ${
@@ -799,7 +840,7 @@
                   </div>
                   <div class="flashcard-prompt">${esc(card.front)}</div>
                   <div class="flex-between text-sm text-muted">
-                    <span>👆 Nhấp vào thẻ để lật xem đáp án</span>
+                    <span>Nhấp vào thẻ để lật xem đáp án</span>
                     <span>${isMastered ? '✓ Đã thuộc lòng' : 'Đang ôn tập'}</span>
                   </div>
                 </div>
@@ -809,7 +850,7 @@
                     <span class="text-sm text-muted">Thẻ ${idx + 1}/${deck.length}</span>
                   </div>
                   <div class="flashcard-answer">${esc(card.back)}</div>
-                  <div class="text-sm text-muted">👆 Nhấp lại để quay về câu hỏi</div>
+                  <div class="text-sm text-muted">Nhấp lại để quay về câu hỏi</div>
                 </div>
               </div>
             </div>
@@ -829,7 +870,7 @@
           `
               : `
             <div class="state-box">
-              <p style="margin:0 0 10px;"><strong>🎉 Xuất sắc! Bạn đã thuộc hết toàn bộ thẻ trong nhóm này!</strong></p>
+              <p style="margin:0 0 10px;"><strong>${window.VF ? window.VF.icon('award') : ''} Xuất sắc! Bạn đã thuộc hết toàn bộ thẻ trong nhóm này!</strong></p>
               <button type="button" id="fcShowAllBtn" class="btn btn--primary btn--sm">Xem lại tất cả thẻ</button>
             </div>
           `
@@ -1053,20 +1094,20 @@
           `
               )
               .join('')
-          : '<p class="text-sm text-muted">Sổ tay của bạn chưa có mục nào. Hãy bấm nút <strong>🔖 Lưu Sổ tay</strong> khi đọc tác phẩm hoặc tra cứu kho lý luận.</p>';
+          : '<p class="text-sm text-muted">Sổ tay của bạn chưa có mục nào. Hãy bấm nút <strong>Lưu Sổ tay</strong> khi đọc tác phẩm hoặc tra cứu kho lý luận.</p>';
       }
 
       hostEl.innerHTML = `
         <section class="card mt-3" aria-labelledby="waHeading">
           <div class="card__header">
-            <h3 id="waHeading" class="card__title">✨ Trợ lý Dẫn chứng, Lý luận &amp; Mở bài (Chèn 1 chạm)</h3>
+            <h3 id="waHeading" class="card__title">${window.VF ? window.VF.icon('spark') : ''} Trợ lý Dẫn chứng, Lý luận &amp; Mở bài (Chèn 1 chạm)</h3>
             <span class="badge badge--neutral">Học hỏi Cô Sương Mai · Chị Hiên</span>
           </div>
           <div class="flex-gap mb-2">
             <button type="button" class="btn btn--sm ${tab === 'theory' ? 'btn--primary' : ''}" data-wa-tab="theory">Lý luận VH (${theories.length})</button>
             <button type="button" class="btn btn--sm ${tab === 'social' ? 'btn--primary' : ''}" data-wa-tab="social">Dẫn chứng NLXH (${evidences.length})</button>
             <button type="button" class="btn btn--sm ${tab === 'formulas' ? 'btn--primary' : ''}" data-wa-tab="formulas">Mở &amp; Kết bài (${formulas.length})</button>
-            <button type="button" class="btn btn--sm ${tab === 'saved' ? 'btn--primary' : ''}" data-wa-tab="saved">🔖 Sổ tay đã lưu (${savedList.length})</button>
+            <button type="button" class="btn btn--sm ${tab === 'saved' ? 'btn--primary' : ''}" data-wa-tab="saved">${window.VF ? window.VF.icon('bookmark') : ''} Sổ tay đã lưu (${savedList.length})</button>
           </div>
           <div class="toolkit-scroll-list">${itemsHtml}</div>
         </section>
@@ -1089,12 +1130,378 @@
     render();
   }
 
+  /* ------------------------------------------------------------------------
+     7. LỘ TRÌNH HỌC 5 BƯỚC THEO TỪNG TÁC PHẨM & THẺ "TIẾP TỤC BÀI ĐANG HỌC DỞ"
+     ------------------------------------------------------------------------ */
+  const STUDY_STEPS = [
+    { key: 'read',    short: 'Đọc',    label: 'Đọc tác phẩm',  icon: 'book' },
+    { key: 'map',     short: 'Bản đồ', label: 'Bản đồ SVG',    icon: 'map' },
+    { key: 'outline', short: 'Dàn ý',  label: 'Lập dàn ý',     icon: 'list',   requiresStudent: true },
+    { key: 'quiz',    short: 'Quiz',   label: 'Làm Quiz',      icon: 'target', requiresStudent: true },
+    { key: 'write',   short: 'Viết',   label: 'Viết nghị luận', icon: 'pen',    requiresStudent: true },
+  ];
+
+  function getStepDef(stepKey) {
+    return STUDY_STEPS.find((s) => s.key === stepKey) || STUDY_STEPS[0];
+  }
+
+  /** Tạo đường dẫn điều hướng chuẩn cho từng bước trong lộ trình học một tác phẩm */
+  function getStepUrl(workId, stepKey, isStudent) {
+    const id = Number(workId) || 1;
+    const u = (file) => (window.VF && typeof window.VF.url === 'function' ? window.VF.url(file) : file);
+    if (stepKey === 'read') {
+      return isStudent ? `${u('student-work-view.html')}?workId=${id}&tab=read` : `${u('visitor-preview.html')}?workId=${id}#previewReadHeading`;
+    }
+    if (stepKey === 'map') {
+      return isStudent ? `${u('student-work-view.html')}?workId=${id}&tab=map` : `${u('visitor-preview.html')}?workId=${id}#previewMapHeading`;
+    }
+    if (stepKey === 'outline') return `${u('student-outline.html')}?workId=${id}`;
+    if (stepKey === 'quiz') return `${u('student-quiz.html')}?workId=${id}`;
+    if (stepKey === 'write') return `${u('student-writing.html')}?workId=${id}`;
+    return isStudent ? `${u('student-work-view.html')}?workId=${id}` : `${u('visitor-preview.html')}?workId=${id}`;
+  }
+
+  /** Đọc tiến độ 5 bước đã lưu của một tác phẩm cụ thể */
+  function getWorkProgress(workId) {
+    const st = loadState();
+    const rec = (st.workProgress && st.workProgress[String(workId)]) || {};
+    const completedKeys = STUDY_STEPS.filter((s) => Boolean(rec[s.key])).map((s) => s.key);
+    const doneCount = completedKeys.length;
+    const total = STUDY_STEPS.length;
+    const pct = Math.round((doneCount / total) * 100);
+    const nextStep = STUDY_STEPS.find((s) => !rec[s.key]) || STUDY_STEPS[STUDY_STEPS.length - 1];
+    return { record: rec, completedKeys, doneCount, total, pct, nextStep };
+  }
+
+  /** Đánh dấu hoàn thành (hoặc bỏ đánh dấu) một bước của tác phẩm và lưu localStorage */
+  function markWorkStep(workId, stepKey, done = true, meta = null) {
+    const wid = Number(workId);
+    if (!wid || !STUDY_STEPS.some((s) => s.key === stepKey)) return getWorkProgress(wid);
+    const st = touchStreak();
+    if (!st.workProgress || typeof st.workProgress !== 'object') st.workProgress = {};
+    const key = String(wid);
+    const rec = st.workProgress[key] && typeof st.workProgress[key] === 'object' ? { ...st.workProgress[key] } : {};
+    const now = new Date().toISOString();
+
+    if (done) {
+      rec[stepKey] = rec[stepKey] || now;
+    } else {
+      delete rec[stepKey];
+    }
+    st.workProgress[key] = rec;
+
+    if (meta && meta.title) {
+      st.lastActivity = {
+        workId: wid,
+        title: String(meta.title),
+        author: String(meta.author || ''),
+        stepKey,
+        updatedAt: now,
+      };
+    }
+    saveState(st);
+    return getWorkProgress(wid);
+  }
+
+  function toggleWorkStep(workId, stepKey, meta = null) {
+    const cur = getWorkProgress(workId);
+    const nextDone = !cur.record[stepKey];
+    return {
+      done: nextDone,
+      progress: markWorkStep(workId, stepKey, nextDone, meta),
+    };
+  }
+
+  /** Ghi nhận hoạt động học gần nhất cho thẻ "Tiếp tục bài đang học dở" */
+  function recordStudyActivity({ workId, title, author = '', stepKey = 'read' }) {
+    const wid = Number(workId);
+    if (!wid || !title) return null;
+    const st = touchStreak();
+    st.lastActivity = {
+      workId: wid,
+      title: String(title),
+      author: String(author || ''),
+      stepKey: STUDY_STEPS.some((s) => s.key === stepKey) ? stepKey : 'read',
+      updatedAt: new Date().toISOString(),
+    };
+    saveState(st);
+    return st.lastActivity;
+  }
+
+  function getLastStudyActivity() {
+    const st = loadState();
+    return st.lastActivity && st.lastActivity.workId ? st.lastActivity : null;
+  }
+
+  function clearLastStudyActivity() {
+    const st = loadState();
+    st.lastActivity = null;
+    saveState(st);
+  }
+
+  /** Tự động đồng bộ tiến độ thực tế từ dàn ý, kết quả Quiz và bài nộp đã có trong dữ liệu */
+  function syncDerivedProgress({ outlines = [], quizResults = [], submissions = [], tasks = [] } = {}) {
+    const st = loadState();
+    if (!st.workProgress || typeof st.workProgress !== 'object') st.workProgress = {};
+    let changed = false;
+
+    const ensureDone = (workId, stepKey, ts) => {
+      const wid = Number(workId);
+      if (!wid) return;
+      const k = String(wid);
+      if (!st.workProgress[k]) st.workProgress[k] = {};
+      if (!st.workProgress[k][stepKey]) {
+        st.workProgress[k][stepKey] = ts || new Date().toISOString();
+        changed = true;
+      }
+    };
+
+    outlines.forEach((o) => {
+      if (o && o.status !== 'archived') ensureDone(o.workId, 'outline', o.updatedAt || o.createdAt);
+    });
+    quizResults.forEach((q) => {
+      if (q && q.workId) ensureDone(q.workId, 'quiz', q.createdAt);
+    });
+    const taskWorkMap = new Map(tasks.map((t) => [Number(t.id), Number(t.workId)]));
+    submissions.forEach((s) => {
+      if (s && s.status !== 'archived') {
+        const wid = taskWorkMap.get(Number(s.taskId));
+        if (wid) ensureDone(wid, 'write', s.updatedAt || s.createdAt);
+      }
+    });
+
+    if (changed) saveState(st);
+  }
+
+  /**
+   * Dựng thanh Lộ trình học 5 bước cho một tác phẩm (Đọc -> Bản đồ -> Dàn ý -> Quiz -> Viết).
+   * - Cho phép nhấp chuyển trực tiếp từng bước và đánh dấu hoàn thành lưu bền vững.
+   * - Tự ghi rõ khi bước yêu cầu đăng nhập tài khoản Học sinh (đối với Khách).
+   */
+  function renderWorkStudyPath(hostEl, work, options = {}) {
+    if (!hostEl || !work) return;
+    const activeStep = STUDY_STEPS.some((s) => s.key === options.activeStep) ? options.activeStep : 'read';
+    const user = window.VF && window.VF.auth ? window.VF.auth.getCurrentUser() : null;
+    const isStudent = typeof options.isStudent === 'boolean' ? options.isStudent : Boolean(user && user.role === 'student');
+    const onSelectInPageStep = typeof options.onSelectInPageStep === 'function' ? options.onSelectInPageStep : null;
+
+    function render() {
+      const prog = getWorkProgress(work.id);
+      const activeDef = getStepDef(activeStep);
+      const isActiveDone = Boolean(prog.record[activeStep]);
+
+      hostEl.innerHTML = `
+        <section class="study-path card" aria-label="Lộ trình học tác phẩm ${esc(work.title)}">
+          <div class="study-path__head">
+            <div class="study-path__title-wrap">
+              <span class="study-path__eyebrow">Lộ trình học tác phẩm</span>
+              <span class="study-path__summary">
+                Đã xong <strong>${prog.doneCount}/${prog.total}</strong> bước (${prog.pct}%)
+              </span>
+            </div>
+            <button
+              type="button"
+              class="btn btn--sm ${isActiveDone ? 'btn--secondary' : ''}"
+              data-sp-toggle="${esc(activeStep)}"
+              aria-pressed="${isActiveDone}"
+            >
+              ${window.VF ? window.VF.icon(isActiveDone ? 'check' : 'spark') : ''}
+              <span>${isActiveDone ? `Đã xong: ${esc(activeDef.short)}` : `Đánh dấu xong: ${esc(activeDef.short)}`}</span>
+            </button>
+          </div>
+
+          <div class="study-path__bar" role="progressbar" aria-valuenow="${prog.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ học tác phẩm ${esc(work.title)}">
+            <div class="study-path__bar-fill" style="width:${prog.pct}%;"></div>
+          </div>
+
+          <ol class="study-path__steps">
+            ${STUDY_STEPS.map((step, idx) => {
+              const isDone = Boolean(prog.record[step.key]);
+              const isCurrent = step.key === activeStep;
+              const lockedForGuest = Boolean(step.requiresStudent && !isStudent);
+              const href = getStepUrl(work.id, step.key, isStudent);
+              const useInPageBtn = Boolean(onSelectInPageStep && (step.key === 'read' || step.key === 'map'));
+              const stateCls = `${isDone ? 'is-done' : ''} ${isCurrent ? 'is-active' : ''} ${lockedForGuest ? 'is-guest-note' : ''}`.trim();
+              const iconHtml = isDone
+                ? (window.VF ? window.VF.icon('check') : '✓')
+                : (window.VF ? window.VF.icon(step.icon) : `${idx + 1}`);
+              const subHint = lockedForGuest
+                ? 'Cần đăng nhập HS'
+                : isDone
+                  ? 'Đã hoàn thành'
+                  : isCurrent
+                    ? 'Đang học'
+                    : `Bước ${idx + 1}`;
+
+              if (useInPageBtn) {
+                return `
+                  <li class="study-path__item">
+                    <button
+                      type="button"
+                      class="study-path__step ${stateCls}"
+                      data-sp-inpage="${esc(step.key)}"
+                      ${isCurrent ? 'aria-current="step"' : ''}
+                    >
+                      <span class="study-path__badge" aria-hidden="true">${iconHtml}</span>
+                      <span class="study-path__text">
+                        <span class="study-path__name">${idx + 1}. ${esc(step.short)}</span>
+                        <span class="study-path__meta">${esc(subHint)}</span>
+                      </span>
+                    </button>
+                  </li>
+                `;
+              }
+
+              return `
+                <li class="study-path__item">
+                  <a
+                    class="study-path__step ${stateCls}"
+                    href="${href}"
+                    ${isCurrent ? 'aria-current="step"' : ''}
+                  >
+                    <span class="study-path__badge" aria-hidden="true">${iconHtml}</span>
+                    <span class="study-path__text">
+                      <span class="study-path__name">${idx + 1}. ${esc(step.short)}</span>
+                      <span class="study-path__meta">${esc(subHint)}</span>
+                    </span>
+                  </a>
+                </li>
+              `;
+            }).join('')}
+          </ol>
+        </section>
+      `;
+
+      const toggleBtn = hostEl.querySelector('[data-sp-toggle]');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const res = toggleWorkStep(work.id, activeStep, { title: work.title, author: work.author });
+          if (window.VF) {
+            window.VF.toast(
+              res.done
+                ? `Đã đánh dấu hoàn thành bước "${activeDef.label}" (${res.progress.doneCount}/${res.progress.total})!`
+                : `Đã bỏ đánh dấu bước "${activeDef.label}".`,
+              res.done ? 'success' : 'info'
+            );
+          }
+          render();
+        });
+      }
+
+      hostEl.querySelectorAll('[data-sp-inpage]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (onSelectInPageStep) onSelectInPageStep(btn.dataset.spInpage);
+        });
+      });
+    }
+
+    render();
+  }
+
+  /**
+   * Dựng thẻ "Tiếp tục bài đang học dở" cho Trang chủ và Bảng tiến độ Học sinh.
+   * Tự ẩn gọn nếu chưa có lịch sử học và không có gợi ý dự phòng.
+   */
+  function renderContinueLearningCard(hostEl, options = {}) {
+    if (!hostEl) return false;
+    const works = Array.isArray(options.works) ? options.works : [];
+    const user = window.VF && window.VF.auth ? window.VF.auth.getCurrentUser() : null;
+    const isStudent = typeof options.isStudent === 'boolean' ? options.isStudent : Boolean(user && user.role === 'student');
+    const saved = getLastStudyActivity();
+    const activity = saved || options.fallbackActivity || null;
+
+    if (!activity || !activity.workId) {
+      hostEl.innerHTML = '';
+      hostEl.hidden = true;
+      return false;
+    }
+
+    const matchedWork = works.find((w) => Number(w.id) === Number(activity.workId)) || null;
+    const title = matchedWork ? matchedWork.title : activity.title;
+    const author = matchedWork ? matchedWork.author : activity.author || '';
+    if (!title) {
+      hostEl.innerHTML = '';
+      hostEl.hidden = true;
+      return false;
+    }
+
+    const prog = getWorkProgress(activity.workId);
+    const curStepDef = getStepDef(activity.stepKey || 'read');
+    const isAllDone = prog.doneCount >= prog.total;
+    // Nếu đã xong cả 5/5 bước thì gợi ý ôn lại; nếu mới xong bước hiện tại thì gợi ý bước chưa xong tiếp theo
+    const recommendedStep = isAllDone
+      ? curStepDef
+      : prog.record[curStepDef.key] && (isStudent || !prog.nextStep.requiresStudent)
+        ? prog.nextStep
+        : curStepDef;
+    const ctaHref = getStepUrl(activity.workId, recommendedStep.key, isStudent);
+    const ctaLabel = isAllDone
+      ? `Ôn lại: ${curStepDef.label} →`
+      : prog.record[curStepDef.key] && recommendedStep.key !== curStepDef.key
+        ? `Bước tiếp: ${recommendedStep.label} →`
+        : `Tiếp tục: ${curStepDef.label} →`;
+
+    hostEl.hidden = false;
+    hostEl.innerHTML = `
+      <section class="card card--heritage continue-card" aria-labelledby="vfContinueTitle">
+        <div class="continue-card__main">
+          <div class="continue-card__eyebrow">
+            ${window.VF ? window.VF.icon('bookmark') : ''}
+            <span>Tiếp tục bài đang học dở</span>
+            <span class="continue-card__count">${prog.doneCount}/${prog.total} bước</span>
+          </div>
+          <h2 id="vfContinueTitle" class="continue-card__title">${esc(title)}</h2>
+          <p class="text-sm text-muted continue-card__meta">
+            ${author ? `Tác giả: <strong>${esc(author)}</strong> · ` : ''}Gần nhất: <strong>${esc(curStepDef.label)}</strong>${!isStudent && recommendedStep.requiresStudent ? ' · Cần đăng nhập Học sinh cho bước kế tiếp' : ''}
+          </p>
+          <div class="continue-card__dots" aria-label="Tiến độ 5 bước của tác phẩm">
+            ${STUDY_STEPS.map((s) => {
+              const done = Boolean(prog.record[s.key]);
+              const isCur = s.key === curStepDef.key;
+              return `<span class="continue-card__pill ${done ? 'is-done' : ''} ${isCur ? 'is-current' : ''}">${done && window.VF ? window.VF.icon('check') : ''}<span>${esc(s.short)}</span></span>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="continue-card__actions">
+          <a class="btn btn--primary btn--sm" href="${ctaHref}">${esc(ctaLabel)}</a>
+          ${
+            options.allowDismiss && saved
+              ? '<button type="button" class="btn btn--sm" data-continue-dismiss="1" aria-label="Ẩn thẻ tiếp tục học">Ẩn</button>'
+              : ''
+          }
+        </div>
+      </section>
+    `;
+
+    const dismissBtn = hostEl.querySelector('[data-continue-dismiss]');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        clearLastStudyActivity();
+        hostEl.innerHTML = '';
+        hostEl.hidden = true;
+      });
+    }
+    return true;
+  }
+
   window.VFToolkit = {
+    STUDY_STEPS,
     loadState,
     touchStreak,
     isBookmarked,
     toggleBookmark,
     copyText,
+    getStepUrl,
+    getWorkProgress,
+    markWorkStep,
+    toggleWorkStep,
+    recordStudyActivity,
+    getLastStudyActivity,
+    clearLastStudyActivity,
+    syncDerivedProgress,
+    renderWorkStudyPath,
+    renderContinueLearningCard,
     renderCloseReading,
     renderCompareWorks,
     renderStudyToolkitHub,

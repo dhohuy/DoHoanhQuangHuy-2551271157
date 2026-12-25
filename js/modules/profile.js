@@ -60,7 +60,7 @@
                 <div class="kpi-card__value" style="font-size:1.05rem;">
                   <a href="${window.VF.url(window.VF.ROLE_HOME[fresh.role])}">Mở Bảng điều khiển →</a>
                 </div>
-                <div class="kpi-card__hint">Chế độ lưu: LocalStorage / JSON Server</div>
+                <div class="kpi-card__hint">Tự động đồng bộ phiên học tập</div>
               </div>
             </div>
           `;

@@ -119,7 +119,7 @@
               </p>
               <div class="flex-gap">
                 <button type="button" class="btn btn--sm" data-edit-tpl="${o.id}">Chỉnh sửa</button>
-                <button type="button" class="btn btn--secondary btn--sm" data-clone-tpl="${o.id}">📋 Nhân bản</button>
+                <button type="button" class="btn btn--secondary btn--sm" data-clone-tpl="${o.id}">${window.VF.icon('scroll')} Nhân bản</button>
                 ${
                   o.status === 'draft'
                     ? `<button type="button" class="btn btn--danger btn--sm" data-del-draft="${o.id}">Xóa nháp</button>`

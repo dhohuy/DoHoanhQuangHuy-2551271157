@@ -43,18 +43,18 @@
     }[ch]));
   }
 
-  /** Chuyển đổi Markdown cơ bản sang HTML an toàn 100% chống XSS */
+  /** Chuyển đổi Markdown cơ bản sang HTML an toàn 100% chống XSS (luôn thoát HTML trước khi tạo thẻ) */
   function renderSafeMarkdown(rawText) {
-    const safe = esc(rawText);
+    const safe = esc(String(rawText ?? ''));
     const lines = safe.split(/\r?\n/);
     let html = '';
     let inList = false;
 
     const formatInline = (s) =>
       s
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>')
-        .replace(/`([^`]+?)`/g, '<code>$1</code>');
+        .replace(/`([^`\n]+?)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
 
     for (const line of lines) {
       const trimmed = line.trim();
@@ -129,10 +129,13 @@
     } catch (_) {}
   }
 
-  /** Tự động hỏi Google ListModels để lấy danh sách model đang hoạt động mới nhất */
+  /** Tự động hỏi Google ListModels để lấy danh sách model đang hoạt động mới nhất (gửi khóa qua header x-goog-api-key) */
   async function discoverGeminiModels(apiKey) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url);
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models';
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: { 'x-goog-api-key': apiKey },
+    });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const msg = (data.error && data.error.message) || `HTTP ${res.status}`;
@@ -183,7 +186,7 @@
         id: 'welcome',
         role: 'bot',
         source: 'VănFlow AI',
-        text: 'Chào bạn! Mình là **Gia sư VănFlow AI** kết nối trực tiếp với **Google Gemini**.\n- Nhập câu hỏi về tác phẩm, nhân vật, biện pháp tu từ, mở bài hoặc nhờ sửa đoạn văn ngay bên dưới.\n- Bấm biểu tượng **⚙** trên thanh tiêu đề để dán **Gemini API Key** miễn phí và bật trả lời trực tiếp từ Gemini nhé!',
+        text: 'Chào bạn! Mình là **Gia sư VănFlow AI** kết nối trực tiếp với **Google Gemini**.\n- Nhập câu hỏi về tác phẩm, nhân vật, biện pháp tu từ, mở bài hoặc nhờ sửa đoạn văn ngay bên dưới.\n- Bấm nút **Cài đặt** trên thanh tiêu đề để dán **Gemini API Key** miễn phí và bật trả lời trực tiếp từ Gemini nhé!',
       },
     ];
   }
@@ -246,10 +249,10 @@
     ];
   }
 
-  /** Gọi trực tiếp Google Gemini REST API từ trình duyệt */
+  /** Gọi trực tiếp Google Gemini REST API từ trình duyệt (gửi khóa qua header x-goog-api-key, không đặt trên URL) */
   async function callGeminiDirect(apiKey, modelName, history, userMsg, pageCtx) {
     const cleanModel = String(modelName || DEFAULT_MODEL).replace(/^models\//, '');
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent`;
 
     const recentTurns = history
       .filter((m) => m.id !== 'welcome')
@@ -278,7 +281,10 @@
 
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       body: JSON.stringify(body),
     });
 
@@ -354,8 +360,8 @@
       const ta = document.getElementById('essayContent');
       if (ta.value.trim() && window.VFToolkit) {
         const rep = window.VFToolkit.analyzeEssay(ta.value, 200);
-        const lines = rep.checks.map((c) => `- ${c.ok ? '✅' : '⚠️'} ${c.text}`).join('\n');
-        return `**Kết quả rà soát nhanh bài viết hiện tại (${rep.wordCount} từ · Đạt ${rep.readinessPct}% tiêu chí):**\n${lines}\n\n*Mẹo:* Dán **Gemini API Key** ở nút ⚙ góc trên để Gemini góp ý chi tiết từng câu văn và gợi ý cách diễn đạt mượt hơn!`;
+        const lines = rep.checks.map((c) => `- ${c.ok ? '[Đạt]' : '[Cần bổ sung]'} ${c.text}`).join('\n');
+        return `**Kết quả rà soát nhanh bài viết hiện tại (${rep.wordCount} từ · Đạt ${rep.readinessPct}% tiêu chí):**\n${lines}\n\n*Mẹo:* Dán **Gemini API Key** ở nút **Cài đặt** góc trên để Gemini góp ý chi tiết từng câu văn và gợi ý cách diễn đạt mượt hơn!`;
       }
       return 'Khung soạn thảo hiện đang trống — bạn hãy viết vài dòng trước rồi hỏi lại mình nhé!';
     }
@@ -378,7 +384,7 @@
     if (q.includes('mở bài') || q.includes('kết bài')) {
       const f = (tk.INTRO_OUTRO_FORMULAS || [])[q.includes('kết bài') ? 4 : 0];
       if (f) {
-        return `**Gợi ý ${f.kind}:**\n*${f.template}*\n\nBạn có thể bấm **✍️ Chèn vào bài** (nếu đang ở trang viết bài) hoặc **📋 Sao chép** để tùy biến ngay!`;
+        return `**Gợi ý ${f.kind}:**\n*${f.template}*\n\nBạn có thể bấm **Chèn vào bài** (nếu đang ở trang viết bài) hoặc **Sao chép** để tùy biến ngay!`;
       }
     }
 
@@ -398,8 +404,13 @@
       }
     }
 
-    // 7. Tìm khớp trong 50 tác phẩm SGK (hoặc tác phẩm đang mở trên trang)
-    const dbRaw = localStorage.getItem('vanflow_db_v6_gallery') || localStorage.getItem('vanflow_db_v5_covers') || localStorage.getItem('vanflow_db_v4_sgk');
+    // 7. Tìm khớp trong 50 tác phẩm SGK (đồng bộ khóa lưu trữ mới nhất từ js/api.js)
+    const storageKey = (window.VanFlowAPI && window.VanFlowAPI.STORAGE_KEY) || 'vanflow_db_v7_diacritics';
+    const dbRaw =
+      localStorage.getItem(storageKey) ||
+      localStorage.getItem('vanflow_db_v6_gallery') ||
+      localStorage.getItem('vanflow_db_v5_covers') ||
+      localStorage.getItem('vanflow_db_v4_sgk');
     let works = [];
     try { works = (JSON.parse(dbRaw || '{}').works) || []; } catch (_) {}
     if (!works.length && window.VANFLOW_SEED_DB) works = window.VANFLOW_SEED_DB.works || [];
@@ -412,10 +423,10 @@
 
     if (matchedWork) {
       const quoteStr = matchedWork.featuredQuote && matchedWork.featuredQuote.text ? `\n- **Trích dẫn đắt giá:** *"${matchedWork.featuredQuote.text}"*` : '';
-      return `**${matchedWork.title}** — *${matchedWork.author}* (${matchedWork.textbookVolume || ('Ngữ văn ' + matchedWork.gradeLevel)})\n- **Chủ đề trọng tâm:** ${matchedWork.theme}\n- **Khái quát nội dung:** ${matchedWork.summary}${quoteStr}\n\n*Để phân tích sâu hơn theo đúng câu hỏi riêng của bạn, hãy bấm biểu tượng **⚙** và nhập **Gemini API Key** miễn phí!*`;
+      return `**${matchedWork.title}** — *${matchedWork.author}* (${matchedWork.textbookVolume || ('Ngữ văn ' + matchedWork.gradeLevel)})\n- **Chủ đề trọng tâm:** ${matchedWork.theme}\n- **Khái quát nội dung:** ${matchedWork.summary}${quoteStr}\n\n*Để phân tích sâu hơn theo đúng câu hỏi riêng của bạn, hãy bấm nút **Cài đặt** và nhập **Gemini API Key** miễn phí!*`;
     }
 
-    return 'Mình đang chạy ở **Chế độ cục bộ** (chưa nhập Gemini API Key), nên hiện mới hỗ trợ tra cứu nhanh **50 tác phẩm SGK, 12 biện pháp tu từ, cấu trúc đề thi 2025–2026, nhận định lý luận, dẫn chứng NLXH và rà soát bài viết**.\n\n👉 Bấm biểu tượng **⚙** góc trên khung chat để dán **Google Gemini API Key** (miễn phí tại aistudio.google.com/apikey) để trò chuyện tự do mọi câu hỏi trực tiếp với **Gemini** nhé!';
+    return 'Mình đang chạy ở **Chế độ cục bộ** (chưa nhập Gemini API Key), nên hiện mới hỗ trợ tra cứu nhanh **50 tác phẩm SGK, 12 biện pháp tu từ, cấu trúc đề thi 2025–2026, nhận định lý luận, dẫn chứng NLXH và rà soát bài viết**.\n\nBấm nút **Cài đặt** góc trên khung chat để dán **Google Gemini API Key** (miễn phí tại aistudio.google.com/apikey) để trò chuyện tự do mọi câu hỏi trực tiếp với **Gemini** nhé!';
   }
 
   function initChatbotWidget() {
@@ -449,7 +460,7 @@
       fab.classList.toggle('is-open', isOpen);
       fab.setAttribute('aria-expanded', String(isOpen));
       if (isOpen) {
-        fab.innerHTML = `<span aria-hidden="true" style="font-size:1.15rem;">✕</span>`;
+        fab.innerHTML = window.VF ? window.VF.icon('close') : '<span aria-hidden="true">✕</span>';
         fab.title = 'Thu nhỏ Gia sư AI';
       } else {
         fab.innerHTML = `
@@ -471,6 +482,7 @@
 
       panel.classList.toggle('is-open', isOpen);
       panel.setAttribute('aria-hidden', String(!isOpen));
+      panel.inert = !isOpen;
 
       panel.innerHTML = `
         <header class="vf-chat-header">
@@ -484,12 +496,12 @@
               <h2 class="vf-chat-header__title">Gia sư VănFlow AI</h2>
               <div class="vf-chat-header__status">
                 <span class="vf-chat-status-dot ${hasKey ? '' : 'is-local'}"></span>
-                <span>${hasKey ? `Gemini Live · ${esc(curModel)}` : 'Chế độ cục bộ · Bấm ⚙ nối Gemini'}</span>
+                <span>${hasKey ? `Gemini Live · ${esc(curModel)}` : 'Chế độ cục bộ · Bấm Cài đặt nối Gemini'}</span>
               </div>
             </div>
           </div>
           <div class="vf-chat-header__actions">
-            <button type="button" class="vf-chat-icon-btn" id="vfChatSettingsBtn" title="Cài đặt Gemini API Key" aria-label="Cài đặt Gemini API Key">⚙</button>
+            <button type="button" class="vf-chat-icon-btn" id="vfChatSettingsBtn" title="Cài đặt Gemini API Key" aria-label="Cài đặt Gemini API Key">${window.VF ? window.VF.icon('settings') : ''}</button>
             <button type="button" class="vf-chat-icon-btn" id="vfChatClearBtn" title="Làm mới cuộc trò chuyện" aria-label="Xóa lịch sử chat">↺</button>
             <button type="button" class="vf-chat-icon-btn" id="vfChatMinBtn" title="Thu nhỏ (Esc)" aria-label="Thu nhỏ cửa sổ chat">—</button>
           </div>
@@ -501,14 +513,14 @@
             <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem; font-weight:600;">Lấy Key miễn phí ↗</a>
           </div>
           <p class="text-muted" style="margin:4px 0 6px; font-size:0.76rem;">
-            API Key chỉ lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code>), tuyệt đối không gửi về máy chủ khác.
+            API Key chỉ lưu cục bộ trên trình duyệt của bạn, gửi qua tiêu đề bảo mật <code>x-goog-api-key</code> và tuyệt đối không gửi về máy chủ khác.
           </p>
           <div class="vf-chat-settings__row">
-            <input type="password" id="vfGeminiKeyInput" class="form-control" value="${esc(getApiKey())}" placeholder="Dán Gemini API Key (AIza... hoặc AQ....)">
-            <button type="button" class="btn btn--sm" id="vfToggleKeyVis" title="Hiện/Ẩn khóa">👁</button>
+            <input type="password" id="vfGeminiKeyInput" class="form-control" aria-label="Nhập Google Gemini API Key" value="${esc(getApiKey())}" placeholder="Dán Gemini API Key (AIza... hoặc AQ....)">
+            <button type="button" class="btn btn--sm" id="vfToggleKeyVis" title="Hiện/Ẩn khóa" aria-label="Hiện hoặc ẩn khóa API">${window.VF ? window.VF.icon('eye') : ''}</button>
           </div>
           <div class="vf-chat-settings__row">
-            <select id="vfGeminiModelSel" class="form-control" style="flex:1;">
+            <select id="vfGeminiModelSel" class="form-control" aria-label="Chọn phiên bản mô hình Gemini" style="flex:1;">
               ${Array.from(new Set([curModel, ...getCachedModels(), ...FALLBACK_CHAIN]))
                 .filter((m) => m && !RETIRED_MODELS.has(m))
                 .map((m, idx) => `<option value="${esc(m)}" ${curModel === m ? 'selected' : ''}>${esc(m)}${idx === 0 ? ' (Khuyên dùng)' : ''}</option>`)
@@ -531,9 +543,9 @@
                   ? `
                 <div class="vf-chat-msg__meta">
                   <span>${esc(m.source || 'VănFlow AI')}</span>
-                  <button type="button" class="vf-chat-mini-btn" data-chat-copy="${esc(m.id)}">📋 Chép</button>
-                  ${window.VFToolkit ? `<button type="button" class="vf-chat-mini-btn" data-chat-save="${esc(m.id)}">🔖 Lưu Sổ tay</button>` : ''}
-                  ${hasEssayEditor ? `<button type="button" class="vf-chat-mini-btn" data-chat-insert="${esc(m.id)}">✍️ Chèn vào bài</button>` : ''}
+                  <button type="button" class="vf-chat-mini-btn" data-chat-copy="${esc(m.id)}">${window.VF ? window.VF.icon('scroll') : ''} Chép</button>
+                  ${window.VFToolkit ? `<button type="button" class="vf-chat-mini-btn" data-chat-save="${esc(m.id)}">${window.VF ? window.VF.icon('bookmark') : ''} Lưu Sổ tay</button>` : ''}
+                  ${hasEssayEditor ? `<button type="button" class="vf-chat-mini-btn" data-chat-insert="${esc(m.id)}">${window.VF ? window.VF.icon('pen') : ''} Chèn vào bài</button>` : ''}
                 </div>
               `
                   : ''
@@ -562,7 +574,7 @@
         <form class="vf-chat-composer" id="vfChatForm">
           <label class="sr-only" for="vfChatInput">Nhập câu hỏi Ngữ văn cho AI Gemini</label>
           <textarea id="vfChatInput" class="vf-chat-input" rows="1" placeholder="Hỏi về tác phẩm, dẫn chứng, mở bài..." ${isBusy ? 'disabled' : ''}></textarea>
-          <button type="submit" class="vf-chat-send" aria-label="Gửi câu hỏi" ${isBusy ? 'disabled' : ''}>➤</button>
+          <button type="submit" class="vf-chat-send" aria-label="Gửi câu hỏi" ${isBusy ? 'disabled' : ''}>${window.VF ? window.VF.icon('send') : ''}</button>
         </form>
       `;
 
@@ -575,11 +587,16 @@
         isOpen = false;
         renderFab();
         renderPanel();
+        fab.focus();
       });
 
       panel.querySelector('#vfChatSettingsBtn').addEventListener('click', () => {
         showSettings = !showSettings;
         renderPanel();
+        if (showSettings) {
+          const inp = panel.querySelector('#vfGeminiKeyInput');
+          if (inp) inp.focus();
+        }
       });
 
       panel.querySelector('#vfChatClearBtn').addEventListener('click', () => {
@@ -737,7 +754,7 @@
             replyText = res.text;
             sourceLabel = `Google Gemini (${res.modelUsed})`;
           } catch (apiErr) {
-            replyText = `⚠️ Gemini API báo lỗi: *${apiErr.message}*. Bạn hãy kiểm tra lại API Key tại nút **⚙**.\n\n**Gợi ý tạm thời từ kho cục bộ:**\n${buildLocalSmartReply(text)}`;
+            replyText = `Gemini API báo lỗi: *${apiErr.message}*. Bạn hãy kiểm tra lại API Key tại nút **Cài đặt**.\n\n**Gợi ý tạm thời từ kho cục bộ:**\n${buildLocalSmartReply(text)}`;
           }
         } else {
           await new Promise((r) => setTimeout(r, 260));
@@ -769,6 +786,7 @@
         isOpen = false;
         renderFab();
         renderPanel();
+        fab.focus();
       }
     });
 

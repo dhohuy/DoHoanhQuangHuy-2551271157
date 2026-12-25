@@ -1,19 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="Ấn triện biểu trưng VănFlow">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="Ấn triện biểu trưng VănFlow">
   <defs>
-    <linearGradient id="sealGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#A6361F"/>
-      <stop offset="100%" stop-color="#762111"/>
+    <linearGradient id="vfNordSeal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#356396"/>
+      <stop offset="100%" stop-color="#2D7F85"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="72" height="72" rx="14" fill="url(#sealGrad)" stroke="#C89B3C" stroke-width="2.5"/>
-  <rect x="10" y="10" width="60" height="60" rx="9" fill="none" stroke="#F5EFE0" stroke-opacity="0.55" stroke-width="1.25" stroke-dasharray="4 2"/>
-  <!-- Cánh sen nhỏ phía trên -->
-  <path d="M40 16 C43 21 44 25 40 28 C36 25 37 21 40 16 Z" fill="#F5EFE0" opacity="0.9"/>
-  <path d="M40 27 C34 25 30 22 30 19 C35 20 38 23 40 27 Z" fill="#F5EFE0" opacity="0.65"/>
-  <path d="M40 27 C46 25 50 22 50 19 C45 20 42 23 40 27 Z" fill="#F5EFE0" opacity="0.65"/>
-  <!-- Chữ V thư pháp -->
-  <path d="M24 33 L38 61 C39.2 63.2 40.8 63.2 42 61 L56 33" fill="none" stroke="#FCF9F2" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M21 33 H29 M51 33 H59" stroke="#C89B3C" stroke-width="2.2" stroke-linecap="round"/>
-  <!-- Gợn sóng dòng chảy (Flow) -->
-  <path d="M24 64 Q32 60 40 64 T56 64" fill="none" stroke="#F5EFE0" stroke-opacity="0.7" stroke-width="1.6" stroke-linecap="round"/>
+  <rect width="40" height="40" rx="8" fill="url(#vfNordSeal)"/>
+  <rect x="3" y="3" width="34" height="34" rx="5.5" fill="none" stroke="#88C0D0" stroke-opacity="0.58" stroke-width="1"/>
+  <!-- Chữ V thư pháp tinh giản -->
+  <path d="M11.5 11.5 L19.2 26.8 C19.6 27.6 20.4 27.6 20.8 26.8 L28.5 11.5" fill="none" stroke="#F3F6FA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Sóng dòng chảy (Flow) sắc vàng cực quang -->
+  <path d="M11 31.5 Q15.5 29.2 20 31.5 T29 31.5" fill="none" stroke="#EBCB8B" stroke-opacity="0.92" stroke-width="1.6" stroke-linecap="round"/>
 </svg>

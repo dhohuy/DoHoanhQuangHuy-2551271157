@@ -110,6 +110,9 @@
             <article
               class="outline-item"
               data-pick-sub="${s.id}"
+              tabindex="0"
+              role="button"
+              aria-pressed="${active}"
               style="cursor:pointer; ${active ? 'border-color:var(--color-primary); border-left:4px solid var(--color-primary); background:var(--color-primary-soft);' : ''}"
             >
               <div class="flex-between mb-2">
@@ -127,10 +130,17 @@
         .join('');
 
       queueHost.querySelectorAll('[data-pick-sub]').forEach((card) => {
-        card.addEventListener('click', () => {
+        const pick = () => {
           selectedSubId = Number(card.dataset.pickSub);
           renderQueue();
           renderGradingPanel();
+        };
+        card.addEventListener('click', pick);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pick();
+          }
         });
       });
     }
@@ -253,12 +263,12 @@
                 <label class="form-label" for="grDecision">Kết luận sau chấm</label>
                 <select id="grDecision" name="decision" class="form-control">
                   <option value="graded" ${sub.status !== 'revision' ? 'selected' : ''}>Công bố điểm (Đã chấm điểm)</option>
-                  <option value="revision" ${sub.status === 'revision' ? 'selected' : ''}>Yêu cầu Học sinh viết lại (revision)</option>
+                  <option value="revision" ${sub.status === 'revision' ? 'selected' : ''}>Yêu cầu Học sinh viết lại</option>
                 </select>
               </div>
               <div class="form-group" style="display:flex; align-items:flex-end;">
                 <button type="button" id="btnInsertInsight" class="btn btn--secondary btn--sm" style="width:100%;">
-                  ✨ Chèn gợi ý phân tích vào Nhận xét
+                  ${window.VF.icon('spark')} Chèn gợi ý phân tích vào Nhận xét
                 </button>
               </div>
             </div>
@@ -295,7 +305,7 @@
         const insightBox = document.getElementById('rubricAutoInsightBox');
         insightBox.innerHTML = `
           <div class="flex-between mb-2">
-            <strong>Phân tích tự động theo từng kỹ năng viết (Mục 11)</strong>
+            <strong>Phân tích tự động theo từng kỹ năng viết</strong>
             <span class="badge ${latestInsight.total >= 8 ? 'badge--success' : latestInsight.total >= 5 ? 'badge--warning' : 'badge--danger'}">
               ${latestInsight.total >= 8 ? 'Mức Giỏi' : latestInsight.total >= 6.5 ? 'Mức Khá' : latestInsight.total >= 5 ? 'Mức Trung bình' : 'Cần viết lại'}
             </span>

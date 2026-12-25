@@ -50,12 +50,13 @@
 
     function buildActivityLogs() {
       const logs = [];
+      const userMap = new Map(cache.users.map((u) => [Number(u.id), u]));
       cache.users.forEach((u) => {
         logs.push({
           date: u.updatedAt || u.createdAt,
           type: 'Tài khoản',
           actor: u.name,
-          desc: `Tài khoản ${window.VF.ROLE_LABELS[u.role] || u.role} (${u.email}) — trạng thái ${u.status}`,
+          desc: `Tài khoản ${window.VF.ROLE_LABELS[u.role] || u.role} (${u.email}) — trạng thái ${window.VF.statusLabel(u.status)}`,
           status: u.status,
         });
       });
@@ -64,15 +65,16 @@
           date: w.updatedAt || w.createdAt,
           type: 'Tác phẩm',
           actor: w.author,
-          desc: `Tác phẩm "${w.title}" (Văn ${w.gradeLevel}) — ${w.status}`,
+          desc: `Tác phẩm "${w.title}" (Văn ${w.gradeLevel}) — ${window.VF.statusLabel(w.status)}`,
           status: w.status,
         });
       });
       cache.submissions.forEach((s) => {
+        const stu = userMap.get(Number(s.studentId));
         logs.push({
           date: s.updatedAt || s.createdAt,
           type: 'Bài viết',
-          actor: `Học sinh #${s.studentId}`,
+          actor: stu ? stu.name : `Học sinh #${s.studentId}`,
           desc: `Bài nộp đề #${s.taskId} (${s.wordCount || 0} từ${typeof s.score === 'number' ? ', điểm ' + s.score : ''})`,
           status: s.status,
         });

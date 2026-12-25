@@ -37,6 +37,8 @@
     let editingQuizId = null;
     let searchKeyword = '';
     let statusFilterVal = 'all';
+    let workPage = 1;
+    const WORKS_PER_PAGE = 12; // Phân trang 12 tác phẩm/trang (gọn trong khung 10–15 dòng)
 
     let cache = { works: [], genres: [], topics: [], nodes: [], characters: [], gallery: [], quizzes: [] };
 
@@ -87,16 +89,16 @@
       host.innerHTML = `
         <div class="tabs" role="tablist" aria-label="Phân mục quản lý học liệu">
           <button type="button" class="tab-btn ${activeTab === 'works' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'works'}" data-wm-tab="works">
-            📚 Tác phẩm (${cache.works.length})
+            ${window.VF.icon('book')} Tác phẩm (${cache.works.length})
           </button>
           <button type="button" class="tab-btn ${activeTab === 'map' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'map'}" data-wm-tab="map">
-            🗺️ Bản đồ SVG &amp; Nhân vật (${cache.nodes.filter((n) => n.status !== 'archived').length})
+            ${window.VF.icon('map')} Bản đồ SVG &amp; Nhân vật (${cache.nodes.filter((n) => n.status !== 'archived').length})
           </button>
           <button type="button" class="tab-btn ${activeTab === 'gallery' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'gallery'}" data-wm-tab="gallery">
-            🖼️ Tranh minh họa Gallery (${cache.gallery.filter((g) => g.status !== 'archived').length})
+            ${window.VF.icon('image')} Tranh minh họa Gallery (${cache.gallery.filter((g) => g.status !== 'archived').length})
           </button>
           <button type="button" class="tab-btn ${activeTab === 'quiz' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'quiz'}" data-wm-tab="quiz">
-            🎯 Ngân hàng Quiz (${cache.quizzes.filter((q) => q.status !== 'archived').length})
+            ${window.VF.icon('target')} Ngân hàng Quiz (${cache.quizzes.filter((q) => q.status !== 'archived').length})
           </button>
         </div>
         <div id="wmPanelBody"></div>
@@ -132,11 +134,18 @@
         return matchStatus && matchSearch;
       });
 
+      const totalFiltered = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalFiltered / WORKS_PER_PAGE));
+      if (workPage > totalPages) workPage = totalPages;
+      if (workPage < 1) workPage = 1;
+      const startIdx = (workPage - 1) * WORKS_PER_PAGE;
+      const pageRows = filtered.slice(startIdx, startIdx + WORKS_PER_PAGE);
+
       body.innerHTML = `
         <div class="split-7-5">
           <section class="card" aria-labelledby="wmWorksListTitle">
             <div class="card__header">
-              <h2 id="wmWorksListTitle" class="card__title">Danh mục Tác phẩm (${filtered.length})</h2>
+              <h2 id="wmWorksListTitle" class="card__title">Danh mục Tác phẩm (${totalFiltered})</h2>
               <button type="button" id="btnResetWorkForm" class="btn btn--primary btn--sm">+ Thêm tác phẩm mới</button>
             </div>
             <div class="filter-bar">
@@ -151,7 +160,7 @@
               </select>
             </div>
             ${
-              filtered.length
+              pageRows.length
                 ? `
               <div class="table-wrap">
                 <table class="data-table">
@@ -164,21 +173,21 @@
                     </tr>
                   </thead>
                   <tbody>
-                    ${filtered
+                    ${pageRows
                       .map(
                         (w) => `
                       <tr>
-                        <td>
+                        <td data-label="Tác phẩm">
                           <strong>${window.VF.escapeHtml(w.title)}</strong>
                           <div class="text-sm text-muted">${window.VF.escapeHtml(w.author)} · ${window.VF.escapeHtml(w.curriculumTrack || 'Đọc hiểu')}</div>
                         </td>
-                        <td>
+                        <td data-label="Khối / Thể loại">
                           <span class="badge badge--primary">Văn ${w.gradeLevel}</span>
                           <div class="text-sm text-muted mt-1">${window.VF.escapeHtml(genreMap.get(Number(w.genreId)) || '—')}</div>
                         </td>
-                        <td>${window.VF.statusBadge(w.status)}</td>
-                        <td>
-                          <div class="flex-gap">
+                        <td data-label="Trạng thái">${window.VF.statusBadge(w.status)}</td>
+                        <td data-label="Thao tác">
+                          <div class="table-actions">
                             <button type="button" class="btn btn--sm" data-edit-work="${w.id}">Sửa</button>
                             <button type="button" class="btn btn--sm" data-open-map="${w.id}">Bản đồ</button>
                             ${
@@ -194,6 +203,25 @@
                       .join('')}
                   </tbody>
                 </table>
+              </div>
+              <div class="table-pagination" role="navigation" aria-label="Phân trang danh mục tác phẩm">
+                <span class="text-sm text-muted">Hiển thị ${startIdx + 1}–${startIdx + pageRows.length} / ${totalFiltered} tác phẩm</span>
+                ${
+                  totalPages > 1
+                    ? `
+                  <div class="table-pagination__btns">
+                    <button type="button" class="btn btn--sm" data-work-page="${workPage - 1}" ${workPage <= 1 ? 'disabled' : ''}>‹ Trước</button>
+                    ${Array.from({ length: totalPages }, (_, i) => i + 1)
+                      .map(
+                        (p) =>
+                          `<button type="button" class="btn btn--sm ${p === workPage ? 'btn--primary' : ''}" data-work-page="${p}" ${p === workPage ? 'aria-current="page"' : ''}>${p}</button>`
+                      )
+                      .join('')}
+                    <button type="button" class="btn btn--sm" data-work-page="${workPage + 1}" ${workPage >= totalPages ? 'disabled' : ''}>Sau ›</button>
+                  </div>
+                `
+                    : ''
+                }
               </div>
             `
                 : '<p class="text-sm text-muted">Không tìm thấy tác phẩm nào khớp điều kiện lọc.</p>'
@@ -272,7 +300,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="wfContent">Nội dung văn bản đọc</label>
-                <textarea id="wfContent" name="content" class="form-control" style="min-height:110px;" required>${window.VF.escapeHtml(editing ? editing.content : '')}</textarea>
+                <textarea id="wfContent" name="content" class="form-control" style="min-height:110px;" required>${window.VF.escapeHtml(editing ? (!editing.isCustomContent && window.VANFLOW_FULL_TEXTS && window.VANFLOW_FULL_TEXTS[String(editing.id)] ? window.VANFLOW_FULL_TEXTS[String(editing.id)] : editing.content) : '')}</textarea>
               </div>
               <div class="flex-gap">
                 <button type="submit" class="btn btn--primary">${editing ? 'Lưu cập nhật tác phẩm' : 'Tạo tác phẩm mới'}</button>
@@ -284,12 +312,26 @@
       `;
 
       document.getElementById('wmSearchInput').addEventListener('input', (e) => {
+        const pos = e.target.selectionStart;
         searchKeyword = e.target.value;
+        workPage = 1;
         renderWorksTab(body);
+        const inp = document.getElementById('wmSearchInput');
+        if (inp) {
+          inp.focus();
+          if (typeof pos === 'number') inp.setSelectionRange(pos, pos);
+        }
       });
       document.getElementById('wmStatusFilter').addEventListener('change', (e) => {
         statusFilterVal = e.target.value;
+        workPage = 1;
         renderWorksTab(body);
+      });
+      body.querySelectorAll('[data-work-page]').forEach((b) => {
+        b.addEventListener('click', () => {
+          workPage = Number(b.dataset.workPage);
+          renderWorksTab(body);
+        });
       });
       document.getElementById('btnResetWorkForm').addEventListener('click', () => {
         editingWorkId = null;
@@ -349,6 +391,7 @@
             : editing ? editing.featuredQuote : null,
           summary: check.data.summary,
           content: check.data.content,
+          isCustomContent: true,
           theme: check.data.theme,
           featured: editing ? Boolean(editing.featured) : false,
           createdBy: user.id,
@@ -396,9 +439,9 @@
                 <div class="form-group">
                   <label class="form-label" for="nfType">Loại mắt xích</label>
                   <select id="nfType" name="type" class="form-control">
-                    <option value="character" ${editNode && editNode.type === 'character' ? 'selected' : ''}>👤 Nhân vật</option>
-                    <option value="event" ${!editNode || editNode.type === 'event' ? 'selected' : ''}>📜 Sự kiện</option>
-                    <option value="relation" ${editNode && editNode.type === 'relation' ? 'selected' : ''}>🔗 Mối liên hệ</option>
+                    <option value="character" ${editNode && editNode.type === 'character' ? 'selected' : ''}>Nhân vật</option>
+                    <option value="event" ${!editNode || editNode.type === 'event' ? 'selected' : ''}>Sự kiện</option>
+                    <option value="relation" ${editNode && editNode.type === 'relation' ? 'selected' : ''}>Mối liên hệ</option>
                   </select>
                 </div>
                 <div class="form-group">
@@ -461,7 +504,7 @@
                     <tr>
                       <td>${n.order || n.id}</td>
                       <td><strong>${window.VF.escapeHtml(n.label)}</strong></td>
-                      <td><span class="badge badge--neutral">${window.VF.escapeHtml(n.type)}</span></td>
+                      <td><span class="badge badge--neutral">${window.VF.escapeHtml(n.type === 'character' ? 'Nhân vật' : n.type === 'event' ? 'Sự kiện' : n.type === 'relation' ? 'Mối liên hệ' : n.type)}</span></td>
                       <td>(${n.x}, ${n.y})</td>
                       <td>
                         <div class="flex-gap">
@@ -667,7 +710,7 @@
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="gfImg">Chọn tệp minh họa SVG có sẵn</label>
+                <label class="form-label" for="gfImg">Chọn tệp minh họa có sẵn</label>
                 <select id="gfImg" name="image" class="form-control">
                   ${GALLERY_ART_OPTIONS.map((o) => `<option value="${o.path}">${window.VF.escapeHtml(o.label)}</option>`).join('')}
                 </select>
@@ -675,6 +718,10 @@
               <div class="form-group">
                 <label class="form-label" for="gfCap">Chú thích phân tích nghệ thuật</label>
                 <textarea id="gfCap" name="caption" class="form-control" style="min-height:80px;" required></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="gfCredit">Nguồn ảnh / Ghi công (tùy chọn)</label>
+                <input id="gfCredit" name="credit" class="form-control" type="text" placeholder="Để trống nếu chưa có nguồn xác thực">
               </div>
               <button type="submit" class="btn btn--primary btn--sm">+ Thêm vào bộ sưu tập</button>
             </form>
@@ -698,7 +745,8 @@
         ]);
         if (!check.valid) return;
 
-        await window.VF.api.create('galleryItems', {
+        const creditVal = form.elements.credit ? form.elements.credit.value.trim() : '';
+        const newGalleryRecord = {
           workId: Number(work.id),
           title: check.data.title,
           category: form.elements.category.value,
@@ -706,7 +754,9 @@
           caption: check.data.caption,
           order: items.length + 1,
           status: 'active',
-        });
+        };
+        if (creditVal) newGalleryRecord.credit = creditVal;
+        await window.VF.api.create('galleryItems', newGalleryRecord);
         window.VF.toast('Đã bổ sung tranh minh họa mới!', 'success');
         await loadAll();
       });

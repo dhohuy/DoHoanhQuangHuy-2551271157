@@ -12,6 +12,109 @@
   const READING_FONT_KEY = 'vanflow_reading_font_mode';
   const REPO_URL = 'https://github.com/dhohuy/DoHoanhQuangHuy-2551271157';
 
+  /* 0. BỘ BIỂU TƯỢNG SVG NỘI TUYẾN ĐỒNG BỘ (THAY THẾ EMOJI TRÊN TOÀN HỆ THỐNG) */
+  const SVG_ICONS = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    close: '<path d="M18 6 6 18M6 6l12 12"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    zoom: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    'eye-off': '<path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-3.2 4.3M6.6 6.6A17.3 17.3 0 0 0 2 12s3.5 8 10 8a10.4 10.4 0 0 0 5.4-1.5"/><path d="m2 2 20 20"/>',
+    chart: '<path d="M4 19h16M7 16v-5M12 16V8M17 16v-8"/>',
+    map: '<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6Z"/><path d="M9 4v14M15 6v14"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2a5 5 0 0 1 4 4.8"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/>',
+    puzzle: '<path d="M19.4 12.6a2 2 0 1 0 0-3.2V6a1 1 0 0 0-1-1h-3.4a2 2 0 1 0-3.2 0H8a1 1 0 0 0-1 1v3.4a2 2 0 1 1 0 3.2V16a1 1 0 0 0 1 1h3.4a2 2 0 1 0 3.2 0H18a1 1 0 0 0 1-1v-3.4Z"/>',
+    award: '<circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/>',
+    building: '<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+    tag: '<path d="m20.6 13.4-7.2 7.2a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a1.1 1.1 0 0 1 0 .8Z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3 6.3-2.1Z"/>',
+    scroll: '<path d="M8 21h10a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Z"/><path d="M10 8h6M10 12h6M10 16h4"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1L13 19.1"/>',
+    spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/>',
+    flame: '<path d="M12 3s5 4.2 5 9a5 5 0 1 1-10 0c0-2.3 1.1-4.3 2.3-5.8.2 1.7 1.2 2.8 2.2 3.3-.2-2.4.5-4.7.5-6.5Z"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.3 1 2.1h5c0-.8.3-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+    bookmark: '<path d="M6 4h12v17l-6-4-6 4V4Z"/>',
+    gem: '<path d="M6 4h12l4 5-10 11L2 9l4-5Z"/><path d="M2 9h20M12 20 8 9l4-5 4 5-4 11Z"/>',
+    shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+    scale: '<path d="M12 3v18M5 7h14M6 7l-3 6h6l-3-6ZM18 7l-3 6h6l-3-6ZM8 21h8"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',
+    'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    'grip': '<path d="M5 9h14M5 15h14"/>',
+    'refresh': '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  };
+
+  function icon(name, extraClass = '') {
+    const body = SVG_ICONS[name] || SVG_ICONS.scroll;
+    const cls = extraClass ? `vf-icon ${extraClass}` : 'vf-icon';
+    return `<svg class="${cls}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  }
+
+  /* 0B. BÌA SÁCH CSS/SVG MẪU 2 (PHỐI SẮC BẮC ÂU NORD) CHO TOÀN BỘ 50 TÁC PHẨM */
+  const COVER_TONES = {
+    1: { tone: '#356396', motif: '<circle cx="276" cy="44" r="28" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.4"/><path d="M236 172 Q276 146 316 172" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.6"/>' },
+    2: { tone: '#2D7F85', motif: '<path d="M180 170 Q235 120 315 152" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="2"/><path d="M195 184 Q248 142 320 168" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="1.4"/>' },
+    3: { tone: '#4C566A', motif: '<path d="M232 24 H298 V78 H232 Z" fill="none" stroke="currentColor" stroke-opacity="0.15" stroke-width="1.4"/><path d="M244 36 H286 V66 H244 Z" fill="none" stroke="currentColor" stroke-opacity="0.11" stroke-width="1.2"/>' },
+    4: { tone: '#9C4F3E', motif: '<path d="M220 14 H306 V186 H220" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.2"/><circle cx="282" cy="40" r="22" fill="none" stroke="currentColor" stroke-opacity="0.15" stroke-width="1.2"/>' },
+    5: { tone: '#3E6B58', motif: '<path d="M244 168 Q272 130 300 168" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.6"/><circle cx="272" cy="42" r="18" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.2"/>' },
+    6: { tone: '#516585', motif: '<path d="M210 34 Q256 14 304 34 M210 170 Q256 150 304 170" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.5"/>' },
+  };
+
+  function formatCoverVolume(work) {
+    const raw = String((work && work.textbookVolume) || '').trim();
+    if (raw) {
+      return raw.replace(/^SGK Ngữ văn\s*/i, 'Văn ').replace(/\s*—\s*/g, ' · ');
+    }
+    return work && work.gradeLevel ? `Văn ${work.gradeLevel}` : 'Ngữ văn THPT';
+  }
+
+  /**
+   * Dựng bìa sách CSS/SVG thống nhất (Mẫu 2: Bìa gáy vải hai tông & đai giấy ngà).
+   * Hiển thị rõ: tên tác phẩm, tác giả, thể loại, tập SGK — không phụ thuộc ảnh chụp ngoài.
+   */
+  function renderBookCover(work, genreName = 'Ngữ văn THPT', options = {}) {
+    const w = work || {};
+    const genreId = Number(w.genreId) || 1;
+    const preset = COVER_TONES[genreId] || COVER_TONES[1];
+    const volShort = formatCoverVolume(w);
+    const volFull = w.textbookVolume ? String(w.textbookVolume).replace(/\s*—\s*Tập\s*\d+/i, '') : `SGK Ngữ văn ${w.gradeLevel || 'THPT'}`;
+    const sizeCls = options.size ? ` vf-cover--${options.size}` : '';
+    const extraCls = options.className ? ` ${options.className}` : '';
+    const ariaLabel = `Bìa sách ${w.title || 'Tác phẩm'} — ${w.author || ''} (${genreName}, ${volShort})`;
+
+    return `
+      <div class="vf-cover${sizeCls}${extraCls}" style="--cover-tone:${preset.tone};" role="img" aria-label="${escapeHtml(ariaLabel)}">
+        <svg class="vf-cover__motif" viewBox="0 0 320 200" aria-hidden="true">${preset.motif}</svg>
+        <div class="vf-cover__top">
+          <span class="vf-cover__genre">${escapeHtml(genreName)}</span>
+          <span class="vf-cover__vol">${escapeHtml(volShort)}</span>
+        </div>
+        <div class="vf-cover__band">
+          <div class="vf-cover__title">${escapeHtml(w.title || 'Tác phẩm Ngữ văn')}</div>
+          <div class="vf-cover__author">${escapeHtml(w.author || 'Tác giả dân gian')}</div>
+        </div>
+        <div class="vf-cover__foot">
+          <span>Tủ sách VănFlow</span>
+          <span>${escapeHtml(volFull)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderBrandMarkHtml() {
+    return `<img class="brand-logo__seal" src="${asset('assets/icons/heritage/vanflow-seal.svg?v=2.13')}?v=2.7" alt="" aria-hidden="true" width="34" height="34">`;
+  }
+
   /* 1. XỬ LÝ ĐƯỜNG DẪN TRANG & TÀI NGUYÊN TĨNH */
   function isInsidePagesDir() {
     return window.location.pathname.replace(/\\/g, '/').includes('/pages/');
@@ -75,6 +178,11 @@
     disabled:  { label: 'Vô hiệu hóa',       cls: 'badge--neutral' },
   };
 
+  function statusLabel(status) {
+    const cfg = STATUS_CONFIG[status];
+    return cfg ? cfg.label : (status || 'Không rõ');
+  }
+
   function statusBadge(status) {
     const cfg = STATUS_CONFIG[status] || { label: status || 'Không rõ', cls: 'badge--neutral' };
     return `<span class="badge ${cfg.cls}">${escapeHtml(cfg.label)}</span>`;
@@ -104,7 +212,10 @@
   function syncThemeButtons() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-      btn.textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
+      const label = btn.dataset.themeLabelDark
+        ? (isDark ? btn.dataset.themeLabelLight : btn.dataset.themeLabelDark)
+        : (isDark ? 'Sáng' : 'Tối');
+      btn.innerHTML = `${icon(isDark ? 'sun' : 'moon')} <span>${escapeHtml(label)}</span>`;
       btn.setAttribute('aria-pressed', String(isDark));
     });
   }
@@ -154,17 +265,55 @@
     const next = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('is-reading-zen');
     document.body.classList.toggle('is-reading-zen', next);
     document.querySelectorAll('[data-zen-toggle]').forEach((btn) => {
-      btn.textContent = next ? '✕ Thoát tập trung (Esc)' : '📖 Tập trung đọc (Zen)';
+      btn.innerHTML = next
+        ? `${icon('close')} <span>Thoát tập trung (Esc)</span>`
+        : `${icon('book')} <span>Tập trung đọc (Zen)</span>`;
       btn.setAttribute('aria-pressed', String(next));
     });
     return next;
   }
 
-  // Cho phép nhấn phím Esc để thoát nhanh Chế độ Tập trung đọc
+  // Cho phép nhấn phím Esc để thoát nhanh Chế độ Tập trung đọc hoặc ngăn kéo di động
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.body.classList.contains('is-reading-zen')) {
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('is-reading-zen')) {
       toggleZenMode(false);
     }
+    const guestDrawer = document.getElementById('vfGuestDrawer');
+    if (guestDrawer && guestDrawer.classList.contains('is-open')) {
+      closeGuestDrawer();
+      const menuBtn = document.getElementById('vfGuestMenuBtn');
+      if (menuBtn) menuBtn.focus();
+    }
+    const sidebar = document.getElementById('appSidebar');
+    if (sidebar && sidebar.classList.contains('is-open')) {
+      sidebar.classList.remove('is-open');
+      const mobileBtn = document.getElementById('vfMobileMenuBtn');
+      if (mobileBtn) {
+        mobileBtn.setAttribute('aria-expanded', 'false');
+        mobileBtn.focus();
+      }
+      const sbBackdrop = document.getElementById('vfSidebarBackdrop');
+      if (sbBackdrop) sbBackdrop.remove();
+    }
+  });
+
+  // Ẩn nhẹ nút nổi góc dưới khi đang nhập liệu trên màn hình nhỏ để không che phím gửi
+  document.addEventListener('focusin', (e) => {
+    if (e.target && e.target.matches('input, textarea, select') && !e.target.closest('.vf-chat-panel')) {
+      document.body.classList.add('vf-input-focused');
+    }
+  });
+  document.addEventListener('focusout', () => {
+    window.setTimeout(() => {
+      const active = document.activeElement;
+      const inField =
+        active &&
+        active.matches &&
+        active.matches('input, textarea, select') &&
+        !active.closest('.vf-chat-panel');
+      if (!inField) document.body.classList.remove('vf-input-focused');
+    }, 60);
   });
 
   /** Gắn thanh công cụ Chế độ Tập trung đọc (A- / A / A+ · Phông · Tối/Sáng · Zen) */
@@ -186,11 +335,11 @@
           </button>
         </div>
         <div class="reading-toolbar__group">
-          <button type="button" class="btn btn--sm" data-theme-toggle="1" aria-pressed="${isDark}">
-            ${isDark ? '☀️ Giấy sáng' : '🌙 Đọc đêm'}
+          <button type="button" class="btn btn--sm" data-theme-toggle="1" data-theme-label-light="Giấy sáng" data-theme-label-dark="Đọc đêm" aria-pressed="${isDark}">
+            ${icon(isDark ? 'sun' : 'moon')} <span>${isDark ? 'Giấy sáng' : 'Đọc đêm'}</span>
           </button>
           <button type="button" class="btn btn--primary btn--sm" data-zen-toggle="1" aria-pressed="${isZen}">
-            ${isZen ? '✕ Thoát tập trung (Esc)' : '📖 Tập trung đọc (Zen)'}
+            ${isZen ? `${icon('close')} <span>Thoát tập trung (Esc)</span>` : `${icon('book')} <span>Tập trung đọc (Zen)</span>`}
           </button>
         </div>
       </div>
@@ -251,10 +400,11 @@
       dlg.innerHTML = `
         <div class="flex-between mb-2">
           <h2 id="vfLightboxTitle" class="card__title">Minh họa tác phẩm</h2>
-          <button type="button" class="btn btn--sm" data-close-lb="1" aria-label="Đóng xem ảnh">✕ Đóng</button>
+          <button type="button" class="btn btn--sm" data-close-lb="1" aria-label="Đóng xem ảnh">${icon('close')} <span>Đóng</span></button>
         </div>
         <img id="vfLightboxImg" src="" alt="" style="width:100%; height:auto; border-radius:var(--radius-sm); border:1px solid var(--border-color); display:block;">
         <p id="vfLightboxCaption" class="text-sm text-muted mt-2" style="margin-bottom:0;"></p>
+        <p id="vfLightboxCredit" class="gallery-card__credit mt-1" hidden></p>
       `;
       dlg.addEventListener('click', (e) => {
         if (e.target === dlg || e.target.closest('[data-close-lb]')) dlg.close();
@@ -271,24 +421,36 @@
       return;
     }
 
+    const countCls = items.length === 1
+      ? ' gallery-grid--count-1'
+      : items.length === 2
+        ? ' gallery-grid--count-2'
+        : '';
+
     containerEl.innerHTML = `
-      <div class="gallery-grid">
+      ${items.length > 1 ? '<p class="gallery-swipe-hint text-sm text-muted">Vuốt ngang để xem thêm minh họa →</p>' : ''}
+      <div class="gallery-grid${countCls}">
         ${items
           .map(
-            (g, idx) => `
-          <article class="gallery-card vf-reveal" style="--stagger-index:${idx}">
+            (g, idx) => {
+              const creditText = String(g.credit || '').trim();
+              return `
+          <article class="gallery-card">
             <div class="gallery-card__media">
               <img src="${asset(g.image)}" alt="${escapeHtml(g.title)}" loading="lazy">
             </div>
             <div class="gallery-card__body">
-              <div class="flex-between">
-                <span class="badge badge--primary">${escapeHtml(g.category || 'Minh họa')}</span>
-                <button type="button" class="btn btn--sm" data-open-lb="${idx}">🔍 Phóng to</button>
-              </div>
+              <span class="gallery-card__cat text-sm">${escapeHtml(g.category || 'Minh họa')}</span>
               <h3 class="card__title" style="font-size:1rem;">${escapeHtml(g.title)}</h3>
-              <p class="text-sm text-muted" style="margin:0;">${escapeHtml(g.caption || '')}</p>
+              <p class="gallery-card__caption text-sm text-muted">${escapeHtml(g.caption || '')}</p>
+              ${creditText ? `<p class="gallery-card__credit">Nguồn ảnh: ${escapeHtml(creditText)}</p>` : ''}
+              <div class="gallery-card__footer">
+                <span class="text-sm text-muted">Minh họa tác phẩm</span>
+                <button type="button" class="btn btn--sm" data-open-lb="${idx}">${icon('zoom')} <span>Phóng to</span></button>
+              </div>
             </div>
-          </article>`
+          </article>`;
+            }
           )
           .join('')}
       </div>
@@ -304,6 +466,12 @@
         img.src = asset(item.image);
         img.alt = item.title;
         document.getElementById('vfLightboxCaption').textContent = item.caption || '';
+        const creditEl = document.getElementById('vfLightboxCredit');
+        if (creditEl) {
+          const creditText = String(item.credit || '').trim();
+          creditEl.textContent = creditText ? `Nguồn ảnh: ${creditText}` : '';
+          creditEl.hidden = !creditText;
+        }
         if (typeof dlg.showModal === 'function') dlg.showModal();
       });
     });
@@ -312,64 +480,172 @@
   /* 6. KHUNG BỐ CỤC CHUNG: GUEST HEADER (CÓ MENU VĂN 10/11/12 & CHUYÊN ĐỀ) + ROLE SIDEBAR */
   const NAV_BY_ROLE = {
     student: [
-      { key: 'student-dashboard', label: '📊 Tiến độ học tập', file: 'student-dashboard.html' },
-      { key: 'student-work-view', label: '🗺️ Đọc hiểu & Bản đồ SVG', file: 'student-work-view.html' },
-      { key: 'student-outline',   label: '🌿 Lập dàn ý theo bước', file: 'student-outline.html' },
-      { key: 'student-writing',   label: '✍️ Nghị luận & Nộp bài', file: 'student-writing.html' },
-      { key: 'student-quiz',      label: '🎯 Quiz ôn tập nhanh', file: 'student-quiz.html' },
-      { key: 'profile',           label: '👤 Hồ sơ cá nhân', file: 'profile.html' },
+      { key: 'student-dashboard', icon: 'chart',  label: 'Tiến độ học tập',       file: 'student-dashboard.html' },
+      { key: 'student-work-view', icon: 'map',    label: 'Đọc hiểu & Bản đồ SVG', file: 'student-work-view.html' },
+      { key: 'student-outline',   icon: 'list',   label: 'Lập dàn ý theo bước',   file: 'student-outline.html' },
+      { key: 'student-writing',   icon: 'pen',    label: 'Nghị luận & Nộp bài',   file: 'student-writing.html' },
+      { key: 'student-quiz',      icon: 'target', label: 'Quiz ôn tập nhanh',     file: 'student-quiz.html' },
+      { key: 'profile',           icon: 'user',   label: 'Hồ sơ cá nhân',         file: 'profile.html' },
     ],
     teacher: [
-      { key: 'teacher-dashboard',     label: '📋 Tổng quan lớp học', file: 'teacher-dashboard.html' },
-      { key: 'teacher-work-manage',   label: '📚 Tác phẩm, Bản đồ & Gallery', file: 'teacher-work-manage.html' },
-      { key: 'teacher-outline-build', label: '🧩 Khung dàn ý gợi ý', file: 'teacher-outline-build.html' },
-      { key: 'teacher-assignment',    label: '📝 Giao & theo dõi bài viết', file: 'teacher-assignment.html' },
-      { key: 'teacher-grading',       label: '🏅 Chấm bài theo tiêu chí', file: 'teacher-grading.html' },
-      { key: 'profile',               label: '👤 Hồ sơ cá nhân', file: 'profile.html' },
+      { key: 'teacher-dashboard',     icon: 'chart',  label: 'Tổng quan lớp học',            file: 'teacher-dashboard.html' },
+      { key: 'teacher-work-manage',   icon: 'book',   label: 'Tác phẩm, Bản đồ & Gallery',   file: 'teacher-work-manage.html' },
+      { key: 'teacher-outline-build', icon: 'puzzle', label: 'Khung dàn ý gợi ý',            file: 'teacher-outline-build.html' },
+      { key: 'teacher-assignment',    icon: 'pen',    label: 'Giao & theo dõi bài viết',     file: 'teacher-assignment.html' },
+      { key: 'teacher-grading',       icon: 'award',  label: 'Chấm bài theo tiêu chí',       file: 'teacher-grading.html' },
+      { key: 'profile',               icon: 'user',   label: 'Hồ sơ cá nhân',                file: 'profile.html' },
     ],
     admin: [
-      { key: 'admin-dashboard',       label: '🏛️ Quản trị hệ thống', file: 'admin-dashboard.html' },
-      { key: 'admin-user-management', label: '👥 Quản lý tài khoản & Duyệt GV', file: 'admin-user-management.html' },
-      { key: 'admin-config',          label: '⚙️ Cấu hình, Thể loại & Chủ đề', file: 'admin-config.html' },
-      { key: 'profile',               label: '👤 Hồ sơ cá nhân', file: 'profile.html' },
+      { key: 'admin-dashboard',       icon: 'building', label: 'Quản trị hệ thống',              file: 'admin-dashboard.html' },
+      { key: 'admin-user-management', icon: 'users',    label: 'Quản lý tài khoản & Duyệt GV',   file: 'admin-user-management.html' },
+      { key: 'admin-config',          icon: 'settings', label: 'Cấu hình, Thể loại & Chủ đề',    file: 'admin-config.html' },
+      { key: 'profile',               icon: 'user',     label: 'Hồ sơ cá nhân',                  file: 'profile.html' },
     ],
   };
 
-  function buildUtilityControlsHtml() {
+  /** Dựng hộp thoại "Công cụ demo" dùng chung trên mọi trang (giữ nguyên ID các điều khiển) */
+  function ensureDemoPanel() {
     const user = window.VanFlowAuth.getCurrentUser();
     const curRole = user ? user.role : 'guest';
     const demoState = window.VanFlowAPI ? window.VanFlowAPI.getDemoState() : 'normal';
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const modeLabel = window.VanFlowAPI ? window.VanFlowAPI.getModeLabel() : 'LocalStorage';
 
+    let dlg = document.getElementById('vfDemoPanel');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'vfDemoPanel';
+      dlg.className = 'vf-modal vf-demo-panel';
+      dlg.setAttribute('aria-labelledby', 'vfDemoPanelTitle');
+      dlg.innerHTML = `
+        <div class="vf-demo-panel__head">
+          <div>
+            <h2 id="vfDemoPanelTitle" class="card__title" style="margin:0;">Công cụ demo</h2>
+            <p class="text-sm text-muted" style="margin:2px 0 0;">Chuyển vai trò, giả lập trạng thái dữ liệu và khôi phục mẫu kiểm thử.</p>
+          </div>
+          <button type="button" class="btn btn--sm" data-close-demo="1" aria-label="Đóng bảng Công cụ demo">${icon('close')} <span>Đóng</span></button>
+        </div>
+
+        <div class="vf-demo-panel__body">
+          <div class="form-group">
+            <label class="form-label" for="vfQuickRole">Chuyển nhanh vai trò kiểm thử</label>
+            <select id="vfQuickRole" class="form-control" title="Chuyển nhanh vai trò kiểm thử">
+              <option value="guest">Vai trò: Khách</option>
+              <option value="student">Demo: Học sinh (12A1)</option>
+              <option value="teacher">Demo: Giáo viên</option>
+              <option value="admin">Demo: Quản trị viên</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="vfDemoState">Giả lập trạng thái dữ liệu</label>
+            <select id="vfDemoState" class="form-control" title="Kiểm thử trạng thái Bình thường / Rỗng / Lỗi">
+              <option value="normal">Bình thường</option>
+              <option value="empty">Giả lập: Rỗng</option>
+              <option value="error">Giả lập: Lỗi</option>
+            </select>
+          </div>
+
+          <div class="vf-demo-panel__reset">
+            <div class="flex-between" style="gap:8px;">
+              <span class="text-sm text-muted">Đưa toàn bộ dữ liệu mẫu về mặc định ban đầu</span>
+              <button type="button" id="vfResetDbBtn" class="btn btn--sm" title="Khôi phục dữ liệu mẫu ban đầu">${icon('refresh')} <span>Khôi phục dữ liệu</span></button>
+            </div>
+            <div id="vfResetConfirmBox" class="vf-reset-confirm" role="alert" hidden>
+              <p class="text-sm" style="margin:0 0 10px;">
+                <strong>Xác nhận khôi phục?</strong> Toàn bộ dàn ý, bài viết, điểm chấm và kết quả Quiz đã tạo trên trình duyệt sẽ bị xóa về dữ liệu mẫu ban đầu.
+              </p>
+              <div class="flex-gap">
+                <button type="button" id="vfResetConfirmYes" class="btn btn--danger btn--sm">Xác nhận khôi phục</button>
+                <button type="button" id="vfResetConfirmCancel" class="btn btn--sm">Hủy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="vf-demo-panel__source">
+            <span>Nguồn dữ liệu hiện tại:</span>
+            <code id="vfDemoSourceCode"></code>
+          </div>
+        </div>
+      `;
+
+      dlg.addEventListener('click', (e) => {
+        if (e.target === dlg || e.target.closest('[data-close-demo]')) {
+          closeDemoPanel();
+        }
+      });
+      dlg.addEventListener('close', () => {
+        const box = document.getElementById('vfResetConfirmBox');
+        if (box) box.hidden = true;
+      });
+      document.body.appendChild(dlg);
+    }
+
+    // Đồng bộ lại trạng thái hiện tại mà không ghi đè DOM/sự kiện đã gắn
+    const roleSel = document.getElementById('vfQuickRole');
+    const stateSel = document.getElementById('vfDemoState');
+    const sourceEl = document.getElementById('vfDemoSourceCode');
+    if (roleSel) roleSel.value = curRole;
+    if (stateSel) stateSel.value = demoState;
+    if (sourceEl) sourceEl.textContent = modeLabel;
+
+    return dlg;
+  }
+
+  function openDemoPanel() {
+    const dlg = ensureDemoPanel();
+    const confirmBox = document.getElementById('vfResetConfirmBox');
+    if (confirmBox) confirmBox.hidden = true;
+    if (typeof dlg.showModal === 'function') {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute('open', '');
+    }
+  }
+
+  function closeDemoPanel() {
+    const dlg = document.getElementById('vfDemoPanel');
+    if (!dlg) return;
+    const confirmBox = document.getElementById('vfResetConfirmBox');
+    if (confirmBox) confirmBox.hidden = true;
+    if (typeof dlg.close === 'function' && dlg.open) {
+      dlg.close();
+    } else {
+      dlg.removeAttribute('open');
+    }
+  }
+
+  function buildDemoTriggerHtml(extraClass = '') {
+    const demoState = window.VanFlowAPI ? window.VanFlowAPI.getDemoState() : 'normal';
+    const hasAlert = demoState !== 'normal';
+    const cls = ['btn btn--sm vf-demo-trigger', extraClass].filter(Boolean).join(' ');
     return `
-      <div class="toolbar-utilities">
-        <label class="sr-only" for="vfQuickRole">Chuyển nhanh vai trò demo</label>
-        <select id="vfQuickRole" class="util-select" title="Chuyển nhanh vai trò kiểm thử">
-          <option value="guest" ${curRole === 'guest' ? 'selected' : ''}>Vai trò: Khách</option>
-          <option value="student" ${curRole === 'student' ? 'selected' : ''}>Demo: Học sinh (12A1)</option>
-          <option value="teacher" ${curRole === 'teacher' ? 'selected' : ''}>Demo: Giáo viên</option>
-          <option value="admin" ${curRole === 'admin' ? 'selected' : ''}>Demo: Quản trị viên</option>
-        </select>
-        <label class="sr-only" for="vfDemoState">Giả lập trạng thái API</label>
-        <select id="vfDemoState" class="util-select" title="Kiểm thử trạng thái Bình thường / Rỗng / Lỗi">
-          <option value="normal" ${demoState === 'normal' ? 'selected' : ''}>API: Bình thường</option>
-          <option value="empty" ${demoState === 'empty' ? 'selected' : ''}>Giả lập: Rỗng</option>
-          <option value="error" ${demoState === 'error' ? 'selected' : ''}>Giả lập: Lỗi</option>
-        </select>
-        <button type="button" id="vfResetDbBtn" class="btn btn--sm" title="Khôi phục dữ liệu mẫu db.json">↺ Reset</button>
-        <button type="button" class="btn btn--sm" data-theme-toggle="1" aria-pressed="${isDark}">
-          ${isDark ? '☀️ Sáng' : '🌙 Tối'}
-        </button>
-      </div>
+      <button type="button" class="${cls}" data-open-demo-panel="1" aria-haspopup="dialog" aria-controls="vfDemoPanel">
+        <span>Công cụ demo</span>${hasAlert ? '<span class="vf-demo-dot" aria-label="Đang bật chế độ giả lập"></span>' : ''}
+      </button>
+    `;
+  }
+
+  function buildThemeToggleHtml() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return `
+      <button type="button" class="btn btn--sm vf-theme-btn" data-theme-toggle="1" aria-pressed="${isDark}">
+        ${icon(isDark ? 'sun' : 'moon')} <span>${isDark ? 'Sáng' : 'Tối'}</span>
+      </button>
     `;
   }
 
   function bindUtilityEvents() {
+    ensureDemoPanel();
+
     const roleSel = document.getElementById('vfQuickRole');
-    if (roleSel) roleSel.addEventListener('change', (e) => window.VanFlowAuth.quickSwitchRole(e.target.value));
+    if (roleSel && !roleSel.dataset.vfBound) {
+      roleSel.dataset.vfBound = '1';
+      roleSel.addEventListener('change', (e) => window.VanFlowAuth.quickSwitchRole(e.target.value));
+    }
 
     const stateSel = document.getElementById('vfDemoState');
-    if (stateSel) {
+    if (stateSel && !stateSel.dataset.vfBound) {
+      stateSel.dataset.vfBound = '1';
       stateSel.addEventListener('change', (e) => {
         window.VanFlowAPI.setDemoState(e.target.value);
         window.location.reload();
@@ -377,40 +653,139 @@
     }
 
     const resetBtn = document.getElementById('vfResetDbBtn');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', async () => {
+    const confirmBox = document.getElementById('vfResetConfirmBox');
+    const confirmYes = document.getElementById('vfResetConfirmYes');
+    const confirmCancel = document.getElementById('vfResetConfirmCancel');
+
+    if (resetBtn && !resetBtn.dataset.vfBound) {
+      resetBtn.dataset.vfBound = '1';
+      resetBtn.addEventListener('click', () => {
+        if (!confirmBox) return;
+        confirmBox.hidden = false;
+        if (confirmCancel) confirmCancel.focus();
+      });
+    }
+
+    if (confirmCancel && !confirmCancel.dataset.vfBound) {
+      confirmCancel.dataset.vfBound = '1';
+      confirmCancel.addEventListener('click', () => {
+        if (confirmBox) confirmBox.hidden = true;
+        if (resetBtn) resetBtn.focus();
+      });
+    }
+
+    if (confirmYes && !confirmYes.dataset.vfBound) {
+      confirmYes.dataset.vfBound = '1';
+      confirmYes.addEventListener('click', async () => {
+        confirmYes.disabled = true;
         await window.VanFlowAPI.resetDatabase();
-        toast('Đã khôi phục toàn bộ dữ liệu gốc từ db.json!', 'success');
+        closeDemoPanel();
+        toast('Đã khôi phục toàn bộ dữ liệu mẫu ban đầu!', 'success');
         setTimeout(() => window.location.reload(), 400);
       });
     }
 
+    document.querySelectorAll('[data-open-demo-panel]').forEach((btn) => {
+      if (btn.dataset.vfBound) return;
+      btn.dataset.vfBound = '1';
+      btn.addEventListener('click', () => {
+        // Đóng ngăn kéo menu di động trước khi mở hộp thoại Công cụ demo
+        closeGuestDrawer();
+        const sidebar = document.getElementById('appSidebar');
+        if (sidebar && sidebar.classList.contains('is-open')) {
+          sidebar.classList.remove('is-open');
+          const sbBackdrop = document.getElementById('vfSidebarBackdrop');
+          if (sbBackdrop) sbBackdrop.remove();
+        }
+        openDemoPanel();
+      });
+    });
+
     document.querySelectorAll('header [data-theme-toggle], .topbar [data-theme-toggle]').forEach((btn) => {
+      if (btn.dataset.vfBound) return;
+      btn.dataset.vfBound = '1';
       btn.addEventListener('click', toggleTheme);
     });
+  }
+
+  function closeGuestDrawer() {
+    const drawer = document.getElementById('vfGuestDrawer');
+    const menuBtn = document.getElementById('vfGuestMenuBtn');
+    const backdrop = document.getElementById('vfGuestBackdrop');
+    if (drawer) {
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+    if (backdrop) backdrop.remove();
+  }
+
+  function openGuestDrawer() {
+    const drawer = document.getElementById('vfGuestDrawer');
+    const menuBtn = document.getElementById('vfGuestMenuBtn');
+    if (!drawer) return;
+    drawer.classList.add('is-open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
+
+    let backdrop = document.getElementById('vfGuestBackdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'vfGuestBackdrop';
+      backdrop.className = 'sidebar-backdrop';
+      backdrop.addEventListener('click', closeGuestDrawer);
+      document.body.appendChild(backdrop);
+    }
+    const closeBtn = drawer.querySelector('[data-close-guest-drawer]');
+    if (closeBtn) closeBtn.focus();
   }
 
   function buildFooterInnerHtml() {
     return `
       <span>
-        <strong>VănFlow</strong> — Ngữ văn THPT (CSE122) · Tác giả: <strong>DoHoanhQuangHuy (2551271157)</strong> ·
+        <strong>VănFlow</strong> — Ngữ văn THPT (CSE122) · Tác giả: <strong>Đỗ Hoành Quang Huy (2551271157)</strong> ·
         <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
       </span>
-      <span>Nguồn dữ liệu: <code>${escapeHtml(window.VanFlowAPI.getModeLabel())}</code></span>
     `;
   }
 
-  /** Dựng Header Khách có thanh phân luồng Văn 10/11/12 & Chuyên đề */
+  /** Dựng Header Khách gọn <=72px trên di động kèm dải phân luồng cuộn ngang 1 hàng */
   async function initGuestLayout(activeKey, options = {}) {
     applySavedTheme();
     applyReadingPrefs();
     await window.VanFlowAPI.init();
 
     const user = window.VanFlowAuth.getCurrentUser();
+    const demoState = window.VanFlowAPI ? window.VanFlowAPI.getDemoState() : 'normal';
+    const hasDemoAlert = demoState !== 'normal';
     const headerHost = document.getElementById('guestHeader');
     const params = new URLSearchParams(window.location.search);
     const curGrade = options.activeGrade || params.get('grade') || '';
     const curTrack = options.activeTrack || params.get('track') || '';
+
+    const desktopNavLinks = `
+      <a href="${url('index.html')}" class="${activeKey === 'index' ? 'is-active' : ''}">Trang chủ</a>
+      <a href="${url('visitor-preview.html')}" class="${activeKey === 'visitor-preview' ? 'is-active' : ''}">Đọc thử &amp; Bản đồ mẫu</a>
+      ${
+        user
+          ? `<a href="${url(window.VanFlowAuth.ROLE_HOME[user.role])}" class="btn btn--primary btn--sm">Vào trang ${escapeHtml(user.name)}</a>`
+          : `<a href="${url('register.html')}" class="${activeKey === 'register' ? 'is-active' : ''}">Đăng ký</a>
+             <a href="${url('login.html')}" class="btn btn--primary btn--sm">Đăng nhập</a>`
+      }
+    `;
+
+    const drawerNavLinks = `
+      <a href="${url('index.html')}" class="guest-drawer__link ${activeKey === 'index' ? 'is-active' : ''}">Trang chủ</a>
+      <a href="${url('visitor-preview.html')}" class="guest-drawer__link ${activeKey === 'visitor-preview' ? 'is-active' : ''}">Đọc thử &amp; Bản đồ mẫu</a>
+      <div class="guest-drawer__auth">
+        ${
+          user
+            ? `<a href="${url(window.VanFlowAuth.ROLE_HOME[user.role])}" class="btn btn--primary" style="width:100%;">Vào trang ${escapeHtml(user.name)}</a>`
+            : `<a href="${url('login.html')}" class="btn btn--primary" style="width:100%;">Đăng nhập</a>
+               <a href="${url('register.html')}" class="btn" style="width:100%;">Đăng ký tài khoản</a>`
+        }
+      </div>
+    `;
 
     if (headerHost) {
       headerHost.innerHTML = `
@@ -418,42 +793,81 @@
         <header class="guest-header">
           <div class="guest-header__inner">
             <a class="brand-logo" href="${url('index.html')}">
-              <span class="brand-logo__mark" aria-hidden="true">V</span>
+              ${renderBrandMarkHtml()}
               <span>VănFlow<span class="brand-logo__sub">Ôn thi Ngữ văn THPT</span></span>
             </a>
 
             <nav class="guest-nav" aria-label="Điều hướng chính">
-              <a href="${url('index.html')}" class="${activeKey === 'index' ? 'is-active' : ''}">Trang chủ</a>
-              <a href="${url('visitor-preview.html')}" class="${activeKey === 'visitor-preview' ? 'is-active' : ''}">Đọc thử &amp; Bản đồ mẫu</a>
-              ${
-                user
-                  ? `<a href="${url(window.VanFlowAuth.ROLE_HOME[user.role])}" class="btn btn--primary btn--sm">Vào trang ${escapeHtml(user.name)}</a>`
-                  : `<a href="${url('register.html')}" class="${activeKey === 'register' ? 'is-active' : ''}">Đăng ký</a>
-                     <a href="${url('login.html')}" class="btn btn--primary btn--sm">Đăng nhập</a>`
-              }
+              ${desktopNavLinks}
             </nav>
 
-            ${buildUtilityControlsHtml()}
-          </div>
-
-          <nav class="curriculum-ribbon" aria-label="Phân luồng theo Khối lớp và Chuyên đề Ngữ văn">
-            <div class="curriculum-ribbon__inner">
-              <div class="curriculum-group">
-                <span class="curriculum-group__label">Khối lớp:</span>
-                <a class="curriculum-pill ${curGrade === '10' ? 'is-active' : ''}" href="${url('index.html')}?grade=10">Văn 10</a>
-                <a class="curriculum-pill ${curGrade === '11' ? 'is-active' : ''}" href="${url('index.html')}?grade=11">Văn 11</a>
-                <a class="curriculum-pill ${curGrade === '12' ? 'is-active' : ''}" href="${url('index.html')}?grade=12">Văn 12</a>
-              </div>
-              <div class="curriculum-group">
-                <span class="curriculum-group__label">Chuyên đề:</span>
-                <a class="curriculum-pill ${curTrack === 'Soạn bài' ? 'is-active' : ''}" href="${url('index.html')}?track=${encodeURIComponent('Soạn bài')}">Soạn bài</a>
-                <a class="curriculum-pill ${curTrack === 'Đọc hiểu' ? 'is-active' : ''}" href="${url('index.html')}?track=${encodeURIComponent('Đọc hiểu')}">Đọc hiểu</a>
-                <a class="curriculum-pill ${curTrack === 'Nghị luận văn học' ? 'is-active' : ''}" href="${url('index.html')}?track=${encodeURIComponent('Nghị luận văn học')}">Nghị luận văn học</a>
-              </div>
+            <div class="guest-header__actions">
+              ${buildDemoTriggerHtml('vf-desktop-only')}
+              ${buildThemeToggleHtml()}
+              <button
+                type="button"
+                id="vfGuestMenuBtn"
+                class="btn btn--sm guest-menu-btn"
+                aria-expanded="false"
+                aria-controls="vfGuestDrawer"
+                aria-label="Mở trình đơn điều hướng"
+              >
+                ${icon('menu')} <span>Menu</span>${hasDemoAlert ? '<span class="vf-demo-dot" aria-hidden="true"></span>' : ''}
+              </button>
             </div>
-          </nav>
+          </div>
         </header>
+
+        <nav class="curriculum-ribbon" aria-label="Phân luồng theo Khối lớp và Chuyên đề Ngữ văn">
+          <div class="curriculum-ribbon__inner">
+            <div class="curriculum-group">
+              <span class="curriculum-group__label">Khối lớp:</span>
+              <a class="curriculum-pill ${curGrade === '10' ? 'is-active' : ''}" data-grade="10" ${curGrade === '10' ? 'aria-current="true"' : ''} href="${url('index.html')}?grade=10">Văn 10</a>
+              <a class="curriculum-pill ${curGrade === '11' ? 'is-active' : ''}" data-grade="11" ${curGrade === '11' ? 'aria-current="true"' : ''} href="${url('index.html')}?grade=11">Văn 11</a>
+              <a class="curriculum-pill ${curGrade === '12' ? 'is-active' : ''}" data-grade="12" ${curGrade === '12' ? 'aria-current="true"' : ''} href="${url('index.html')}?grade=12">Văn 12</a>
+            </div>
+            <span class="curriculum-ribbon__sep" aria-hidden="true"></span>
+            <div class="curriculum-group">
+              <span class="curriculum-group__label">Chuyên đề:</span>
+              <a class="curriculum-pill ${curTrack === 'Soạn bài' ? 'is-active' : ''}" data-track="Soạn bài" ${curTrack === 'Soạn bài' ? 'aria-current="true"' : ''} href="${url('index.html')}?track=${encodeURIComponent('Soạn bài')}">Soạn bài</a>
+              <a class="curriculum-pill ${curTrack === 'Đọc hiểu' ? 'is-active' : ''}" data-track="Đọc hiểu" ${curTrack === 'Đọc hiểu' ? 'aria-current="true"' : ''} href="${url('index.html')}?track=${encodeURIComponent('Đọc hiểu')}">Đọc hiểu</a>
+              <a class="curriculum-pill ${curTrack === 'Nghị luận văn học' ? 'is-active' : ''}" data-track="Nghị luận văn học" ${curTrack === 'Nghị luận văn học' ? 'aria-current="true"' : ''} href="${url('index.html')}?track=${encodeURIComponent('Nghị luận văn học')}">Nghị luận văn học</a>
+            </div>
+          </div>
+        </nav>
+
+        <aside id="vfGuestDrawer" class="guest-drawer" aria-label="Trình đơn điều hướng di động" aria-hidden="true">
+          <div class="guest-drawer__head">
+            <a class="brand-logo" href="${url('index.html')}">
+              ${renderBrandMarkHtml()}
+              <span>VănFlow</span>
+            </a>
+            <button type="button" class="btn btn--sm" data-close-guest-drawer="1" aria-label="Đóng trình đơn">${icon('close')} <span>Đóng</span></button>
+          </div>
+          <nav class="guest-drawer__nav" aria-label="Liên kết nhanh">
+            ${drawerNavLinks}
+          </nav>
+          <div class="guest-drawer__footer">
+            ${buildDemoTriggerHtml('vf-drawer-demo-btn')}
+          </div>
+        </aside>
       `;
+
+      const menuBtn = document.getElementById('vfGuestMenuBtn');
+      const drawer = document.getElementById('vfGuestDrawer');
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener('click', () => {
+          if (drawer.classList.contains('is-open')) closeGuestDrawer();
+          else openGuestDrawer();
+        });
+        drawer.querySelectorAll('[data-close-guest-drawer]').forEach((b) => {
+          b.addEventListener('click', () => {
+            closeGuestDrawer();
+            menuBtn.focus();
+          });
+        });
+      }
+
       bindUtilityEvents();
     }
 
@@ -461,6 +875,26 @@
     if (footerHost) {
       footerHost.innerHTML = `<footer class="app-footer">${buildFooterInnerHtml()}</footer>`;
     }
+  }
+
+  /** Đồng bộ trạng thái nút lọc Khối lớp / Chuyên đề trên dải phân luồng mà không cần tải lại trang */
+  function syncCurriculumPills(activeGrade = '', activeTrack = '') {
+    const gradeVal = activeGrade && activeGrade !== 'all' ? String(activeGrade) : '';
+    const trackVal = activeTrack && activeTrack !== 'all' ? String(activeTrack) : '';
+
+    document.querySelectorAll('.curriculum-pill[data-grade]').forEach((pill) => {
+      const active = pill.dataset.grade === gradeVal;
+      pill.classList.toggle('is-active', active);
+      if (active) pill.setAttribute('aria-current', 'true');
+      else pill.removeAttribute('aria-current');
+    });
+
+    document.querySelectorAll('.curriculum-pill[data-track]').forEach((pill) => {
+      const active = pill.dataset.track === trackVal;
+      pill.classList.toggle('is-active', active);
+      if (active) pill.setAttribute('aria-current', 'true');
+      else pill.removeAttribute('aria-current');
+    });
   }
 
   /** Dựng khung Sidebar + Topbar + Route Guard cho Học sinh / Giáo viên / Admin */
@@ -472,6 +906,17 @@
     const user = window.VanFlowAuth.requireRole(allowedRoles);
     if (!user) return null;
 
+    // Đồng bộ họ tên mới nhất từ dữ liệu hiện hành (ví dụ sau khi chuẩn hóa dấu tiếng Việt)
+    try {
+      const freshUser = await window.VanFlowAPI.getById('users', user.id);
+      if (freshUser && freshUser.name && freshUser.name !== user.name) {
+        user.name = freshUser.name;
+        window.VanFlowAuth.setCurrentUser(user);
+      }
+    } catch (_) {
+      // Giữ nguyên thông tin phiên hiện tại nếu đang ở chế độ ngoại lệ
+    }
+
     const navItems = NAV_BY_ROLE[user.role] || [];
     const sidebarHost = document.getElementById('appSidebar');
     const topbarHost = document.getElementById('appTopbar');
@@ -481,7 +926,7 @@
       const initial = String(user.name || 'U').trim().charAt(0).toUpperCase();
       sidebarHost.innerHTML = `
         <a class="brand-logo" href="${url('index.html')}">
-          <span class="brand-logo__mark" aria-hidden="true">V</span>
+          ${renderBrandMarkHtml()}
           <span>VănFlow<span class="brand-logo__sub">Ôn thi Ngữ văn THPT</span></span>
         </a>
         <div class="sidebar__role-box">
@@ -499,27 +944,36 @@
             .map(
               (item) => `
             <a href="${url(item.file)}" class="sidebar__link ${item.key === pageKey ? 'is-active' : ''}" ${item.key === pageKey ? 'aria-current="page"' : ''}>
-              <span>${item.label}</span>
+              ${icon(item.icon)}
+              <span>${escapeHtml(item.label)}</span>
             </a>`
             )
             .join('')}
         </nav>
-        <div style="border-top:1px solid var(--border-color); padding-top:12px;">
+        <div class="sidebar__footer">
+          ${buildDemoTriggerHtml('vf-mobile-only vf-sidebar-demo-btn')}
           <button type="button" id="vfLogoutBtn" class="btn btn--sm" style="width:100%;">Đăng xuất</button>
         </div>
       `;
     }
 
     if (topbarHost) {
+      const demoState = window.VanFlowAPI ? window.VanFlowAPI.getDemoState() : 'normal';
+      const hasDemoAlert = demoState !== 'normal';
       topbarHost.innerHTML = `
         <div class="topbar__left">
-          <button type="button" id="vfMobileMenuBtn" class="btn btn--sm mobile-menu-btn" aria-label="Mở trình đơn điều hướng">☰ Menu</button>
-          <div>
+          <button type="button" id="vfMobileMenuBtn" class="btn btn--sm mobile-menu-btn" aria-label="Mở trình đơn điều hướng" aria-expanded="false">
+            ${icon('menu')} <span>Menu</span>${hasDemoAlert ? '<span class="vf-demo-dot" aria-hidden="true"></span>' : ''}
+          </button>
+          <div class="topbar__heading">
             <h1 class="topbar__title">${escapeHtml(title)}</h1>
             ${subtitle ? `<p class="topbar__subtitle">${escapeHtml(subtitle)}</p>` : ''}
           </div>
         </div>
-        ${buildUtilityControlsHtml()}
+        <div class="topbar__actions">
+          ${buildDemoTriggerHtml('vf-desktop-only')}
+          ${buildThemeToggleHtml()}
+        </div>
       `;
     }
 
@@ -536,6 +990,7 @@
     if (mobileBtn && sidebarHost) {
       mobileBtn.addEventListener('click', () => {
         const opened = sidebarHost.classList.toggle('is-open');
+        mobileBtn.setAttribute('aria-expanded', String(opened));
         let backdrop = document.getElementById('vfSidebarBackdrop');
         if (opened) {
           if (!backdrop) {
@@ -544,6 +999,7 @@
             backdrop.className = 'sidebar-backdrop';
             backdrop.addEventListener('click', () => {
               sidebarHost.classList.remove('is-open');
+              mobileBtn.setAttribute('aria-expanded', 'false');
               backdrop.remove();
             });
             document.body.appendChild(backdrop);
@@ -572,7 +1028,7 @@
     if (!container) return;
     container.innerHTML = `
       <div class="state-box" role="status">
-        <div style="font-size:2rem; margin-bottom:6px;" aria-hidden="true">📜</div>
+        <div class="state-box__icon" aria-hidden="true">${icon('scroll', 'vf-icon--lg')}</div>
         <h2 style="font-size:1.15rem; margin-bottom:6px;">${escapeHtml(title || 'Chưa có dữ liệu')}</h2>
         <p class="text-muted" style="margin:0 0 14px;">${escapeHtml(desc || 'Hiện chưa có bản ghi nào khớp điều kiện lọc.')}</p>
         ${actionLabel ? `<button type="button" class="btn btn--primary btn--sm" data-empty-act="1">${escapeHtml(actionLabel)}</button>` : ''}
@@ -588,11 +1044,11 @@
     if (!container) return;
     container.innerHTML = `
       <div class="state-box state-box--error" role="alert">
-        <div style="font-size:1.9rem; margin-bottom:6px;" aria-hidden="true">⚠️</div>
+        <div class="state-box__icon state-box__icon--error" aria-hidden="true">${icon('alert', 'vf-icon--lg')}</div>
         <h2 style="font-size:1.15rem; margin-bottom:6px;">Không thể tải dữ liệu</h2>
-        <p style="margin:0 0 14px;">${escapeHtml(message || 'Đã xảy ra sự cố kết nối Mock API.')}</p>
+        <p style="margin:0 0 14px;">${escapeHtml(message || 'Đã xảy ra sự cố kết nối dữ liệu.')}</p>
         <div class="flex-gap" style="justify-content:center;">
-          <button type="button" class="btn btn--primary btn--sm" data-retry-act="1">↻ Thử lại</button>
+          <button type="button" class="btn btn--primary btn--sm" data-retry-act="1">${icon('refresh')} <span>Thử lại</span></button>
           <button type="button" class="btn btn--sm" data-normal-act="1">Về chế độ bình thường</button>
         </div>
       </div>
@@ -759,162 +1215,34 @@
     );
     syncScrollUi();
 
-    if (reducedMotion) return;
-
-    // 8.3 Hào quang đèn dầu dịu dõi con trỏ trên thiết bị chuột
-    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      let glowTarget = null;
-      document.addEventListener(
-        'pointermove',
-        (e) => {
-          const card = e.target.closest('.hero-banner, .kpi-card, .vf-card-lift, .gallery-card');
-          if (!card) return;
-          glowTarget = card;
-          const rect = glowTarget.getBoundingClientRect();
-          glowTarget.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-          glowTarget.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
-        },
-        { passive: true }
-      );
-    }
-
-    // 8.4 Hiệu ứng đếm số mượt cho các thẻ KPI số học (bỏ qua lớp 12A1 / ngày tháng)
-    function animateKpiValue(el) {
-      const raw = (el.textContent || '').trim();
-      if (!raw || raw === el.dataset.vfLastWritten || raw === el.dataset.vfCountedRaw) return;
-      const m = raw.match(/^(\d+(?:\.\d+)?)(%|\/10)?$/);
-      if (!m) return;
-
-      if (el._vfCountRaf) {
-        window.cancelAnimationFrame(el._vfCountRaf);
-        el._vfCountRaf = 0;
-      }
-      if (el._vfCountTimer) {
-        window.clearTimeout(el._vfCountTimer);
-        el._vfCountTimer = 0;
-      }
-
-      const numStr = m[1];
-      const suffix = m[2] || '';
-      const target = parseFloat(numStr);
-      if (!Number.isFinite(target)) return;
-
-      const decimals = numStr.includes('.') ? numStr.split('.')[1].length : 0;
-      const padLen = !decimals && numStr.startsWith('0') && numStr.length > 1 ? numStr.length : 0;
-      const prev = parseFloat(el.dataset.vfCountedNum || '0');
-      const startVal = Number.isFinite(prev) ? prev : 0;
-
-      el.dataset.vfCountedRaw = raw;
-      el.dataset.vfCountedNum = String(target);
-
-      const duration = 420;
-      let startTime = 0;
-
-      function finishCount() {
-        if (el._vfCountRaf) {
-          window.cancelAnimationFrame(el._vfCountRaf);
-          el._vfCountRaf = 0;
-        }
-        if (el._vfCountTimer) {
-          window.clearTimeout(el._vfCountTimer);
-          el._vfCountTimer = 0;
-        }
-        // Nếu mã bên ngoài vừa ghi giá trị mới khác giá trị đang đếm -> chạy lại theo giá trị mới
-        const liveText = (el.textContent || '').trim();
-        if (el.dataset.vfLastWritten && liveText !== el.dataset.vfLastWritten && liveText !== raw) {
-          animateKpiValue(el);
-          return;
-        }
-        el.dataset.vfLastWritten = raw;
-        el.textContent = raw;
-      }
-
-      function tick(now) {
-        const liveText = (el.textContent || '').trim();
-        if (el.dataset.vfLastWritten && liveText !== el.dataset.vfLastWritten && liveText !== raw) {
-          animateKpiValue(el);
-          return;
-        }
-        if (!startTime) startTime = now;
-        const t = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        const cur = startVal + (target - startVal) * eased;
-        if (t >= 1) {
-          finishCount();
-          return;
-        }
-        const out =
-          decimals > 0
-            ? cur.toFixed(decimals) + suffix
-            : (padLen ? String(Math.round(cur)).padStart(padLen, '0') : String(Math.round(cur))) + suffix;
-        el.dataset.vfLastWritten = out;
-        el.textContent = out;
-        el._vfCountRaf = window.requestAnimationFrame(tick);
-      }
-
-      el._vfCountRaf = window.requestAnimationFrame(tick);
-      el._vfCountTimer = window.setTimeout(finishCount, duration + 140);
-    }
-
-    // 8.5 Hiệu ứng cuộn Scroll-Driven (ưu tiên CSS view() gốc, dự phòng IntersectionObserver)
-    const supportsViewTimeline =
-      typeof CSS !== 'undefined' &&
-      typeof CSS.supports === 'function' &&
-      CSS.supports('animation-timeline: view()');
-
-    const revealObserver =
-      !supportsViewTimeline && 'IntersectionObserver' in window
-        ? new IntersectionObserver(
-            (entries) => {
-              entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                  entry.target.classList.add('is-in-view');
-                  revealObserver.unobserve(entry.target);
-                }
-              });
-            },
-            { rootMargin: '0px 0px -16px 0px', threshold: 0.04 }
-          )
-        : null;
-
-    function scanInteractiveElements() {
-      document.querySelectorAll('.kpi-card__value').forEach(animateKpiValue);
-
-      const candidates = document.querySelectorAll(
-        '.card, .gallery-card, .literary-quote, .timeline-item'
-      );
-      let stagger = 0;
-      candidates.forEach((el) => {
-        if (el.dataset.vfObserved || el.classList.contains('vf-reveal')) return;
-        el.dataset.vfObserved = '1';
-        const rect = el.getBoundingClientRect();
-        if (rect.top > window.innerHeight + 60) {
-          if (supportsViewTimeline) {
-            el.classList.add('vf-scroll-glide');
-          } else if (revealObserver) {
-            if (!el.style.getPropertyValue('--stagger-index')) {
-              el.style.setProperty('--stagger-index', String(stagger % 6));
-              stagger += 1;
+    // Tự động gắn data-label từ tiêu đề <th> xuống từng ô <td> để bảng rộng chuyển thành thẻ xếp dọc trên điện thoại
+    function labelResponsiveTables(root = document) {
+      root.querySelectorAll('table.data-table').forEach((table) => {
+        const headers = Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+        if (!headers.length) return;
+        table.querySelectorAll('tbody tr').forEach((tr) => {
+          Array.from(tr.children).forEach((td, idx) => {
+            if (td.tagName === 'TD' && headers[idx] && !td.hasAttribute('data-label')) {
+              td.setAttribute('data-label', headers[idx]);
             }
-            el.classList.add('vf-scroll-wait');
-            revealObserver.observe(el);
-          }
-        }
+          });
+        });
       });
     }
 
-    let scanTimer = 0;
-    function scheduleScan() {
-      if (scanTimer) window.clearTimeout(scanTimer);
-      scanTimer = window.setTimeout(scanInteractiveElements, 60);
-    }
-
-    scanInteractiveElements();
-
+    labelResponsiveTables(document);
     if ('MutationObserver' in window) {
-      const mo = new MutationObserver(scheduleScan);
-      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+      let tableTimer = 0;
+      const tableMo = new MutationObserver(() => {
+        if (tableTimer) window.clearTimeout(tableTimer);
+        tableTimer = window.setTimeout(() => labelResponsiveTables(document), 40);
+      });
+      tableMo.observe(document.body, { childList: true, subtree: true });
     }
+
+    if (reducedMotion) return;
+
+    // Giữ giao diện đọc điềm tĩnh, hạn chế hiệu ứng xuất hiện dồn dập khi cuộn trang
   }
 
   if (document.readyState === 'loading') {
@@ -929,9 +1257,13 @@
   window.VF = {
     url,
     asset,
+    icon,
+    renderBookCover,
     escapeHtml,
     formatDate,
     countWords,
+    STATUS_CONFIG,
+    statusLabel,
     statusBadge,
     ROLE_HOME: window.VanFlowAuth.ROLE_HOME,
     ROLE_LABELS: window.VanFlowAuth.ROLE_LABELS,
@@ -951,6 +1283,7 @@
     renderBlockquote,
     renderGalleryGrid,
     initGuestLayout,
+    syncCurriculumPills,
     initRoleLayout,
     renderLoading,
     renderEmpty,

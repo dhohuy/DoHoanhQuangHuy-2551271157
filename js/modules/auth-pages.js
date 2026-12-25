@@ -42,7 +42,9 @@
         const show = inp.type === 'password';
         inp.type = show ? 'text' : 'password';
         btn.setAttribute('aria-pressed', String(show));
-        btn.textContent = show ? '🙈 Ẩn mật khẩu' : '👁 Hiện mật khẩu';
+        btn.innerHTML = show
+          ? `${window.VF.icon('eye-off')} <span>Ẩn mật khẩu</span>`
+          : `${window.VF.icon('eye')} <span>Hiện mật khẩu</span>`;
       });
     });
   }
@@ -109,7 +111,7 @@
           window.location.href = res.redirect;
         }, 450);
       } catch (err) {
-        showAlertBox(feedbackHost, 'error', 'Lỗi hệ thống', err.message || 'Không thể kết nối Mock API.');
+        showAlertBox(feedbackHost, 'error', 'Lỗi hệ thống', err.message || 'Không thể kết nối hệ thống dữ liệu.');
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
@@ -197,7 +199,7 @@
             feedbackHost,
             'warning',
             'Đăng ký Giáo viên thành công — Đang chờ Quản trị viên duyệt',
-            `Tài khoản ${res.user.email} đã được tạo ở trạng thái Chờ duyệt (pending). Quản trị viên có thể phê duyệt ngay tại màn hình Quản lý tài khoản.`
+            `Tài khoản ${res.user.email} đã được tạo ở trạng thái ${window.VF.statusLabel(res.status)}. Quản trị viên có thể phê duyệt ngay tại màn hình Quản lý tài khoản.`
           );
           window.VF.toast('Đã gửi hồ sơ Giáo viên chờ duyệt!', 'success');
           form.reset();

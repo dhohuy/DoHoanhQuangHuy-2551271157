@@ -8,12 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css?v=2.3">
-  <link rel="stylesheet" href="css/style.css?v=2.3">
-  <link rel="stylesheet" href="css/toolkit.css?v=2.3">
-  <link rel="stylesheet" href="css/animations.css?v=2.3">
-  <link rel="stylesheet" href="css/responsive.css?v=2.3">
-  <link rel="stylesheet" href="css/chatbot.css?v=2.3">
+  <link rel="stylesheet" href="css/tokens.css?v=2.13">
+  <link rel="stylesheet" href="css/style.css?v=2.13">
+  <link rel="stylesheet" href="css/toolkit.css?v=2.13">
+  <link rel="stylesheet" href="css/animations.css?v=2.7">
+  <link rel="stylesheet" href="css/responsive.css?v=2.11">
+  <link rel="stylesheet" href="css/chatbot.css?v=2.13">
 </head>
 <body>
   <div id="guestHeader"></div>
@@ -70,7 +70,10 @@
         <aside class="vf-hero__stage" aria-label="Tác phẩm tiêu điểm tương tác">
           <div class="vf-folio" id="heroShowcaseCard">
             <div class="vf-folio__top">
-              <span class="vf-folio__kicker">✦ Tác phẩm tiêu điểm</span>
+              <span class="vf-folio__kicker">
+                <svg class="vf-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg>
+                Tác phẩm tiêu điểm
+              </span>
               <div class="vf-folio__controls">
                 <button type="button" class="vf-folio__nav" id="heroPrevWork" aria-label="Tác phẩm tiêu điểm trước">‹</button>
                 <div class="vf-folio__dots" id="heroShowcaseDots" role="tablist" aria-label="Chọn tác phẩm tiêu điểm"></div>
@@ -119,12 +122,14 @@
         </div>
         <div class="vf-hero__metric">
           <strong class="vf-hero__metric-val" id="statQuizCount">24</strong>
-          <span class="vf-hero__metric-lbl">Bộ câu hỏi Quiz &amp; 36 Flashcards 3D</span>
+          <span class="vf-hero__metric-lbl">Bộ câu hỏi Quiz &amp; 24 Flashcards 3D</span>
         </div>
       </div>
     </section>
 
-    <section aria-labelledby="homeCatalogTitle" class="mb-3">
+    <div id="homeContinueHost" hidden></div>
+
+    <section id="homeCatalogSection" aria-labelledby="homeCatalogTitle" class="mb-3">
       <div class="flex-between mb-2">
         <div>
           <h2 id="homeCatalogTitle" style="margin-bottom:4px;">Kho Tác phẩm Ngữ văn THPT</h2>
@@ -180,33 +185,64 @@
     <section aria-labelledby="homeMethodsTitle" class="mb-3">
       <h2 id="homeMethodsTitle" class="mb-2">4 Cách truyền đạt kiến thức trực quan trên VănFlow</h2>
       <div class="grid-4">
-        <article class="card card--heritage">
-          <span class="badge badge--primary mb-2">Công cụ 01</span>
+        <article class="card card--heritage tool-card">
+          <div class="tool-card__num">
+            <svg class="vf-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2V6Z"/><path d="M9 4v14M15 6v14"/></svg>
+            <span>01 · Bản đồ SVG</span>
+          </div>
           <h3 class="card__title">Bản đồ Tác phẩm SVG</h3>
-          <p class="text-sm text-muted" style="margin:8px 0 0;">
-            Biểu diễn trực quan tuyến nhân vật, sự kiện và mối liên hệ; di chuột xem nhanh, bấm mở phân tích sâu.
+          <p class="text-sm text-muted tool-card__desc">
+            Biểu diễn trực quan tuyến nhân vật, sự kiện và mối liên hệ; chọn từng nút hoặc nhãn đường nối để mở phân tích sâu.
           </p>
+          <div class="tool-card__foot">
+            <a class="tool-card__link" href="pages/visitor-preview.html?workId=1#previewMapHeading">Xem sơ đồ mẫu: Vợ chồng A Phủ →</a>
+            <span class="tool-card__access">Mở trực tiếp, không cần đăng nhập</span>
+          </div>
         </article>
-        <article class="card card--heritage">
-          <span class="badge badge--warning mb-2">Công cụ 02</span>
+
+        <article class="card card--heritage tool-card">
+          <div class="tool-card__num">
+            <svg class="vf-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span>02 · Lập dàn ý</span>
+          </div>
           <h3 class="card__title">Lập dàn ý 3 bước kéo-thả</h3>
-          <p class="text-sm text-muted" style="margin:8px 0 0;">
-            Tách bài viết thành luận điểm và dẫn chứng rõ ràng, hỗ trợ kéo-thả sắp xếp và nạp khung gợi ý từ Giáo viên.
+          <p class="text-sm text-muted tool-card__desc">
+            Tách bài viết thành luận điểm và dẫn chứng rõ ràng, hỗ trợ sắp xếp thứ tự và nạp khung gợi ý từ Giáo viên.
           </p>
+          <div class="tool-card__foot">
+            <a class="tool-card__link" href="pages/student-outline.html?workId=1">Mở khung dàn ý: Vợ chồng A Phủ →</a>
+            <span class="tool-card__access" data-tool-auth="student">Cần đăng nhập tài khoản Học sinh</span>
+          </div>
         </article>
-        <article class="card card--heritage">
-          <span class="badge badge--success mb-2">Công cụ 03</span>
+
+        <article class="card card--heritage tool-card">
+          <div class="tool-card__num">
+            <svg class="vf-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+            <span>03 · Quiz ôn tập</span>
+          </div>
           <h3 class="card__title">Quiz kèm gợi ý phân tích</h3>
-          <p class="text-sm text-muted" style="margin:8px 0 0;">
+          <p class="text-sm text-muted tool-card__desc">
             Kiểm tra nhanh kiến thức tác phẩm, nhân vật và nghệ thuật; mỗi câu đều kèm gợi ý và giải thích chi tiết.
           </p>
+          <div class="tool-card__foot">
+            <a class="tool-card__link" href="pages/student-quiz.html?workId=1">Làm thử bộ Quiz &amp; Flashcards →</a>
+            <span class="tool-card__access" data-tool-auth="student">Cần đăng nhập tài khoản Học sinh</span>
+          </div>
         </article>
-        <article class="card card--heritage">
-          <span class="badge badge--neutral mb-2">Công cụ 04</span>
+
+        <article class="card card--heritage tool-card">
+          <div class="tool-card__num">
+            <svg class="vf-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>
+            <span>04 · Chấm Rubric</span>
+          </div>
           <h3 class="card__title">Chấm Rubric theo tiêu chí</h3>
-          <p class="text-sm text-muted" style="margin:8px 0 0;">
+          <p class="text-sm text-muted tool-card__desc">
             Phân rã điểm theo Nội dung, Kết cấu và Diễn đạt để học sinh nhận diện chính xác điểm mạnh và điểm cần cải thiện.
           </p>
+          <div class="tool-card__foot">
+            <a class="tool-card__link" href="pages/teacher-grading.html">Xem bảng chấm Rubric mẫu →</a>
+            <span class="tool-card__access" data-tool-auth="teacher">Cần đăng nhập tài khoản Giáo viên</span>
+          </div>
         </article>
       </div>
     </section>
@@ -221,7 +257,6 @@
             Tra cứu nhanh 12 biện pháp tu từ, kho nhận định lý luận &amp; dẫn chứng NLXH, công thức mở bài nâng cao và luyện đề Đọc hiểu 4,0đ ngữ liệu ngoài SGK.
           </p>
         </div>
-        <span class="badge badge--primary">Mới · Học hỏi LitCharts &amp; Luyện thi THPT</span>
       </div>
       <div id="homeToolkitHub"></div>
     </section>
@@ -241,14 +276,14 @@
 
   <div id="guestFooter"></div>
 
-  <script src="assets/data/seed-data.js"></script>
+  <script src="assets/data/seed-data.js?v=2.9"></script>
   <script src="assets/data/sgk-curriculum-pack.js"></script>
-  <script src="assets/data/literature-toolkit.js?v=2.3"></script>
-  <script src="js/api.js"></script>
+  <script src="assets/data/literature-toolkit.js?v=2.12"></script>
+  <script src="js/api.js?v=2.9"></script>
   <script src="js/auth.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/toolkit-ui.js?v=2.3"></script>
-  <script src="js/modules/home.js?v=2.3"></script>
-  <script src="js/ai-chatbot.js"></script>
+  <script src="js/ui.js?v=2.13"></script>
+  <script src="js/toolkit-ui.js?v=2.13"></script>
+  <script src="js/modules/home.js?v=2.11"></script>
+  <script src="js/ai-chatbot.js?v=2.9"></script>
 </body>
 </html>

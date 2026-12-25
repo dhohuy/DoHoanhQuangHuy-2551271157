@@ -7,7 +7,7 @@ window.VANFLOW_SEED_DB = {
   "users": [
     {
       "id": 1,
-      "name": "Nguyen Van A",
+      "name": "Nguyễn Văn A",
       "email": "nguyenvana@vanflow.edu.vn",
       "password": "password123",
       "role": "student",
@@ -20,7 +20,7 @@ window.VANFLOW_SEED_DB = {
     },
     {
       "id": 2,
-      "name": "Tran Thi B",
+      "name": "Trần Thị B",
       "email": "tranthib@vanflow.edu.vn",
       "password": "password123",
       "role": "teacher",

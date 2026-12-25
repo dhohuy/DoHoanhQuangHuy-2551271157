@@ -208,6 +208,13 @@
           );
         }
         state.status = targetStatus;
+        if (window.VFToolkit) {
+          const workObj = works.find((w) => Number(w.id) === Number(state.workId));
+          window.VFToolkit.markWorkStep(state.workId, 'outline', true, {
+            title: workObj ? workObj.title : state.title,
+            author: workObj ? workObj.author : '',
+          });
+        }
         await loadAll();
       } catch (err) {
         window.VF.toast(err.message || 'Không thể lưu dàn ý.', 'error');
@@ -217,6 +224,20 @@
     function renderBuilder() {
       const workObj = works.find((w) => Number(w.id) === Number(state.workId)) || works[0];
       const hasTemplate = teacherOutlines.some((o) => Number(o.workId) === Number(state.workId));
+
+      const spHost = document.getElementById('outlineStudyPathHost');
+      if (spHost && workObj && window.VFToolkit) {
+        window.VFToolkit.recordStudyActivity({
+          workId: workObj.id,
+          title: workObj.title,
+          author: workObj.author,
+          stepKey: 'outline',
+        });
+        window.VFToolkit.renderWorkStudyPath(spHost, workObj, {
+          activeStep: 'outline',
+          isStudent: true,
+        });
+      }
 
       let stepBody = '';
       if (state.step === 1) {
@@ -241,7 +262,7 @@
               }
             </span>
             <button type="button" id="btnLoadTemplate" class="btn btn--secondary btn--sm" ${hasTemplate ? '' : 'disabled'}>
-              ✨ Nạp khung gợi ý GV
+              ${window.VF.icon('spark')} Nạp khung gợi ý GV
             </button>
           </div>
           <div class="form-group">
@@ -269,7 +290,7 @@
                 (sec, idx) => `
               <div class="outline-item" draggable="true" data-sec-idx="${idx}">
                 <div class="flex-between mb-2">
-                  <span class="badge badge--primary" style="cursor:grab;" title="Kéo để sắp xếp lại vị trí">☰ Luận điểm ${idx + 1}</span>
+                  <span class="badge badge--primary" style="cursor:grab;" title="Kéo để sắp xếp lại vị trí">${window.VF.icon('grip')} Luận điểm ${idx + 1}</span>
                   <div class="flex-gap">
                     <button type="button" class="btn btn--sm" data-move-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Đưa luận điểm ${idx + 1} lên trên">↑</button>
                     <button type="button" class="btn btn--sm" data-move-down="${idx}" ${idx === state.sections.length - 1 ? 'disabled' : ''} aria-label="Đưa luận điểm ${idx + 1} xuống dưới">↓</button>
@@ -334,9 +355,9 @@
         </div>
 
         <ol class="stepper" aria-label="Tiến trình lập dàn ý 3 bước">
-          <li class="stepper__item ${state.step === 1 ? 'is-active' : state.step > 1 ? 'is-done' : ''}" data-goto-step="1" style="cursor:pointer;">1. Tác phẩm &amp; Mở bài</li>
-          <li class="stepper__item ${state.step === 2 ? 'is-active' : state.step > 2 ? 'is-done' : ''}" data-goto-step="2" style="cursor:pointer;">2. Luận điểm (Kéo-thả)</li>
-          <li class="stepper__item ${state.step === 3 ? 'is-active' : ''}" data-goto-step="3" style="cursor:pointer;">3. Kết bài &amp; Lưu</li>
+          <li class="stepper__item ${state.step === 1 ? 'is-active' : state.step > 1 ? 'is-done' : ''}" data-goto-step="1" tabindex="0" role="button" ${state.step === 1 ? 'aria-current="step"' : ''} style="cursor:pointer;">1. Tác phẩm &amp; Mở bài</li>
+          <li class="stepper__item ${state.step === 2 ? 'is-active' : state.step > 2 ? 'is-done' : ''}" data-goto-step="2" tabindex="0" role="button" ${state.step === 2 ? 'aria-current="step"' : ''} style="cursor:pointer;">2. Luận điểm (Kéo-thả)</li>
+          <li class="stepper__item ${state.step === 3 ? 'is-active' : ''}" data-goto-step="3" tabindex="0" role="button" ${state.step === 3 ? 'aria-current="step"' : ''} style="cursor:pointer;">3. Kết bài &amp; Lưu</li>
         </ol>
 
         <div>${stepBody}</div>
@@ -382,10 +403,17 @@
       }
 
       builderHost.querySelectorAll('[data-goto-step]').forEach((el) => {
-        el.addEventListener('click', () => {
+        const go = () => {
           captureCurrentStepInputs();
           state.step = Number(el.dataset.gotoStep);
           renderBuilder();
+        };
+        el.addEventListener('click', go);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            go();
+          }
         });
       });
 

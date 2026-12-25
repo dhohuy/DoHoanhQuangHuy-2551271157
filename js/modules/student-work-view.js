@@ -178,14 +178,27 @@
     async function fetchAllData() {
       window.VF.renderLoading(host, 'Đang mở kho tác phẩm và dữ liệu bản đồ SVG...');
       try {
-        const [works, genres, nodes, characters, gallery, outlines] = await Promise.all([
+        const [works, genres, nodes, characters, gallery, outlines, stOutlines, quizRes, subs, tasks] = await Promise.all([
           window.VF.api.getAll('works', { delay: 70 }),
           window.VF.api.getAll('genres', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('workNodes', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('characters', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('galleryItems', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('outlines', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('studentOutlines', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('quizResults', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('essaySubmissions', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('writingTasks', { ignoreDemoState: true, delay: 0 }),
         ]);
+
+        if (window.VFToolkit && typeof window.VFToolkit.syncDerivedProgress === 'function') {
+          window.VFToolkit.syncDerivedProgress({
+            outlines: stOutlines.filter((o) => Number(o.studentId) === Number(user.id)),
+            quizResults: quizRes.filter((q) => Number(q.studentId) === Number(user.id)),
+            submissions: subs.filter((s) => Number(s.studentId) === Number(user.id)),
+            tasks,
+          });
+        }
 
         cache = { works, genres, nodes, characters, gallery, outlines };
         if (!works.length) {
@@ -244,33 +257,39 @@
               <p style="margin:0 0 8px;"><strong>Chủ đề trọng tâm:</strong> ${window.VF.escapeHtml(work.theme)}</p>
               <p class="text-sm text-muted" style="margin:0 0 14px;">${window.VF.escapeHtml(work.summary)}</p>
               <div class="flex-gap">
-                <a class="btn btn--primary btn--sm" href="${window.VF.url('student-outline.html')}?workId=${work.id}">🌿 Lập dàn ý tác phẩm này</a>
-                <a class="btn btn--secondary btn--sm" href="${window.VF.url('student-quiz.html')}?workId=${work.id}">🎯 Ôn tập Quiz</a>
-                <a class="btn btn--sm" href="${window.VF.url('student-writing.html')}">✍️ Mở đề nghị luận</a>
+                <a class="btn btn--primary btn--sm" href="${window.VF.url('student-outline.html')}?workId=${work.id}">${window.VF.icon('list')} Lập dàn ý tác phẩm này</a>
+                <a class="btn btn--secondary btn--sm" href="${window.VF.url('student-quiz.html')}?workId=${work.id}">${window.VF.icon('target')} Ôn tập Quiz</a>
+                <a class="btn btn--sm" href="${window.VF.url('student-writing.html')}">${window.VF.icon('pen')} Mở đề nghị luận</a>
               </div>
             </div>
             <div>
-              <img class="work-card__cover" style="margin-bottom:0;" src="${window.VF.asset(work.coverImage)}" alt="Bìa minh họa tác phẩm ${window.VF.escapeHtml(work.title)}">
+              ${
+                work.coverImage
+                  ? `<img class="work-card__cover" style="margin-bottom:0;" src="${window.VF.asset(work.coverImage)}" alt="Ảnh bìa tác phẩm ${window.VF.escapeHtml(work.title)}">`
+                  : window.VF.renderBookCover(work, genre ? genre.name : 'Ngữ văn THPT', { size: 'detail' })
+              }
             </div>
           </div>
           ${window.VF.renderBlockquote(work.featuredQuote)}
         </section>
 
+        <div id="swStudyPathHost" class="zen-hide"></div>
+
         <div class="tabs zen-hide" role="tablist" aria-label="Chế độ học tác phẩm">
           <button type="button" class="tab-btn ${activeTab === 'map' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'map'}" data-sw-tab="map">
-            🗺️ Bản đồ SVG (${workNodes.length})
+            ${window.VF.icon('map')} Bản đồ SVG (${workNodes.length})
           </button>
           <button type="button" class="tab-btn ${activeTab === 'read' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'read'}" data-sw-tab="read">
-            📖 Đọc phân tích sâu &amp; Zen
+            ${window.VF.icon('book')} Đọc phân tích sâu &amp; Zen
           </button>
           <button type="button" class="tab-btn ${activeTab === 'compare' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'compare'}" data-sw-tab="compare">
-            ⚖️ So sánh 2 tác phẩm
+            ${window.VF.icon('scale')} So sánh 2 tác phẩm
           </button>
           <button type="button" class="tab-btn ${activeTab === 'toolkit' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'toolkit'}" data-sw-tab="toolkit">
-            📝 Đọc hiểu 4đ &amp; Tu từ
+            ${window.VF.icon('pen')} Đọc hiểu 4đ &amp; Tu từ
           </button>
           <button type="button" class="tab-btn ${activeTab === 'gallery' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'gallery'}" data-sw-tab="gallery">
-            🖼️ Minh họa (${workGallery.length})
+            ${window.VF.icon('image')} Minh họa (${workGallery.length})
           </button>
         </div>
 
@@ -397,21 +416,63 @@
         'Chưa có tranh minh họa bổ sung cho tác phẩm này.'
       );
 
+      // Gắn Lộ trình học 5 bước theo tác phẩm + ghi nhận bài đang học dở
+      function switchWorkTab(nextTab) {
+        activeTab = nextTab;
+        host.querySelectorAll('[data-sw-tab]').forEach((b) => {
+          const on = b.dataset.swTab === activeTab;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        document.getElementById('panelMap').hidden = activeTab !== 'map';
+        document.getElementById('panelRead').hidden = activeTab !== 'read';
+        document.getElementById('panelCompare').hidden = activeTab !== 'compare';
+        document.getElementById('panelToolkit').hidden = activeTab !== 'toolkit';
+        document.getElementById('panelGallery').hidden = activeTab !== 'gallery';
+
+        if (window.VFToolkit && (activeTab === 'read' || activeTab === 'map')) {
+          if (activeTab === 'read') {
+            window.VFToolkit.markWorkStep(work.id, 'read', true, { title: work.title, author: work.author });
+          } else {
+            window.VFToolkit.recordStudyActivity({ workId: work.id, title: work.title, author: work.author, stepKey: 'map' });
+          }
+          refreshStudyPath();
+        }
+      }
+
+      function refreshStudyPath() {
+        const spHost = document.getElementById('swStudyPathHost');
+        if (!spHost || !window.VFToolkit) return;
+        window.VFToolkit.renderWorkStudyPath(spHost, work, {
+          activeStep: activeTab === 'read' ? 'read' : 'map',
+          isStudent: true,
+          onSelectInPageStep: (stepKey) => switchWorkTab(stepKey),
+        });
+      }
+
+      if (window.VFToolkit) {
+        if (activeTab === 'read') {
+          window.VFToolkit.markWorkStep(work.id, 'read', true, { title: work.title, author: work.author });
+        } else {
+          window.VFToolkit.recordStudyActivity({ workId: work.id, title: work.title, author: work.author, stepKey: 'map' });
+        }
+        refreshStudyPath();
+
+        // Tự động đánh dấu hoàn thành bước "Bản đồ" khi học sinh tương tác chọn mắt xích trên SVG
+        const mapStageEl = document.getElementById('swMapStage');
+        if (mapStageEl) {
+          mapStageEl.addEventListener('click', (e) => {
+            if (e.target.closest('.map-node, .map-edge-label')) {
+              window.VFToolkit.markWorkStep(work.id, 'map', true, { title: work.title, author: work.author });
+              refreshStudyPath();
+            }
+          });
+        }
+      }
+
       // Chuyển tab mượt
       host.querySelectorAll('[data-sw-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeTab = btn.dataset.swTab;
-          host.querySelectorAll('[data-sw-tab]').forEach((b) => {
-            const on = b.dataset.swTab === activeTab;
-            b.classList.toggle('is-active', on);
-            b.setAttribute('aria-selected', String(on));
-          });
-          document.getElementById('panelMap').hidden = activeTab !== 'map';
-          document.getElementById('panelRead').hidden = activeTab !== 'read';
-          document.getElementById('panelCompare').hidden = activeTab !== 'compare';
-          document.getElementById('panelToolkit').hidden = activeTab !== 'toolkit';
-          document.getElementById('panelGallery').hidden = activeTab !== 'gallery';
-        });
+        btn.addEventListener('click', () => switchWorkTab(btn.dataset.swTab));
       });
     }
 

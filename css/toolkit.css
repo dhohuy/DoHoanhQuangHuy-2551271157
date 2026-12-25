@@ -50,23 +50,33 @@
 
 .cr-highlight {
   display: inline;
-  appearance: none;
-  border: 0;
-  padding: 1px 5px;
-  border-radius: 5px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 1px 4px;
+  border-radius: 4px;
   border-bottom: 2px solid var(--cr-color, var(--color-primary));
   background: var(--cr-bg, var(--color-primary-soft));
   color: inherit;
   font: inherit;
   line-height: inherit;
-  text-align: left;
   cursor: pointer;
-  transition: background-color 160ms ease, box-shadow 160ms ease;
+  transition: background-color 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 
 .cr-highlight:hover,
 .cr-highlight.is-selected {
-  box-shadow: 0 0 0 2px var(--cr-color, var(--color-primary));
+  box-shadow: inset 0 0 0 1px var(--cr-color, var(--color-primary));
+  border-bottom-width: 2.5px;
+}
+
+.cr-highlight:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.work-reader {
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .cr-highlight.is-muted {
@@ -331,6 +341,11 @@
   justify-content: space-between;
 }
 
+.roadmap-step .btn {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
 .roadmap-step.is-done {
   background: var(--bg-surface);
   border-color: var(--color-success-border);
@@ -349,8 +364,358 @@
   border: 1px solid var(--color-warning-border);
 }
 
+/* SỔ TAY 12 BIỆN PHÁP TU TỪ DẠNG <details> GỌN GÀNG */
+.rhetoric-accordion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.rhetoric-item {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.rhetoric-item[open] {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.rhetoric-item__summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  min-height: 44px;
+  user-select: none;
+}
+
+.rhetoric-item__summary::-webkit-details-marker {
+  display: none;
+}
+
+.rhetoric-item__summary:hover {
+  background: var(--bg-subtle);
+}
+
+.rhetoric-item__name {
+  font-family: var(--font-editorial);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.rhetoric-item__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.rhetoric-item__group {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.rhetoric-item__chev {
+  display: inline-block;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--text-muted);
+  transition: transform 160ms ease;
+}
+
+.rhetoric-item[open] .rhetoric-item__chev {
+  transform: rotate(90deg);
+  color: var(--color-primary);
+}
+
+.rhetoric-item__body {
+  padding: 10px 14px 13px;
+  border-top: 1px solid var(--border-color);
+}
+
+.rhetoric-item__tpl {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  margin-bottom: 10px;
+}
+
+/* 7. LỘ TRÌNH HỌC 5 BƯỚC THEO TÁC PHẨM & THẺ TIẾP TỤC HỌC DỞ */
+.study-path {
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+
+.study-path__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.study-path__title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.study-path__eyebrow {
+  font-family: var(--font-editorial);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.study-path__summary {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.study-path__bar {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.study-path__bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-secondary) 55%, var(--color-accent) 100%);
+  border-radius: 999px;
+  transition: width 260ms var(--ease-heritage);
+}
+
+.study-path__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.study-path__item {
+  min-width: 0;
+}
+
+.study-path__step {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  text-align: left;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.study-path__step:hover {
+  border-color: var(--color-primary);
+  background: var(--bg-surface);
+}
+
+.study-path__step.is-done {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+}
+
+.study-path__step.is-active {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.study-path__badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.study-path__step.is-done .study-path__badge {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--bg-surface);
+}
+
+.study-path__step.is-active .study-path__badge {
+  background: var(--color-primary-btn-bg);
+  border-color: var(--color-primary-btn-bg);
+  color: var(--color-primary-btn-text);
+}
+
+.study-path__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.study-path__name {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.study-path__meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.study-path__step.is-done .study-path__meta {
+  color: var(--color-success);
+}
+
+.study-path__step.is-active .study-path__meta {
+  color: var(--color-primary);
+}
+
+/* Thẻ Tiếp tục bài đang học dở */
+.continue-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.continue-card__main {
+  min-width: 0;
+  flex: 1;
+}
+
+.continue-card__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-bottom: 4px;
+}
+
+.continue-card__count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.74rem;
+}
+
+.continue-card__title {
+  font-size: 1.18rem;
+  margin: 0 0 3px;
+}
+
+.continue-card__meta {
+  margin: 0 0 9px;
+}
+
+.continue-card__dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.continue-card__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  font-weight: 500;
+}
+
+.continue-card__pill .vf-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.continue-card__pill.is-done {
+  background: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.continue-card__pill.is-current {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.continue-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 /* RESPONSIVE */
 @media (max-width: 768px) {
+  .study-path__steps {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+    gap: 7px;
+  }
+
+  .study-path__item {
+    flex: 0 0 auto;
+    min-width: 126px;
+    scroll-snap-align: start;
+  }
+
+  .continue-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 15px;
+    gap: 12px;
+  }
+
+  .continue-card__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .rhetoric-accordion {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
   .writing-metrics-strip,
   .roadmap-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));

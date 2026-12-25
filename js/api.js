@@ -10,7 +10,7 @@
   'use strict';
 
   const API_BASE_URL = 'http://localhost:3000';
-  const STORAGE_KEY = 'vanflow_db_v6_gallery';
+  const STORAGE_KEY = 'vanflow_db_v7_diacritics';
   const DEMO_STATE_KEY = 'vanflow_demo_state';
   const API_PREF_KEY = 'vanflow_api_mode'; // 'localstorage' (mặc định, 0 lỗi mạng) | 'json-server'
 
@@ -127,7 +127,7 @@
   function getModeLabel() {
     return serverMode === 'json-server'
       ? 'JSON Server (localhost:3000)'
-      : 'Mock API LocalStorage (Offline db.json)';
+      : 'Dữ liệu cục bộ trên trình duyệt (Ngoại tuyến)';
   }
 
   function getDemoState() {
@@ -148,7 +148,7 @@
     const demoState = getDemoState();
     if (!options.ignoreDemoState) {
       if (demoState === 'error') {
-        throw new Error('Không thể kết nối Mock API (Chế độ giả lập Lỗi đang bật).');
+        throw new Error('Không thể kết nối nguồn dữ liệu (Chế độ giả lập Lỗi đang bật).');
       }
       if (demoState === 'empty') {
         return [];
@@ -308,6 +308,7 @@
   }
 
   window.VanFlowAPI = {
+    STORAGE_KEY,
     init,
     useJsonServer,
     getModeLabel,

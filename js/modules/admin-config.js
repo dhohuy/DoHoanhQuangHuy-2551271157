@@ -52,13 +52,13 @@
       host.innerHTML = `
         <div class="tabs" role="tablist" aria-label="Nhóm cấu hình quản trị">
           <button type="button" class="tab-btn ${activeTab === 'genres' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'genres'}" data-ac-tab="genres">
-            🏷️ Thể loại văn học (${cache.genres.length})
+            ${window.VF.icon('tag')} Thể loại văn học (${cache.genres.length})
           </button>
           <button type="button" class="tab-btn ${activeTab === 'topics' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'topics'}" data-ac-tab="topics">
-            🧭 Chủ đề chương trình (${cache.topics.length})
+            ${window.VF.icon('compass')} Chủ đề chương trình (${cache.topics.length})
           </button>
           <button type="button" class="tab-btn ${activeTab === 'settings' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'settings'}" data-ac-tab="settings">
-            ⚙️ Tham số hệ thống (${cache.settings.length})
+            ${window.VF.icon('settings')} Tham số hệ thống (${cache.settings.length})
           </button>
         </div>
         <div id="acTabBody"></div>

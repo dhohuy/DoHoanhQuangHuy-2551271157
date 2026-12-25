@@ -57,6 +57,21 @@
         const openTasks = tasks.filter((t) => t.status === 'open');
         const subByTask = new Map(mySubs.map((s) => [Number(s.taskId), s]));
 
+        // Sắp xếp đề mở theo mức độ gấp: Yêu cầu viết lại -> Chưa viết/Bản nháp hạn gần nhất -> Đã nộp/chấm
+        const urgencyRank = (task) => {
+          const sub = subByTask.get(Number(task.id));
+          if (sub && sub.status === 'revision') return 0;
+          if (!sub || sub.status === 'draft') return 1;
+          if (sub.status === 'submitted' || sub.status === 'late') return 2;
+          return 3;
+        };
+        const sortedOpenTasks = openTasks.slice().sort((a, b) => {
+          const diff = urgencyRank(a) - urgencyRank(b);
+          if (diff !== 0) return diff;
+          return String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999'));
+        });
+        let showAllOpenTasks = false;
+
         // Tính phần trăm Quiz trung bình
         const quizPct = myQuizzes.length
           ? Math.round(
@@ -86,7 +101,45 @@
         });
 
         const revisionSubs = mySubs.filter((s) => s.status === 'revision');
+        if (window.VFToolkit && typeof window.VFToolkit.syncDerivedProgress === 'function') {
+          window.VFToolkit.syncDerivedProgress({
+            outlines: myOutlines,
+            quizResults: myQuizzes,
+            submissions: mySubs,
+            tasks,
+          });
+        }
         const studySt = window.VFToolkit ? window.VFToolkit.touchStreak() : { bookmarks: [], masteredCards: [], completedDrills: [], streakDays: 1 };
+
+        // Gợi ý dự phòng cho thẻ "Tiếp tục bài đang học dở" nếu phiên mới chưa bấm mở tác phẩm nào
+        let fallbackContinue = null;
+        const activeSub =
+          mySubs.find((s) => s.status === 'revision') ||
+          mySubs.find((s) => s.status === 'draft') ||
+          mySubs[0] ||
+          null;
+        if (activeSub) {
+          const refTask = taskMap.get(Number(activeSub.taskId));
+          const refWork = refTask ? workMap.get(Number(refTask.workId)) : null;
+          if (refWork) {
+            fallbackContinue = {
+              workId: refWork.id,
+              title: refWork.title,
+              author: refWork.author,
+              stepKey: 'write',
+            };
+          }
+        } else if (myOutlines.length) {
+          const refWork = workMap.get(Number(myOutlines[0].workId));
+          if (refWork) {
+            fallbackContinue = {
+              workId: refWork.id,
+              title: refWork.title,
+              author: refWork.author,
+              stepKey: 'outline',
+            };
+          }
+        }
         const totalFlashcards = (window.VANFLOW_TOOLKIT && window.VANFLOW_TOOLKIT.FLASHCARDS ? window.VANFLOW_TOOLKIT.FLASHCARDS.length : 24);
         const totalDrills = (window.VANFLOW_TOOLKIT && window.VANFLOW_TOOLKIT.READING_COMP_DRILLS ? window.VANFLOW_TOOLKIT.READING_COMP_DRILLS.length : 3);
         const flashPct = totalFlashcards ? Math.round((studySt.masteredCards.length / totalFlashcards) * 100) : 0;
@@ -138,18 +191,20 @@
             </div>
           </section>
 
+          <div id="stContinueLearningHost"></div>
+
           <section class="card card--heritage mb-3 vf-reveal" aria-labelledby="stRoadmapHeading">
             <div class="flex-between mb-2">
               <div>
                 <h2 id="stRoadmapHeading" class="card__title">Lộ trình 4 chặng Ôn thi Ngữ văn THPT (Chuẩn 2025–2026)</h2>
                 <p class="text-sm text-muted" style="margin:4px 0 0;">Theo dõi tiến độ xuyên suốt từ Đọc phân tích sâu, Flashcards ghi nhớ, Đọc hiểu ngoài SGK đến Luyện viết bấm giờ.</p>
               </div>
-              <span class="streak-pill">🔥 Chuỗi ôn tập: ${studySt.streakDays} ngày</span>
+              <span class="streak-pill">${window.VF.icon('flame')} Chuỗi ôn tập: ${studySt.streakDays} ngày</span>
             </div>
             <div class="roadmap-steps">
               <div class="roadmap-step is-done">
                 <div class="flex-between mb-2"><strong>Chặng 1 · Tác phẩm</strong><span class="badge badge--success">Sẵn sàng</span></div>
-                <p class="text-sm text-muted" style="margin:0 0 8px;">Đọc phân tích sâu kiểu LitCharts &amp; Bản đồ SVG cho ${works.length} tác phẩm.</p>
+                <p class="text-sm text-muted" style="margin:0 0 8px;">Đọc phân tích sâu theo từng chi tiết &amp; Bản đồ SVG cho ${works.length} tác phẩm.</p>
                 <a class="btn btn--sm" href="${window.VF.url('student-work-view.html')}?tab=read">Đọc phân tích sâu →</a>
               </div>
               <div class="roadmap-step ${flashPct >= 50 ? 'is-done' : ''}">
@@ -171,40 +226,12 @@
           </section>
 
           <div class="split-7-5 mb-3">
-            <section class="card card--heritage vf-reveal" style="--stagger-index:1" aria-labelledby="stOpenTasksHeading">
+            <section class="card card--heritage" aria-labelledby="stOpenTasksHeading">
               <div class="card__header">
-                <h2 id="stOpenTasksHeading" class="card__title">Đề viết nghị luận đang mở nộp</h2>
-                <a class="btn btn--sm" href="${window.VF.url('student-writing.html')}">Vào không gian viết →</a>
+                <h2 id="stOpenTasksHeading" class="card__title">Đề viết cần ưu tiên</h2>
+                <a class="btn btn--sm" href="${window.VF.url('student-writing.html')}">Tất cả đề viết →</a>
               </div>
-              ${
-                openTasks.length
-                  ? openTasks
-                      .map((t) => {
-                        const work = workMap.get(Number(t.workId));
-                        const sub = subByTask.get(Number(t.id));
-                        return `
-                          <article class="outline-item">
-                            <div class="flex-between mb-2">
-                              <strong>${window.VF.escapeHtml(t.title)}</strong>
-                              ${sub ? window.VF.statusBadge(sub.status) : '<span class="badge badge--primary">Chưa viết</span>'}
-                            </div>
-                            <p class="text-sm text-muted" style="margin:0 0 8px;">
-                              Tác phẩm: <strong>${window.VF.escapeHtml(work ? work.title : 'Ngữ văn THPT')}</strong> ·
-                              Hạn nộp: ${window.VF.formatDate(t.dueDate)} · Tối thiểu ${t.minWords} từ
-                            </p>
-                            <div class="flex-gap">
-                              <a class="btn btn--primary btn--sm" href="${window.VF.url('student-writing.html')}?taskId=${t.id}">
-                                ${sub && sub.status === 'graded' ? 'Xem điểm Rubric' : sub ? 'Tiếp tục viết' : 'Bắt đầu viết'}
-                              </a>
-                              <a class="btn btn--sm" href="${window.VF.url('student-outline.html')}?workId=${t.workId}">Lập dàn ý</a>
-                              <a class="btn btn--sm" href="${window.VF.url('student-work-view.html')}?workId=${t.workId}">Đọc &amp; Bản đồ SVG</a>
-                            </div>
-                          </article>
-                        `;
-                      })
-                      .join('')
-                  : '<p class="text-muted text-sm">Hiện chưa có đề viết nào đang mở.</p>'
-              }
+              <div id="stUrgentTasksList"></div>
             </section>
 
             <section class="card vf-reveal" style="--stagger-index:2" aria-labelledby="stRubricSkillHeading">
@@ -220,9 +247,9 @@
               <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border-strong);">
                 <h3 class="card__title" style="font-size:1rem; margin-bottom:10px;">Lối tắt 4 công cụ tương tác</h3>
                 <div class="flex-gap">
-                  <a class="btn btn--primary btn--sm" href="${window.VF.url('student-work-view.html')}?workId=1">🗺️ Bản đồ SVG</a>
-                  <a class="btn btn--secondary btn--sm" href="${window.VF.url('student-outline.html')}">🌿 Lập dàn ý</a>
-                  <a class="btn btn--sm" href="${window.VF.url('student-quiz.html')}">🎯 Làm Quiz</a>
+                  <a class="btn btn--primary btn--sm" href="${window.VF.url('student-work-view.html')}?workId=1">${window.VF.icon('map')} Bản đồ SVG</a>
+                  <a class="btn btn--secondary btn--sm" href="${window.VF.url('student-outline.html')}">${window.VF.icon('list')} Lập dàn ý</a>
+                  <a class="btn btn--sm" href="${window.VF.url('student-quiz.html')}">${window.VF.icon('target')} Làm Quiz</a>
                 </div>
               </div>
             </section>
@@ -318,7 +345,7 @@
 
           <section class="card mt-3 vf-reveal" aria-labelledby="stNotebookHeading">
             <div class="card__header">
-              <h2 id="stNotebookHeading" class="card__title">🔖 Sổ tay Ôn thi cá nhân (${studySt.bookmarks.length} mục đã lưu)</h2>
+              <h2 id="stNotebookHeading" class="card__title">${window.VF.icon('bookmark')} Sổ tay Ôn thi cá nhân (${studySt.bookmarks.length} mục đã lưu)</h2>
               <a class="btn btn--sm" href="${window.VF.url('student-work-view.html')}?tab=toolkit">+ Khám phá thêm Lý luận &amp; Dẫn chứng</a>
             </div>
             ${
@@ -335,8 +362,8 @@
                     </div>
                     <p class="text-sm" style="margin:0 0 8px;">${window.VF.escapeHtml(b.content)}</p>
                     <div class="flex-gap">
-                      <button type="button" class="btn btn--sm" data-nb-copy="${window.VF.escapeHtml(b.content)}">📋 Sao chép</button>
-                      <button type="button" class="btn btn--sm" data-nb-del="${window.VF.escapeHtml(b.id)}">✕ Bỏ lưu</button>
+                      <button type="button" class="btn btn--sm" data-nb-copy="${window.VF.escapeHtml(b.content)}">${window.VF.icon('scroll')} Sao chép</button>
+                      <button type="button" class="btn btn--sm" data-nb-del="${window.VF.escapeHtml(b.id)}">${window.VF.icon('close')} Bỏ lưu</button>
                     </div>
                   </article>
                 `
@@ -344,10 +371,82 @@
                   .join('')}
               </div>
             `
-                : '<p class="text-sm text-muted" style="margin:0;">Chưa có mục nào được lưu. Khi đọc chú giải tác phẩm hoặc tra cứu kho Nhận định Lý luận / Dẫn chứng NLXH, hãy bấm <strong>🔖 Lưu Sổ tay</strong> để gom toàn bộ trích dẫn tâm đắc về đây!</p>'
+                : '<p class="text-sm text-muted" style="margin:0;">Chưa có mục nào được lưu. Khi đọc chú giải tác phẩm hoặc tra cứu kho Nhận định Lý luận / Dẫn chứng NLXH, hãy bấm <strong>Lưu Sổ tay</strong> để gom toàn bộ trích dẫn tâm đắc về đây!</p>'
             }
           </section>
         `;
+
+        function renderUrgentTasks() {
+          const listEl = document.getElementById('stUrgentTasksList');
+          if (!listEl) return;
+          if (!sortedOpenTasks.length) {
+            listEl.innerHTML = '<p class="text-muted text-sm">Hiện chưa có đề viết nào đang mở.</p>';
+            return;
+          }
+          const shown = showAllOpenTasks ? sortedOpenTasks : sortedOpenTasks.slice(0, 3);
+          listEl.innerHTML = `
+            ${shown
+              .map((t) => {
+                const work = workMap.get(Number(t.workId));
+                const sub = subByTask.get(Number(t.id));
+                const ctaLabel =
+                  sub && sub.status === 'revision'
+                    ? 'Sửa lại bài viết'
+                    : sub && sub.status === 'graded'
+                      ? 'Xem điểm Rubric'
+                      : sub
+                        ? 'Tiếp tục viết'
+                        : 'Bắt đầu viết';
+                return `
+                  <article class="outline-item">
+                    <div class="flex-between mb-2">
+                      <strong>${window.VF.escapeHtml(t.title)}</strong>
+                      ${sub ? window.VF.statusBadge(sub.status) : '<span class="badge badge--primary">Chưa viết</span>'}
+                    </div>
+                    <p class="text-sm text-muted" style="margin:0 0 10px;">
+                      Tác phẩm: <strong>${window.VF.escapeHtml(work ? work.title : 'Ngữ văn THPT')}</strong> ·
+                      Hạn nộp: ${window.VF.formatDate(t.dueDate)} · Tối thiểu ${t.minWords} từ
+                    </p>
+                    <div>
+                      <a class="btn btn--primary btn--sm" href="${window.VF.url('student-writing.html')}?taskId=${t.id}">
+                        ${ctaLabel}
+                      </a>
+                    </div>
+                  </article>
+                `;
+              })
+              .join('')}
+            ${
+              sortedOpenTasks.length > 3
+                ? `
+              <div class="mt-2">
+                <button type="button" id="btnToggleAllTasks" class="btn btn--sm">
+                  ${showAllOpenTasks ? 'Thu gọn (3 đề gấp nhất)' : `Xem tất cả (${sortedOpenTasks.length} đề)`}
+                </button>
+              </div>
+            `
+                : ''
+            }
+          `;
+          const toggleBtn = document.getElementById('btnToggleAllTasks');
+          if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+              showAllOpenTasks = !showAllOpenTasks;
+              renderUrgentTasks();
+            });
+          }
+        }
+        renderUrgentTasks();
+
+        const continueEl = document.getElementById('stContinueLearningHost');
+        if (continueEl && window.VFToolkit && typeof window.VFToolkit.renderContinueLearningCard === 'function') {
+          window.VFToolkit.renderContinueLearningCard(continueEl, {
+            works,
+            isStudent: true,
+            fallbackActivity: fallbackContinue,
+            allowDismiss: false,
+          });
+        }
 
         host.querySelectorAll('[data-nb-copy]').forEach((btn) => {
           btn.addEventListener('click', () => {

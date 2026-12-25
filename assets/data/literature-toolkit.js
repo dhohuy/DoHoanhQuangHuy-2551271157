@@ -51,7 +51,7 @@
       },
       {
         id: 'cr-1-4',
-        phrase: 'cắt nút dây mây cởi trói cho A Phủ rồi vụt chạy theo anh',
+        phrase: 'Mị rút con dao nhỏ cắt lúa, cắt nút dây mây',
         themeKey: 'khat-vong',
         device: 'Động từ mạnh liên tiếp & bước ngoặt tâm lý tất yếu',
         analysis: 'Hành động cắt dây trói không phải bộc phát mà là kết quả tất yếu của sức sống tiềm tàng. Mị cứu A Phủ cũng chính là tự cắt đứt sợi dây trói vô hình của cường quyền và thần quyền đè nặng đời mình.',
@@ -69,7 +69,7 @@
       },
       {
         id: 'cr-2-2',
-        phrase: 'tiếng chim hót ngoài kia vui vẻ quá, tiếng cười nói của những người đi chợ, tiếng anh thuyền chài gõ mái chèo đuổi cá',
+        phrase: 'Tiếng chim hót ngoài kia vui vẻ quá! Có tiếng cười nói của những người đi chợ. Anh thuyền chài gõ mái chèo đuổi cá.',
         themeKey: 'nhan-dao',
         device: 'Liệt kê âm thanh đời thường & diễn biến tâm lý tinh tế',
         analysis: 'Những thanh âm bình dị ấy ngày nào cũng vang lên nhưng hôm nay Chí mới thực sự "nghe thấy" — đánh dấu khoảnh khắc phần "người" trong hắn hồi sinh sau bao năm mê muội trong cơn say.',
@@ -77,7 +77,7 @@
       },
       {
         id: 'cr-2-3',
-        phrase: 'bát cháo hành bốc khói sang, Chí Phèo ngạc nhiên rồi mắt hình như ươn ướt',
+        phrase: 'Thằng này rất ngạc nhiên. Hết ngạc nhiên thì hắn thấy mắt hình như ươn ướt. Bởi vì lần này là lần thứ nhất hắn được một người đàn bà cho.',
         themeKey: 'nhan-dao',
         device: 'Chi tiết biểu tượng đa nghĩa (Bát cháo hành)',
         analysis: 'Bát cháo hành giải cảm bình dị của Thị Nở là hương vị đầu tiên của tình yêu thương vô vụ lợi mà Chí được nhận, khiến "con quỷ dữ" bật khóc vì xúc động và thèm được sống lương thiện.',
@@ -87,7 +87,7 @@
     3: [
       {
         id: 'cr-3-1',
-        phrase: 'chỉ mấy câu hò đẩy xe bò và bốn bát bánh đúc mà thị theo không về làm vợ',
+        phrase: 'Thị cắm đầu ăn một chặp bốn bát bánh đúc liền chẳng chuyện trò gì.',
         themeKey: 'hien-thuc',
         device: 'Tình huống truyện éo le, độc đáo ("nhặt được vợ")',
         analysis: 'Giữa nạn đói khủng khiếp năm 1945, thân phận con người rẻ rúng như cọng rơm cọng rác đến mức có thể "nhặt" về chỉ qua bốn bát bánh đúc — phơi bày tội ác của thực dân phát xít.',
@@ -95,7 +95,7 @@
       },
       {
         id: 'cr-3-2',
-        phrase: 'nồi cháo cám mà bà cụ Tứ trìu mến gọi là \'chè khoán\'',
+        phrase: 'Chè khoán đây, ngon đáo để cơ.',
         themeKey: 'nhan-dao',
         device: 'Chi tiết đối lập bi — hài & tấm lòng người mẹ nghèo',
         analysis: 'Nồi cháo cám đắng chát là hiện thực đói khát tột cùng, còn tên gọi "chè khoán" là cách nói giảm trìu mến thể hiện tấm lòng nhân hậu, nâng niu hạnh phúc mới chớm của bà cụ Tứ.',
@@ -165,7 +165,7 @@
     6: [
       {
         id: 'cr-6-1',
-        phrase: 'chim vàng anh, cây xoan đào, khung cửi và cuối cùng là quả thị vàng thơm ngát',
+        phrase: 'Lại nói chuyện Tấm chết hoá làm chim vàng anh.',
         themeKey: 'khat-vong',
         device: 'Chuỗi mô-típ hóa thân kỳ ảo & tăng tiến sức phản kháng',
         analysis: 'Mỗi lần bị mẹ con Cám hủy diệt, Tấm lại tái sinh mạnh mẽ và chủ động hơn, thể hiện sức sống bất diệt của cái thiện và ước mơ công lý của nhân dân lao động.',
@@ -173,7 +173,7 @@
       },
       {
         id: 'cr-6-2',
-        phrase: 'miếng trầu têm cánh phượng năm xưa',
+        phrase: 'Thấy trầu têm cánh phượng vua sực nhớ tới trầu vợ mình têm ngày trước cũng y như vậy',
         themeKey: 'nghe-thuat',
         device: 'Chi tiết nhận diện đậm bản sắc văn hóa Việt Nam',
         analysis: 'Miếng trầu têm cánh phượng vừa là biểu tượng tài hoa khéo léo của người phụ nữ Việt, vừa là sợi dây nối lại duyên lành đưa Tấm trở về vị trí xứng đáng.',
@@ -183,7 +183,7 @@
     7: [
       {
         id: 'cr-7-1',
-        phrase: 'Dữ dội và dịu êm, Ồn ào và lặng lẽ',
+        phrase: 'Dữ dội và dịu êm\nỒn ào và lặng lẽ',
         themeKey: 'nghe-thuat',
         device: 'Phép đối lập tương phản & cấu trúc song hành nhịp nhàng',
         analysis: 'Hai cặp tính từ trái ngược đặt cạnh nhau khắc họa những cung bậc cảm xúc phong phú, phức tạp và đầy nữ tính trong trái tim người phụ nữ khi yêu.',
@@ -191,7 +191,7 @@
       },
       {
         id: 'cr-7-2',
-        phrase: 'Sông không hiểu nổi mình, Sóng tìm ra tận bể',
+        phrase: 'Sông không hiểu nổi mình\nSóng tìm ra tận bể',
         themeKey: 'khat-vong',
         device: 'Nhân hóa & ẩn dụ khát vọng tình yêu hiện đại',
         analysis: 'Người phụ nữ không cam chịu không gian chật hẹp, tù túng mà chủ động vượt thoát để tìm đến sự đồng điệu bao la — nét hiện đại, táo bạo rất riêng của thơ Xuân Quỳnh.',
@@ -201,7 +201,7 @@
     8: [
       {
         id: 'cr-8-1',
-        phrase: 'Sống nhờ vào đồ đạc, của cải người khác đã là chuyện không nên, đằng này đến cái thân tôi cũng phải sống nhờ anh hàng thịt',
+        phrase: 'Sống nhờ vào đồ đạc, của cải người khác, đã là chuyện không nên, đằng này đến cái thân tôi cũng phải sống nhờ anh hàng thịt.',
         themeKey: 'nhan-dao',
         device: 'Đối thoại kịch căng thẳng & lập luận tăng tiến giàu chất triết lý',
         analysis: 'Lưu Quang Vũ đặt nhân vật vào bi kịch "bên trong một đằng, bên ngoài một nẻo" để đặt ra câu hỏi muôn thuở: giá trị thực sự của sự sống là tồn tại thể xác hay được sống toàn vẹn là chính mình?',

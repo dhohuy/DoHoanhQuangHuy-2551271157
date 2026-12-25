@@ -3,7 +3,7 @@
     <!-- Thân tre chính -->
     <path d="M78 350 L84 268 M84 262 L90 176 M90 170 L96 86 M96 80 L102 16" stroke-width="6" stroke-opacity="0.75"/>
     <!-- Đốt tre chính -->
-    <path d="M77 265 Q84 261 91 265 M83 173 Q90 169 97 173 M89 83 Q96 79 103 83" stroke-width="2.5" stroke="#8C2D19" stroke-opacity="0.7"/>
+    <path d="M77 265 Q84 261 91 265 M83 173 Q90 169 97 173 M89 83 Q96 79 103 83" stroke-width="2.5" stroke="#356396" stroke-opacity="0.7"/>
     <!-- Thân tre phụ mảnh -->
     <path d="M44 350 L48 282 M48 276 L53 204 M53 198 L58 128" stroke-width="3.6" stroke-opacity="0.5"/>
     <path d="M43 279 Q48 276 53 279 M48 201 Q53 198 58 201" stroke-width="1.8" stroke-opacity="0.55"/>

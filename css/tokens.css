@@ -1,74 +1,74 @@
 /* ==========================================================================
-   VĂNFLOW — HỆ THỐNG DESIGN TOKENS "MODERN LITERARY EDITORIAL" (css/tokens.css)
-   Phong cách: Tạp chí Văn học Hiện đại (Giấy ngà · Đỏ rượu vang · Mực đen · Xanh olive)
+   VĂNFLOW — HỆ THỐNG DESIGN TOKENS "BẮC ÂU NORD" (css/tokens.css)
+   Phong cách: Bắc Âu Nord (Frost × Aurora) — Xanh Băng · Lục Cực quang · Cam Hoàng hôn · Cát Tuyết
    Chuẩn tương phản: WCAG 2.2 AA (>= 4.5:1) trên cả Light Mode & Dark Mode độc lập
    Phông chữ an toàn dấu Tiếng Việt trên Windows: Lora (Editorial Serif) + Be Vietnam Pro (Sans)
    ========================================================================== */
 
 :root {
-  /* 1. BẢNG MÀU SÁNG — GIẤY NGÀ TỰ NHIÊN · ĐỎ RƯỢU VANG · MỰC IN · XANH OLIVE */
-  --bg-page: #f5f0e7;            /* Giấy ngà tự nhiên — nền đọc ấm áp, dễ chịu */
-  --bg-subtle: #ece5d9;          /* Giấy ngà trầm — nền phụ, rãnh tab, khối trích dẫn */
-  --bg-surface: #fcfaf6;         /* Trang giấy sáng ấm — nền Card, Modal, khung đọc */
-  --bg-elevated: #fdfbf8;        /* Lớp nổi cao hơn (dropdown, popover, mặt sau flashcard) */
-  --bg-glass: rgba(245, 240, 231, 0.92);
-  --bg-sidebar: #efe8dc;         /* Vùng điều hướng tách nhẹ khỏi nội dung chính */
-  --bg-dark-btn: #35312d;        /* Nút phụ trung tính màu mực than ấm (hover #292724) */
-  --bg-dark-btn-hover: #292724;
+  /* 1. BẢNG MÀU SÁNG — NORD SNOW STORM · FROST BLUE · AURORA TEAL · SUNSET CORAL */
+  --bg-page: #f3f6fa;            /* Nền sương tuyết sáng trong, dịu mắt khi đọc văn dài */
+  --bg-subtle: #e7ecf3;          /* Nền phụ, dải lọc, rãnh tab & khối phân vùng */
+  --bg-surface: #ffffff;         /* Nền thẻ Card, Modal, khung đọc tác phẩm sắc nét */
+  --bg-elevated: #ffffff;        /* Lớp nổi cao hơn (dropdown, popover, mặt sau flashcard) */
+  --bg-glass: rgba(243, 246, 250, 0.92);
+  --bg-sidebar: #eaeff6;         /* Thanh điều hướng bên trái tách nhẹ khỏi nội dung chính */
+  --bg-dark-btn: #2e3440;        /* Nút trung tính đậm (Nord Polar Night) */
+  --bg-dark-btn-hover: #222730;
 
-  /* Phân cấp chữ mực in */
-  --text-heading: #292724;       /* Mực in đen ấm cho tiêu đề (~14.3:1 trên #FCFAF6) */
-  --text-main: #292724;          /* Tương thích biến chữ chính toàn hệ thống */
-  --text-body: #4b4640;          /* Mực chữ nội dung dài dễ đọc (~9.0:1 trên #FCFAF6) */
-  --text-muted: #6d655b;         /* Tinh chỉnh từ #82796E đạt chuẩn WCAG AA (~5.6:1 trên #FCFAF6, ~5.1:1 trên #F5F0E7) */
-  --text-sidebar: #292724;
-  --text-sidebar-muted: #59534c;
+  /* Phân cấp chữ Bắc Âu sắc nét */
+  --text-heading: #242933;       /* Đậm sâu Nord Polar Night (~14.5:1 trên #FFFFFF) */
+  --text-main: #2e3440;          /* Chữ chính toàn hệ thống (~12.4:1 trên #FFFFFF) */
+  --text-body: #3b4354;          /* Chữ văn bản dài dễ đọc (~9.9:1 trên #FFFFFF) */
+  --text-muted: #556075;         /* Chữ phụ đạt WCAG 2.2 AA (~6.2:1 trên #FFFFFF, ~5.7:1 trên #F3F6FA) */
+  --text-sidebar: #2e3440;
+  --text-sidebar-muted: #505b70;
 
-  /* Hệ đường kẻ mảnh kiểu ấn phẩm tạp chí */
-  --border-color: #e4dacb;       /* Viền mảnh màu giấy ấm */
-  --border-strong: #cfc3b1;      /* Viền ô nhập liệu, thẻ nổi & khung tương tác */
-  --border-editorial: rgba(113, 60, 70, 0.24);
+  /* Hệ đường kẻ mảnh thanh thoát */
+  --border-color: #d8dee9;       /* Viền mảnh Snow Storm */
+  --border-strong: #c2cbd9;      /* Viền ô nhập liệu, thẻ nổi & khung tương tác */
+  --border-editorial: rgba(53, 99, 150, 0.28);
 
-  /* Màu chủ đạo — Đỏ rượu vang (nhận diện & hành động chính) */
-  --color-primary: #713c46;         /* Đỏ rượu vang (~8.3:1 trên #FCFAF6, ~6.5:1 trên #EDE0DF) */
-  --color-primary-hover: #5e3039;   /* Hover sâu ấm (~10.3:1) */
-  --color-primary-active: #4c252d;  /* Active rõ ràng */
-  --color-primary-soft: #ede0df;    /* Nền nhấn rượu vang nhạt */
-  --color-primary-btn-bg: #713c46;
-  --color-primary-btn-text: #fcfaf6;
+  /* Màu chủ đạo — Xanh Băng Nord Frost (nhận diện & hành động chính) */
+  --color-primary: #356396;         /* ~6.2:1 trên #FFFFFF, ~5.3:1 trên #E9F1FA */
+  --color-primary-hover: #284e78;   /* Hover sâu chắc (~8.5:1) */
+  --color-primary-active: #1d3c5e;  /* Active rõ ràng */
+  --color-primary-soft: #e9f1fa;    /* Nền nhấn xanh băng nhạt */
+  --color-primary-btn-bg: #356396;
+  --color-primary-btn-text: #ffffff;
 
-  /* Màu hỗ trợ — Xanh Olive (phân loại phụ, tiến độ, hoàn thành) */
-  --color-secondary: #74806a;       /* Xanh olive nền/đồ họa */
-  --color-olive: #74806a;
-  --color-olive-text: #4d5945;      /* Olive mực in đạt WCAG AA (~7.0:1 trên #FCFAF6, ~5.8:1 trên #E7E9E0) */
-  --color-olive-soft: #e7e9e0;
-  --color-bamboo: #5b6952;          /* Thanh tiến độ phụ & hoàn thành */
+  /* Màu phụ hài hòa — Xanh Ngọc Cực quang (Aurora Teal: nút phụ, lọc, tiến độ, hoàn thành) */
+  --color-secondary: #2d7f85;       /* Đồ họa & đường viền Aurora Teal */
+  --color-olive: #2d7f85;           /* Giữ tên token tương thích ngược toàn dự án */
+  --color-olive-text: #22666b;      /* Chữ Aurora đậm đạt WCAG AA (~6.5:1 trên #FFFFFF, ~5.9:1 trên #E6F5F6) */
+  --color-olive-soft: #e6f5f6;
+  --color-bamboo: #3f7350;          /* Thanh tiến độ phụ & hoàn thành */
 
-  /* Điểm nhấn tiết chế — Vàng giấy (chỉ dùng cho đường kẻ, chỉ mục, trích dẫn) */
-  --color-accent: #b18a5b;
-  --color-gold: #b18a5b;
-  --color-gold-text: #7c5c34;       /* Vàng giấy trầm đạt WCAG AA (~5.7:1 trên #FCFAF6) */
-  --color-gold-soft: #f3eadc;
+  /* Điểm nhấn ấm — Cam Hoàng hôn Nord Sunset (trích dẫn, chỉ mục, huy hiệu nổi bật) */
+  --color-accent: #bd5342;          /* Cam đất hoàng hôn cân bằng tông lạnh */
+  --color-gold: #bd5342;
+  --color-gold-text: #9c3f30;       /* Chữ cam trầm đạt WCAG AA (~6.4:1 trên #FFFFFF, ~5.8:1 trên #FDEFEC) */
+  --color-gold-soft: #fdefec;
 
-  /* 2. MÀU TRẠNG THÁI NGHIỆP VỤ (HÀI HÒA ẤN PHẨM · ĐẠT WCAG 2.2 AA >= 4.5:1) */
-  --color-success: #4a5942;
-  --color-success-bg: #e7e9e0;
-  --color-success-border: rgba(116, 128, 106, 0.38);
-  --color-warning: #7c5725;
-  --color-warning-bg: #f4ebdc;
-  --color-warning-border: rgba(177, 138, 91, 0.42);
-  --color-danger: #8f3030;
-  --color-danger-bg: #f4e3e2;
-  --color-danger-border: rgba(143, 48, 48, 0.35);
-  --color-neutral: #4b4640;
-  --color-neutral-bg: #ece5d9;
+  /* 2. MÀU TRẠNG THÁI NGHIỆP VỤ (HÀI HÒA NORD · ĐẠT WCAG 2.2 AA >= 4.5:1) */
+  --color-success: #22666b;
+  --color-success-bg: #e6f5f6;
+  --color-success-border: rgba(45, 127, 133, 0.34);
+  --color-warning: #9c3f30;
+  --color-warning-bg: #fdefec;
+  --color-warning-border: rgba(189, 83, 66, 0.36);
+  --color-danger: #b83745;
+  --color-danger-bg: #fcecef;
+  --color-danger-border: rgba(184, 55, 69, 0.34);
+  --color-neutral: #434c5e;
+  --color-neutral-bg: #e7ecf3;
 
-  /* Bề mặt overlay, tooltip & toast đồng bộ tông ấm */
-  --surface-overlay: rgba(25, 24, 23, 0.56);
-  --surface-ink: #292724;
-  --surface-ink-text: #f5f0e7;
-  --surface-scrim: rgba(25, 24, 23, 0.84);
-  --mark-bg: rgba(177, 138, 91, 0.24);
+  /* Bề mặt overlay, tooltip & toast đồng bộ tông Polar Night */
+  --surface-overlay: rgba(36, 41, 51, 0.56);
+  --surface-ink: #2e3440;
+  --surface-ink-text: #eceff4;
+  --surface-scrim: rgba(30, 36, 48, 0.84);
+  --mark-bg: rgba(235, 203, 139, 0.32);
 
   /* 3. HỆ THỐNG TYPOGRAPHY XUẤT BẢN (AN TOÀN DẤU TIẾNG VIỆT WINDOWS) */
   --font-sans: "Be Vietnam Pro", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
@@ -77,7 +77,7 @@
   --font-reading: "Noto Serif", "Lora", Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
 
-  /* 4. KÍCH THƯỚC, BO GÓC TẠP CHÍ & ĐỔ BÓNG TỰ NHIÊN NHẸ */
+  /* 4. KÍCH THƯỚC, BO GÓC BẮC ÂU & ĐỔ BÓNG NHẸ TINH TẾ */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -85,14 +85,14 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 13px;
 
-  --shadow-sm: 0 1px 2px rgba(41, 39, 36, 0.045), 0 1px 3px rgba(41, 39, 36, 0.03);
-  --shadow-md: 0 6px 18px rgba(41, 39, 36, 0.065), 0 2px 6px rgba(41, 39, 36, 0.04);
-  --shadow-lg: 0 16px 38px rgba(41, 39, 36, 0.13);
-  --focus-ring: 0 0 0 3px rgba(113, 60, 70, 0.18);
+  --shadow-sm: 0 1px 2px rgba(46, 52, 64, 0.05), 0 1px 3px rgba(46, 52, 64, 0.035);
+  --shadow-md: 0 8px 22px rgba(46, 52, 64, 0.075), 0 2px 6px rgba(46, 52, 64, 0.04);
+  --shadow-lg: 0 16px 38px rgba(46, 52, 64, 0.14);
+  --focus-ring: 0 0 0 3px rgba(53, 99, 150, 0.22);
 
   /* 5. BỐ CỤC & CHẾ ĐỘ ĐỌC (READING MODE) */
   --sidebar-width: 248px;
@@ -107,146 +107,152 @@
   --dur-base: 240ms;
   --dur-slow: 360ms;
 
-  /* 7. HƠI THỞ NỀN TẠP CHÍ (ẤM ÁP, KHÔNG LẠM DỤNG HOA VĂN CỔ) */
-  --editorial-bg-glow: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(113, 60, 70, 0.045), transparent 72%);
+  /* 7. VẦNG SÁNG BẮC ÂU HAI SẮC NHẸ Ở ĐẦU TRANG (BĂNG LAM + HOÀNG HÔN) */
+  --editorial-bg-glow:
+    radial-gradient(ellipse 50% 36% at 15% 0%, rgba(94, 129, 172, 0.12), transparent 68%),
+    radial-gradient(ellipse 44% 34% at 85% 0%, rgba(208, 135, 112, 0.11), transparent 68%);
 }
 
 /* ==========================================================================
-   CHẾ ĐỘ TỐI ĐỘC LẬP — PHÒNG ĐỌC ĐÊM ẤM (TỰ ĐỘNG THEO HỆ ĐIỀU HÀNH)
+   CHẾ ĐỘ TỐI ĐỘC LẬP — NORD POLAR NIGHT (TỰ ĐỘNG THEO HỆ ĐIỀU HÀNH)
    ========================================================================== */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg-page: #191817;
-    --bg-subtle: #211f1d;
-    --bg-surface: #282522;
-    --bg-elevated: #302c28;
-    --bg-glass: rgba(25, 24, 23, 0.92);
-    --bg-sidebar: #1f1d1b;
-    --bg-dark-btn: #3a3530;
-    --bg-dark-btn-hover: #47413b;
+    --bg-page: #242933;
+    --bg-subtle: #292f3b;
+    --bg-surface: #2e3440;
+    --bg-elevated: #3b4252;
+    --bg-glass: rgba(36, 41, 51, 0.92);
+    --bg-sidebar: #272c37;
+    --bg-dark-btn: #3b4252;
+    --bg-dark-btn-hover: #464f63;
 
-    --text-heading: #f0e9de;
-    --text-main: #f0e9de;
-    --text-body: #dcd3c5;
-    --text-muted: #b5aa9c;         /* Đạt WCAG AA (~6.3:1 trên #282522, ~6.8:1 trên #211F1D) */
-    --text-sidebar: #f0e9de;
-    --text-sidebar-muted: #b8aea0;
+    --text-heading: #eceff4;
+    --text-main: #e5e9f0;
+    --text-body: #d8dee9;
+    --text-muted: #a8b4c8;         /* Đạt WCAG AA (~6.1:1 trên #2E3440, ~5.0:1 trên #3B4252) */
+    --text-sidebar: #e5e9f0;
+    --text-sidebar-muted: #a8b4c8;
 
-    --border-color: #403a34;
-    --border-strong: #544c44;
-    --border-editorial: rgba(212, 138, 149, 0.28);
+    --border-color: #3f4759;
+    --border-strong: #4c566a;
+    --border-editorial: rgba(136, 192, 208, 0.32);
 
-    /* Đỏ rượu vang điều chỉnh sáng dịu cho nền tối */
-    --color-primary: #d48a95;         /* ~5.85:1 trên #282522, ~6.8:1 trên #191817 */
-    --color-primary-hover: #e29ea8;
-    --color-primary-active: #c27682;
-    --color-primary-soft: rgba(181, 101, 114, 0.19);
-    --color-primary-btn-bg: #8d4956;  /* Nút rượu vang ấm sâu (~6.1:1 với #F8F4ED) */
-    --color-primary-btn-text: #f8f4ed;
+    /* Xanh Băng Nord Frost Ice sáng dịu trên nền Polar Night */
+    --color-primary: #88c0d0;         /* ~7.0:1 trên #2E3440, ~5.7:1 trên #3B4252 */
+    --color-primary-hover: #a4d2df;
+    --color-primary-active: #72afc1;
+    --color-primary-soft: rgba(136, 192, 208, 0.16);
+    --color-primary-btn-bg: #3f6b99;  /* Nút xanh băng sâu (~5.6:1 với #FFFFFF) */
+    --color-primary-btn-text: #ffffff;
 
-    /* Xanh olive & vàng giấy tiết chế cho nền tối */
-    --color-secondary: #9ca891;
-    --color-olive: #9ca891;
-    --color-olive-text: #aebaa3;
-    --color-olive-soft: rgba(140, 154, 128, 0.18);
-    --color-bamboo: #9ca891;
+    /* Lục Cực quang & Cam Hoàng hôn dịu mắt cho nền tối */
+    --color-secondary: #a3be8c;
+    --color-olive: #a3be8c;
+    --color-olive-text: #b7d0a2;      /* ~8.2:1 trên #2E3440 */
+    --color-olive-soft: rgba(163, 190, 140, 0.16);
+    --color-bamboo: #a3be8c;
 
-    --color-accent: #cca876;
-    --color-gold: #cca876;
-    --color-gold-text: #d7b686;
-    --color-gold-soft: rgba(204, 168, 118, 0.16);
+    --color-accent: #e0967e;
+    --color-gold: #ebcb8b;
+    --color-gold-text: #ebcb8b;       /* ~8.8:1 trên #2E3440 */
+    --color-gold-soft: rgba(224, 150, 126, 0.16);
 
-    --color-success: #aebaa3;
-    --color-success-bg: rgba(140, 154, 128, 0.18);
-    --color-success-border: rgba(174, 186, 163, 0.32);
-    --color-warning: #dfc08d;
-    --color-warning-bg: rgba(204, 168, 118, 0.17);
-    --color-warning-border: rgba(223, 192, 141, 0.34);
-    --color-danger: #e89b96;
-    --color-danger-bg: rgba(208, 104, 100, 0.2);
-    --color-danger-border: rgba(232, 155, 150, 0.35);
-    --color-neutral: #d1c7b8;
-    --color-neutral-bg: rgba(194, 184, 170, 0.13);
+    --color-success: #b7d0a2;
+    --color-success-bg: rgba(163, 190, 140, 0.16);
+    --color-success-border: rgba(163, 190, 140, 0.34);
+    --color-warning: #ebcb8b;
+    --color-warning-bg: rgba(235, 203, 139, 0.16);
+    --color-warning-border: rgba(235, 203, 139, 0.36);
+    --color-danger: #e68a93;
+    --color-danger-bg: rgba(191, 97, 106, 0.22);
+    --color-danger-border: rgba(230, 138, 147, 0.36);
+    --color-neutral: #d8dee9;
+    --color-neutral-bg: rgba(168, 180, 200, 0.14);
 
-    --surface-overlay: rgba(12, 11, 10, 0.68);
-    --surface-ink: #302c28;
-    --surface-ink-text: #f0e9de;
-    --surface-scrim: rgba(18, 17, 16, 0.88);
-    --mark-bg: rgba(204, 168, 118, 0.24);
+    --surface-overlay: rgba(18, 22, 29, 0.72);
+    --surface-ink: #3b4252;
+    --surface-ink-text: #eceff4;
+    --surface-scrim: rgba(22, 26, 34, 0.88);
+    --mark-bg: rgba(235, 203, 139, 0.24);
 
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
     --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.56);
-    --focus-ring: 0 0 0 3px rgba(212, 138, 149, 0.26);
+    --focus-ring: 0 0 0 3px rgba(136, 192, 208, 0.28);
 
-    --editorial-bg-glow: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(141, 73, 86, 0.11), transparent 72%);
+    --editorial-bg-glow:
+      radial-gradient(ellipse 50% 36% at 15% 0%, rgba(136, 192, 208, 0.16), transparent 70%),
+      radial-gradient(ellipse 44% 34% at 85% 0%, rgba(208, 135, 112, 0.14), transparent 70%);
   }
 }
 
 /* ==========================================================================
-   CHẾ ĐỘ TỐI KÍCH HOẠT THỦ CÔNG ([data-theme="dark"])
+   CHẾ ĐỘ TỐI KÍCH HOẠT THỦ CÔNG ([data-theme="dark"]) — NORD POLAR NIGHT
    ========================================================================== */
 :root[data-theme="dark"] {
-  --bg-page: #191817;
-  --bg-subtle: #211f1d;
-  --bg-surface: #282522;
-  --bg-elevated: #302c28;
-  --bg-glass: rgba(25, 24, 23, 0.92);
-  --bg-sidebar: #1f1d1b;
-  --bg-dark-btn: #3a3530;
-  --bg-dark-btn-hover: #47413b;
+  --bg-page: #242933;
+  --bg-subtle: #292f3b;
+  --bg-surface: #2e3440;
+  --bg-elevated: #3b4252;
+  --bg-glass: rgba(36, 41, 51, 0.92);
+  --bg-sidebar: #272c37;
+  --bg-dark-btn: #3b4252;
+  --bg-dark-btn-hover: #464f63;
 
-  --text-heading: #f0e9de;
-  --text-main: #f0e9de;
-  --text-body: #dcd3c5;
-  --text-muted: #b5aa9c;
-  --text-sidebar: #f0e9de;
-  --text-sidebar-muted: #b8aea0;
+  --text-heading: #eceff4;
+  --text-main: #e5e9f0;
+  --text-body: #d8dee9;
+  --text-muted: #a8b4c8;
+  --text-sidebar: #e5e9f0;
+  --text-sidebar-muted: #a8b4c8;
 
-  --border-color: #403a34;
-  --border-strong: #544c44;
-  --border-editorial: rgba(212, 138, 149, 0.28);
+  --border-color: #3f4759;
+  --border-strong: #4c566a;
+  --border-editorial: rgba(136, 192, 208, 0.32);
 
-  --color-primary: #d48a95;
-  --color-primary-hover: #e29ea8;
-  --color-primary-active: #c27682;
-  --color-primary-soft: rgba(181, 101, 114, 0.19);
-  --color-primary-btn-bg: #8d4956;
-  --color-primary-btn-text: #f8f4ed;
+  --color-primary: #88c0d0;
+  --color-primary-hover: #a4d2df;
+  --color-primary-active: #72afc1;
+  --color-primary-soft: rgba(136, 192, 208, 0.16);
+  --color-primary-btn-bg: #3f6b99;
+  --color-primary-btn-text: #ffffff;
 
-  --color-secondary: #9ca891;
-  --color-olive: #9ca891;
-  --color-olive-text: #aebaa3;
-  --color-olive-soft: rgba(140, 154, 128, 0.18);
-  --color-bamboo: #9ca891;
+  --color-secondary: #a3be8c;
+  --color-olive: #a3be8c;
+  --color-olive-text: #b7d0a2;
+  --color-olive-soft: rgba(163, 190, 140, 0.16);
+  --color-bamboo: #a3be8c;
 
-  --color-accent: #cca876;
-  --color-gold: #cca876;
-  --color-gold-text: #d7b686;
-  --color-gold-soft: rgba(204, 168, 118, 0.16);
+  --color-accent: #e0967e;
+  --color-gold: #ebcb8b;
+  --color-gold-text: #ebcb8b;
+  --color-gold-soft: rgba(224, 150, 126, 0.16);
 
-  --color-success: #aebaa3;
-  --color-success-bg: rgba(140, 154, 128, 0.18);
-  --color-success-border: rgba(174, 186, 163, 0.32);
-  --color-warning: #dfc08d;
-  --color-warning-bg: rgba(204, 168, 118, 0.17);
-  --color-warning-border: rgba(223, 192, 141, 0.34);
-  --color-danger: #e89b96;
-  --color-danger-bg: rgba(208, 104, 100, 0.2);
-  --color-danger-border: rgba(232, 155, 150, 0.35);
-  --color-neutral: #d1c7b8;
-  --color-neutral-bg: rgba(194, 184, 170, 0.13);
+  --color-success: #b7d0a2;
+  --color-success-bg: rgba(163, 190, 140, 0.16);
+  --color-success-border: rgba(163, 190, 140, 0.34);
+  --color-warning: #ebcb8b;
+  --color-warning-bg: rgba(235, 203, 139, 0.16);
+  --color-warning-border: rgba(235, 203, 139, 0.36);
+  --color-danger: #e68a93;
+  --color-danger-bg: rgba(191, 97, 106, 0.22);
+  --color-danger-border: rgba(230, 138, 147, 0.36);
+  --color-neutral: #d8dee9;
+  --color-neutral-bg: rgba(168, 180, 200, 0.14);
 
-  --surface-overlay: rgba(12, 11, 10, 0.68);
-  --surface-ink: #302c28;
-  --surface-ink-text: #f0e9de;
-  --surface-scrim: rgba(18, 17, 16, 0.88);
-  --mark-bg: rgba(204, 168, 118, 0.24);
+  --surface-overlay: rgba(18, 22, 29, 0.72);
+  --surface-ink: #3b4252;
+  --surface-ink-text: #eceff4;
+  --surface-scrim: rgba(22, 26, 34, 0.88);
+  --mark-bg: rgba(235, 203, 139, 0.24);
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.32);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
   --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.56);
-  --focus-ring: 0 0 0 3px rgba(212, 138, 149, 0.26);
+  --focus-ring: 0 0 0 3px rgba(136, 192, 208, 0.28);
 
-  --editorial-bg-glow: radial-gradient(ellipse 80% 45% at 50% -12%, rgba(141, 73, 86, 0.11), transparent 72%);
+  --editorial-bg-glow:
+    radial-gradient(ellipse 50% 36% at 15% 0%, rgba(136, 192, 208, 0.16), transparent 70%),
+    radial-gradient(ellipse 44% 34% at 85% 0%, rgba(208, 135, 112, 0.14), transparent 70%);
 }

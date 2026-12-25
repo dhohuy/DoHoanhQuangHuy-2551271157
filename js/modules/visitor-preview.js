@@ -73,14 +73,20 @@
                 <p class="text-sm text-muted" style="margin:0;">${window.VF.escapeHtml(work.summary)}</p>
               </div>
               <div>
-                <img class="work-card__cover" style="margin-bottom:0;" src="${window.VF.asset(work.coverImage)}" alt="Bìa minh họa tác phẩm ${window.VF.escapeHtml(work.title)}">
+                ${
+                  work.coverImage
+                    ? `<img class="work-card__cover" style="margin-bottom:0;" src="${window.VF.asset(work.coverImage)}" alt="Ảnh bìa tác phẩm ${window.VF.escapeHtml(work.title)}">`
+                    : window.VF.renderBookCover(work, genre ? genre.name : 'Ngữ văn THPT', { size: 'detail' })
+                }
               </div>
             </div>
             ${window.VF.renderBlockquote(work.featuredQuote)}
           </section>
 
+          <div id="previewStudyPathHost" class="zen-hide"></div>
+
           <section class="mb-3" aria-labelledby="previewReadHeading">
-            <h2 id="previewReadHeading" class="mb-2">1. Trích đoạn &amp; Chế độ Đọc phân tích sâu (Close Reading + Zen Mode)</h2>
+            <h2 id="previewReadHeading" class="mb-2">1. Toàn văn tác phẩm &amp; Đọc phân tích sâu (Chế độ tập trung)</h2>
             <div id="previewCloseReadHost"></div>
           </section>
 
@@ -132,6 +138,29 @@
           workGallery,
           'Tác phẩm này chưa có tranh minh họa bổ sung.'
         );
+
+        // Lộ trình học 5 bước + lưu tiến độ đọc thử của Khách (ghi rõ bước cần đăng nhập HS)
+        if (window.VFToolkit) {
+          const curUser = window.VF.auth.getCurrentUser();
+          const isStudent = Boolean(curUser && curUser.role === 'student');
+          window.VFToolkit.markWorkStep(work.id, 'read', true, { title: work.title, author: work.author });
+          const renderPreviewPath = (activeKey = 'read') => {
+            window.VFToolkit.renderWorkStudyPath(document.getElementById('previewStudyPathHost'), work, {
+              activeStep: activeKey,
+              isStudent,
+            });
+          };
+          renderPreviewPath(window.location.hash === '#previewMapHeading' ? 'map' : 'read');
+          const mapStageEl = document.getElementById('previewMapStage');
+          if (mapStageEl) {
+            mapStageEl.addEventListener('click', (e) => {
+              if (e.target.closest('.map-node, .map-edge-label')) {
+                window.VFToolkit.markWorkStep(work.id, 'map', true, { title: work.title, author: work.author });
+                renderPreviewPath('map');
+              }
+            });
+          }
+        }
       } catch (err) {
         window.VF.renderError(contentHost, err.message, loadPreview);
       }

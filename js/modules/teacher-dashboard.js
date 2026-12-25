@@ -190,9 +190,9 @@
             <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border-strong);">
               <h3 class="card__title" style="font-size:1rem; margin-bottom:10px;">Tác vụ Giáo viên nhanh</h3>
               <div class="flex-gap">
-                <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-work-manage.html')}">📚 Soạn Tác phẩm &amp; SVG</a>
-                <a class="btn btn--secondary btn--sm" href="${window.VF.url('teacher-outline-build.html')}">🧩 Dựng khung dàn ý</a>
-                <a class="btn btn--sm" href="${window.VF.url('teacher-assignment.html')}">📝 Giao đề mới</a>
+                <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-work-manage.html')}">${window.VF.icon('book')} Soạn Tác phẩm &amp; SVG</a>
+                <a class="btn btn--secondary btn--sm" href="${window.VF.url('teacher-outline-build.html')}">${window.VF.icon('puzzle')} Dựng khung dàn ý</a>
+                <a class="btn btn--sm" href="${window.VF.url('teacher-assignment.html')}">${window.VF.icon('pen')} Giao đề mới</a>
               </div>
             </div>
           </section>

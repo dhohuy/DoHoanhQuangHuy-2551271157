@@ -123,6 +123,25 @@
         showHint: false,
         selectedOption: null,
       };
+
+      const spHost = document.getElementById('quizStudyPathHost');
+      if (spHost && window.VFToolkit) {
+        const pickedWork = selected !== 'all' ? works.find((w) => Number(w.id) === Number(selected)) : null;
+        if (pickedWork) {
+          window.VFToolkit.recordStudyActivity({
+            workId: pickedWork.id,
+            title: pickedWork.title,
+            author: pickedWork.author,
+            stepKey: 'quiz',
+          });
+          window.VFToolkit.renderWorkStudyPath(spHost, pickedWork, {
+            activeStep: 'quiz',
+            isStudent: true,
+          });
+        } else {
+          spHost.innerHTML = '';
+        }
+      }
       renderQuestion();
     }
 
@@ -143,7 +162,7 @@
               <span class="badge badge--neutral">${window.VF.escapeHtml(work ? work.title : 'Ngữ văn THPT')}</span>
             </div>
             <button type="button" id="btnToggleHint" class="btn btn--sm" ${answered ? 'disabled' : ''}>
-              ${session.showHint ? 'Ẩn gợi ý' : '💡 Xem gợi ý phân tích'}
+              ${session.showHint ? 'Ẩn gợi ý' : `${window.VF.icon('bulb')} Xem gợi ý phân tích`}
             </button>
           </div>
 
@@ -157,7 +176,7 @@
             session.showHint && !answered
               ? `
             <div style="padding:11px 14px; border-radius:var(--radius-sm); background:var(--color-warning-bg); color:var(--color-warning); border:1px solid var(--color-warning); margin-bottom:14px; font-size:0.9rem;">
-              <strong>💡 Gợi ý tư duy:</strong> ${window.VF.escapeHtml(q.hint || 'Hãy liên hệ trực tiếp diễn biến tâm lý nhân vật trong văn bản.')}
+              <strong>${window.VF.icon('bulb')} Gợi ý tư duy:</strong> ${window.VF.escapeHtml(q.hint || 'Hãy liên hệ trực tiếp diễn biến tâm lý nhân vật trong văn bản.')}
             </div>
           `
               : ''
@@ -197,7 +216,7 @@
               <p class="text-sm" style="margin:6px 0 0;">${window.VF.escapeHtml(q.explanation)}</p>
             </div>
             <div class="flex-between mt-3">
-              <a class="text-sm" href="${window.VF.url('student-work-view.html')}?workId=${q.workId}">📖 Mở lại tác phẩm &amp; Bản đồ SVG</a>
+              <a class="text-sm" href="${window.VF.url('student-work-view.html')}?workId=${q.workId}">${window.VF.icon('book')} Mở lại tác phẩm &amp; Bản đồ SVG</a>
               <button type="button" id="btnNextQuestion" class="btn btn--primary">
                 ${isLast ? 'Hoàn thành & Lưu kết quả Quiz →' : 'Câu tiếp theo →'}
               </button>
@@ -262,6 +281,20 @@
           status: 'completed',
         });
         window.VF.toast(`Đã lưu kết quả Quiz: ${score}/${total} câu đúng (${pct}%)!`, 'success');
+        if (window.VFToolkit && session.workId) {
+          const wObj = works.find((w) => Number(w.id) === Number(session.workId));
+          window.VFToolkit.markWorkStep(session.workId, 'quiz', true, {
+            title: wObj ? wObj.title : '',
+            author: wObj ? wObj.author : '',
+          });
+          const spHost = document.getElementById('quizStudyPathHost');
+          if (spHost && wObj && !session.isCombined) {
+            window.VFToolkit.renderWorkStudyPath(spHost, wObj, {
+              activeStep: 'quiz',
+              isStudent: true,
+            });
+          }
+        }
       } catch (err) {
         window.VF.toast(err.message || 'Không thể lưu lịch sử Quiz.', 'error');
       }
@@ -309,8 +342,8 @@
 
           <div class="flex-gap">
             <button type="button" id="btnRetryQuiz" class="btn btn--primary">↻ Làm lại lượt mới</button>
-            <a class="btn btn--secondary" href="${window.VF.url('student-outline.html')}?workId=${session.workId}">🌿 Chuyển sang Lập dàn ý</a>
-            <a class="btn" href="${window.VF.url('student-work-view.html')}?workId=${session.workId}">🗺️ Xem lại Bản đồ SVG</a>
+            <a class="btn btn--secondary" href="${window.VF.url('student-outline.html')}?workId=${session.workId}">${window.VF.icon('list')} Chuyển sang Lập dàn ý</a>
+            <a class="btn" href="${window.VF.url('student-work-view.html')}?workId=${session.workId}">${window.VF.icon('map')} Xem lại Bản đồ SVG</a>
           </div>
         </div>
       `;

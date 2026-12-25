@@ -4,18 +4,19 @@
    Tương thích 100% Chế độ Sáng (Alabaster) & Chế độ Tối (Obsidian Slate)
    ========================================================================== */
 
-/* 1. NÚT TRÒN THU GỌN PHONG CÁCH ẤN PHẨM VĂN HỌC (ĐỎ RƯỢU VANG PHẲNG) */
+/* 1. NÚT TRÒN THU GỌN PHONG CÁCH ẤN PHẨM VĂN HỌC (GỌN TRONG LỀ PHẢI, KHÔNG CHE NÚT NỘI DUNG) */
 .vf-chat-fab {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  right: 14px;
+  bottom: 16px;
   z-index: 1050;
-  height: 46px;
-  min-width: 46px;
-  padding: 0 16px 0 13px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
   border-radius: 999px;
-  border: 1px solid var(--border-editorial);
-  background: var(--color-primary-btn-bg);
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--color-primary-btn-bg), #2d7f85);
   color: var(--color-primary-btn-text);
   font-family: var(--font-sans);
   font-size: 0.84rem;
@@ -26,13 +27,34 @@
   gap: 8px;
   cursor: pointer;
   box-shadow: var(--shadow-md);
-  transition: transform 200ms var(--ease-heritage), background-color 150ms ease, box-shadow 200ms var(--ease-heritage);
+  transition: transform 200ms var(--ease-heritage), background-color 150ms ease, opacity 160ms ease, box-shadow 200ms var(--ease-heritage);
+}
+
+.vf-chat-fab__label {
+  display: none;
+}
+
+/* Chỉ mở rộng nhãn chữ khi màn hình rất rộng (lề phải >= 150px) để không che nút nội dung */
+@media (min-width: 1540px) {
+  .vf-chat-fab {
+    width: auto;
+    padding: 0 15px 0 12px;
+  }
+
+  .vf-chat-fab__label {
+    display: inline;
+  }
 }
 
 .vf-chat-fab:hover {
   transform: translateY(-2px);
-  background: var(--color-primary-hover);
+  background: linear-gradient(135deg, var(--color-primary-hover), #22666b);
   box-shadow: var(--shadow-lg);
+}
+
+.vf-chat-fab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 .vf-chat-fab:active {
@@ -198,6 +220,24 @@
   background: rgba(255, 255, 255, 0.26);
 }
 
+.vf-chat-icon-btn:focus-visible {
+  outline: 2px solid var(--color-primary-btn-text);
+  outline-offset: 2px;
+}
+
+.vf-chat-icon-btn:focus-visible {
+  outline: 2px solid var(--color-primary-btn-text);
+  outline-offset: 2px;
+}
+
+.vf-chat-fab:focus-visible,
+.vf-chat-send:focus-visible,
+.vf-chat-chip:focus-visible,
+.vf-chat-mini-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* Ngăn cài đặt kết nối trực tiếp Gemini API Key */
 .vf-chat-settings {
   padding: 13px 15px;
@@ -330,7 +370,8 @@
   transition: border-color 140ms ease, color 140ms ease;
 }
 
-.vf-chat-mini-btn:hover {
+.vf-chat-mini-btn:hover,
+.vf-chat-mini-btn:focus-visible {
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
@@ -449,34 +490,57 @@
   background: var(--color-primary-hover);
 }
 
+.vf-chat-send:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .vf-chat-send:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* Mobile 390px: cửa sổ gọn đẹp không tràn ngang */
-@media (max-width: 480px) {
+/* Tablet & Mobile (<= 1024px): xếp nút AI gọn góc đáy phải, né vùng nhập liệu & footer */
+@media (max-width: 1024px) {
   .vf-chat-fab {
-    right: 14px;
-    bottom: 14px;
-    height: 48px;
-    min-width: 48px;
-    padding: 0 13px;
-    font-size: 0.82rem;
+    right: 12px;
+    bottom: 12px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    padding: 0;
   }
 
-  .vf-chat-fab__label {
-    display: none;
+  .vf-chat-fab.is-open {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
   }
 
   .vf-chat-panel {
+    right: 12px;
+    bottom: 64px;
+  }
+}
+
+/* Mobile 390px: cửa sổ gọn đẹp không tràn ngang */
+@media (max-width: 480px) {
+  .vf-chat-panel {
     right: 10px;
     left: 10px;
-    bottom: 72px;
+    bottom: 62px;
     width: auto;
     max-width: none;
     height: 70vh;
-    max-height: calc(100vh - 88px);
+    max-height: calc(100vh - 82px);
+  }
+}
+
+/* Khi đang nhập liệu trong biểu mẫu trên di động, ẩn nút nổi để không che nút gửi */
+@media (max-width: 768px) {
+  body.vf-input-focused .vf-chat-fab:not(.is-open) {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 

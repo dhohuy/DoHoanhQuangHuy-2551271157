@@ -148,41 +148,10 @@
   transform: translateX(2px);
 }
 
-/* Hào quang tinh tế theo con trỏ trên thẻ KPI & Hero */
-.hero-banner,
-.kpi-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-banner > *,
-.kpi-card > * {
-  position: relative;
-  z-index: 1;
-}
-
+/* Hào quang giữ nhẹ nhàng — tắt chuyển động thừa khi cuộn */
 .hero-banner::before,
 .kpi-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    280px circle at var(--mx, 50%) var(--my, 50%),
-    var(--color-primary-soft),
-    transparent 65%
-  );
-  transition: opacity var(--dur-base) ease;
-  z-index: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hero-banner:hover::before,
-  .kpi-card:hover::before {
-    opacity: 1;
-  }
+  display: none;
 }
 
 /* 5. BẢN ĐỒ SVG & THANH TIẾN ĐỘ */
@@ -192,17 +161,19 @@
   transition: opacity var(--dur-fast) ease, transform 200ms var(--ease-heritage);
 }
 
-.map-node:hover:not(.is-dimmed) {
-  transform: translateY(-2px) scale(1.025);
+@media (hover: hover) and (pointer: fine) {
+  .map-node:hover:not(.is-dimmed) {
+    transform: translateY(-2px) scale(1.02);
+  }
 }
 
-.map-node.is-selected rect[stroke-dasharray] {
+.map-node.is-selected .map-node__ring {
   animation: vf-dash-flow 1.4s linear infinite;
 }
 
-.map-edge:not(.is-dimmed) {
+.map-edge--link.is-connected {
   stroke-dasharray: 6 4;
-  animation: vf-dash-flow 3s linear infinite;
+  animation: vf-dash-flow 2.4s linear infinite;
 }
 
 .bar-fill {
@@ -232,21 +203,20 @@ dialog.vf-modal[open] {
 }
 
 .vf-reveal {
-  animation: vf-fade-up 280ms var(--ease-heritage) both;
-  animation-delay: calc(min(var(--stagger-index, 0), 5) * 28ms);
+  animation: none;
 }
 
 .vf-back-to-top {
   position: fixed;
-  right: 28px;
-  bottom: 88px;
+  right: 16px;
+  bottom: 68px;
   width: 40px;
   height: 40px;
   border-radius: 50%;
   border: 1px solid var(--border-color);
   background: var(--bg-surface);
   color: var(--color-primary);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -262,6 +232,19 @@ dialog.vf-modal[open] {
     transform var(--dur-base) var(--ease-heritage),
     visibility var(--dur-base) ease,
     background-color var(--dur-fast) ease;
+}
+
+/* Trên Mobile (<= 768px): đặt ngang cạnh nút AI trong vùng đáy an toàn thay vì chồng cao lên nội dung */
+@media (max-width: 768px) {
+  .vf-back-to-top {
+    right: 62px;
+    bottom: 13px;
+  }
+
+  body.vf-input-focused .vf-back-to-top {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
 }
 
 .vf-back-to-top.is-visible {
