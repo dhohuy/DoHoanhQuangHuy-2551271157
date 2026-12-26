@@ -21,7 +21,7 @@
 
 1. Hợp nhất nhánh `feature/step-07-github-pages-deploy` vào `dev` (`git merge --no-ff`).
 2. Hợp nhất `dev` vào `main` và nối lịch sử khởi tạo `origin/main` (`--allow-unrelated-histories -X ours`) để **không bao giờ phải dùng `force push`**.
-3. Cập nhật đồng bộ 3 nhánh bàn giao cho 3 thành viên (`feature/sv1-guest-student`, `feature/sv2-teacher-api`, `feature/sv3-admin-layout`) theo bản hoàn thiện mới nhất để `SV2` và `SV3` nhận mã nguồn sạch.
+3. Đồng bộ các nhánh bàn giao của Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam theo phiên bản đã kiểm thử. Xem [tên nhánh gợi ý](team-assignment.md) và đối chiếu với `git branch -a` trước khi chuyển nhánh.
 4. Đẩy lên GitHub (`git push -u origin main dev`).
 
 ---

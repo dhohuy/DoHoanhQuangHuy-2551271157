@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — XỬ LÝ ĐĂNG NHẬP & ĐĂNG KÝ 4 VAI TRÒ (js/modules/auth-pages.js)
-   Phụ trách chính: SV3 (login.html · register.html · luồng Giáo viên chờ duyệt)
+   Phụ trách chính: Nguyễn Tường Thành Nam (login.html · register.html · luồng Giáo viên chờ duyệt)
    ========================================================================== */
 
 (function (window, document) {

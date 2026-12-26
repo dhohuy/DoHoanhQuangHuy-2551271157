@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — BẢNG QUẢN TRỊ HỆ THỐNG (js/modules/admin-dashboard.js)
-   Phụ trách chính: SV3 (admin-dashboard.html · Route Guard: admin)
+   Phụ trách chính: Nguyễn Tường Thành Nam (admin-dashboard.html · Route Guard: admin)
    Thống kê hệ thống, cảnh báo duyệt GV, biểu đồ & nhật ký lọc theo khoảng ngày.
    ========================================================================== */
 

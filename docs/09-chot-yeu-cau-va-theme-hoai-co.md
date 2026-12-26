@@ -5,7 +5,7 @@
 ---
 
 ## 1. Bốn Quyết Định Phạm Vi Đã Chốt
-1. **Vai trò thực hiện:** Người dùng làm chính cả 3 phần rồi bàn giao lại 3 gói độc lập (`SV1`, `SV2`, `SV3`) cho 2 thành viên còn lại.
+1. **Phân công** — Đỗ Hoành Quang Huy xây dựng bản ban đầu rồi bàn giao phần giáo viên cho Trương Quốc Nhật và phần quản trị, giao diện dùng chung cho Nguyễn Tường Thành Nam.
 2. **Phạm vi màn hình (20 trang):** Giữ đúng **16 trang bắt buộc + 4 trang thiết yếu** (`login.html`, `profile.html`, `403.html`, `404.html`) — khép kín 100% luồng nghiệp vụ mà tối ưu số lượng video OBS phải quay.
 3. **Mức độ học liệu & UI:** Bổ sung **Gallery minh họa trực quan** cho từng tác phẩm (khớp chi tiết Mục 02) và trau chuốt sâu giao diện theo đúng Theme Văn học Việt Nam dưới đây.
 4. **Chiến lược AI:** Tập trung **100% hoàn thiện MVP cốt lõi thật xuất sắc trước**; khi nào hoàn toàn ổn định mới xét tích hợp thêm AI sau.

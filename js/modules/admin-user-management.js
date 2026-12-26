@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — QUẢN LÝ TÀI KHOẢN & DUYỆT GIÁO VIÊN (admin-user-management.js)
-   Phụ trách chính: SV3 (admin-user-management.html · Route Guard: admin)
+   Phụ trách chính: Nguyễn Tường Thành Nam (admin-user-management.html · Route Guard: admin)
    Duyệt GV (active), Từ chối GV (bắt buộc nhập rejectReason), Tạo/Sửa, Chặn tự khóa.
    ========================================================================== */
 

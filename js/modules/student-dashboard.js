@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — BẢNG TIẾN ĐỘ HỌC TẬP HỌC SINH (js/modules/student-dashboard.js)
-   Phụ trách chính: SV1 (student-dashboard.html · Route Guard: student)
+   Phụ trách chính: Đỗ Hoành Quang Huy (student-dashboard.html · Route Guard: student)
    ========================================================================== */
 
 (function (window, document) {

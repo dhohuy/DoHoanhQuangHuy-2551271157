@@ -30,7 +30,7 @@
 ## 3. Bộ tài liệu CSE122 đã hoàn thiện đồng bộ
 - `README.md` (nhúng 6 ảnh chụp thực tế Desktop/Mobile/Dark Mode, hướng dẫn chạy offline & JSON Server, bảng tài khoản mẫu, link GitHub & GitHub Pages thật).
 - `docs/screen-list.md` (bảng kiểm kê khớp 100% 20 màn hình).
-- `docs/team-assignment.md` (phân công & hướng dẫn bàn giao 3 gói độc lập `SV1`, `SV2`, `SV3` kèm danh sách 14 video OBS).
+- `docs/team-assignment.md` (phân công & hướng dẫn bàn giao 3 gói độc lập cho Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam kèm danh sách 14 video OBS).
 - `docs/ai-usage-report.md` (khai báo minh bạch Mục 21 kèm bảng 6 lỗi thực tế phát hiện qua Edge Headless và cách sửa).
 - `docs/wireframe-notes.md` & `design/figma-link.txt`.
 - `docs/oral-defense-guide.md` (Cẩm nang giải thích cách tạo 20 trang, bảng "làm lại trong 5 phút" và 8 câu hỏi vấn đáp).

@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — LOGIC TRANG CHỦ KHÁCH (js/modules/home.js -> index.html)
-   Phụ trách chính: SV1 (Khách & Điều hướng phân luồng Văn 10/11/12)
+   Phụ trách chính: Đỗ Hoành Quang Huy (Khách & Điều hướng phân luồng Văn 10/11/12)
    - Chỉ số tổng quan trên Hero luôn tính từ dữ liệu gốc chưa lọc.
    - Tìm kiếm có debounce 250 ms, giữ kết quả cũ khi đang tải, bỏ qua phản hồi
      cũ (stale) và không vẽ lại bộ sưu tập minh họa khi lọc danh sách tác phẩm.

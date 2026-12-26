@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — THÀNH PHẦN GIAO DIỆN CHUNG, READING MODE & VALIDATION (js/ui.js)
-   Phụ trách chính: SV3 (Hệ thống thiết kế, Điều hướng phân luồng, a11y)
+   Phụ trách chính: Nguyễn Tường Thành Nam (Hệ thống thiết kế, Điều hướng phân luồng, a11y)
    Phụ thuộc: js/api.js và js/auth.js nạp trước tệp này.
    ========================================================================== */
 

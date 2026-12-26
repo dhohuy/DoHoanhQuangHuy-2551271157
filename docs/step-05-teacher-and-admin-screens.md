@@ -2,7 +2,7 @@
 
 > **Dự án:** VănFlow — Hệ thống học tập & luyện viết môn Ngữ văn THPT (CSE122)  
 > **Nhánh thực hiện:** `feature/step-05-teacher-admin-screens` → hợp nhất vào `dev`  
-> **Phạm vi:** Hoàn thiện trọn bộ `20/20` trang HTML của hệ thống (5 màn hình Giáo viên phụ trách SV2 + 3 màn hình Quản trị viên phụ trách SV3), chốt **Cách truyền đạt 4 (Chấm Rubric tự phân tích)** của Mục 11.
+> **Phạm vi:** Hoàn thiện trọn bộ `20/20` trang HTML của hệ thống (5 màn hình giáo viên do Trương Quốc Nhật phụ trách và 3 màn hình quản trị do Nguyễn Tường Thành Nam phụ trách), chốt **Cách truyền đạt 4 (Chấm Rubric tự phân tích)** của Mục 11.
 
 ---
 
@@ -23,7 +23,7 @@
 
 ## 2. Giải thích chi tiết kiến trúc từng phân hệ
 
-### 2.1. Phân hệ Giáo viên (5 trang — SV2)
+### 2.1. Phân hệ Giáo viên (5 trang — Trương Quốc Nhật)
 - **Bảo vệ phân quyền chặt (`allowedRoles: ['teacher']`):** Học sinh hoặc Quản trị viên cố mở bất kỳ đường dẫn `teacher-*.html` nào đều bị Route Guard chuyển ngay sang `pages/403.html`.
 - **Quản lý học liệu tích hợp 4 Tab (`teacher-work-manage.html`):**
   - Tab **Tác phẩm:** Tạo/sửa đầy đủ khối lớp, thể loại, chuyên đề, ảnh bìa SVG nội bộ (không bao giờ vỡ ảnh), câu trích dẫn Blockquote; áp dụng **Lưu trữ mềm / Khôi phục** để không làm mất liên kết bài viết/Quiz cũ.
@@ -38,7 +38,7 @@
   - Khi Giáo viên chọn kết luận `revision` (Yêu cầu viết lại), hệ thống bắt buộc nhập nhận xét tối thiểu `10` ký tự để Học sinh biết cần sửa gì.
   - Sau khi lưu bài chấm, hệ thống gọi ngay `VanFlowAPI.recalcStudentEssayAvg(sub.studentId)` để tính lại điểm viết trung bình mới nhất trong `users`, liên thông dữ liệu sang `student-dashboard.html` và `teacher-dashboard.html`.
 
-### 2.2. Phân hệ Quản trị viên (3 trang — SV3)
+### 2.2. Phân hệ Quản trị viên (3 trang — Nguyễn Tường Thành Nam)
 - **Bảo vệ phân quyền chặt (`allowedRoles: ['admin']`):** Mọi vai trò khác truy cập đều bị chặn về `403.html`.
 - **Tổng quan & Nhật ký lọc theo ngày (`admin-dashboard.html`):**
   - Tổng hợp thời gian thực từ `users`, `works`, `writingTasks`, `essaySubmissions`, `quizResults`; biểu mẫu lọc nhật ký kiểm tra chặt `fromDate <= toDate` và báo lỗi thân thiện khi nhập sai khoảng ngày.

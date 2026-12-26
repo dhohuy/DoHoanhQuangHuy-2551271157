@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Bản đồ 5 màn hình Học sinh (Phụ trách chính: SV1)
+## 1. Bản đồ 5 màn hình Học sinh (Phụ trách chính: Đỗ Hoành Quang Huy)
 
 | STT | Màn hình HTML | Mô-đun JS | Điểm nhấn Mục 11 & Nghiệp vụ cốt lõi |
 | :---: | :--- | :--- | :--- |

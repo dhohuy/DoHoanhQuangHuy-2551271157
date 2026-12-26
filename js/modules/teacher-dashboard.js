@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — TỔNG QUAN LỚP HỌC GIÁO VIÊN (js/modules/teacher-dashboard.js)
-   Phụ trách chính: SV2 (teacher-dashboard.html · Route Guard: teacher)
+   Phụ trách chính: Trương Quốc Nhật (teacher-dashboard.html · Route Guard: teacher)
    ========================================================================== */
 
 (function (window, document) {

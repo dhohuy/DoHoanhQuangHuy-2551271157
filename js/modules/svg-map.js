@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — ĐỘNG CƠ BẢN ĐỒ TÁC PHẨM & NHÂN VẬT TƯƠNG TÁC SVG (js/modules/svg-map.js)
-   Phụ trách: SV1 & SV2 (Cách truyền đạt trực quan tác phẩm Ngữ văn THPT)
+   Phụ trách: Đỗ Hoành Quang Huy và Trương Quốc Nhật (Cách truyền đạt trực quan tác phẩm Ngữ văn THPT)
    Tái sử dụng trên: visitor-preview.html, student-work-view.html, teacher-work-manage.html.
    - Dưới 640 px: bố cục dọc, cỡ chữ hiển thị >= 12 px, tự ngắt dòng không cắt chữ.
    - Từ 640 px trở lên: giữ nguyên tọa độ x/y đã lưu của các nút nhân vật & sự kiện.

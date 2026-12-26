@@ -12,26 +12,26 @@
 
 | STT | Vai trò | Mục tiêu | Nhiệm vụ / Chức năng chính | Màn hình | Tệp chuẩn | CRUD / Trạng thái | Phụ trách gợi ý |
 | :-: | :--- | :--- | :--- | :--- | :--- | :---: | :---: |
-| 1 | **Khách** | Giới thiệu khóa Ngữ văn | Giới thiệu khóa Ngữ văn, **thể loại**, tác phẩm nổi bật | Trang chủ Khách | `index.html` | `R` | SV1 |
-| 2 | **Khách** | Xem thử nội dung học liệu | Đọc thử một tác phẩm + bản đồ nhân vật mẫu | Preview tác phẩm mẫu | `visitor-preview.html` | `R` | SV1 |
-| 3 | **Khách** | Đăng ký tài khoản | Tạo tài khoản học sinh/giáo viên | Đăng ký | `register.html` | `C` | SV1 |
-| 4 | **Học sinh** | Nắm tiến độ học tập | Xem tác phẩm đã đọc, bài viết, điểm | Dashboard | `student-dashboard.html` | `R` | SV1 |
-| 5 | **Học sinh** | Đọc & phân tích tác phẩm | Đọc văn bản, xem bản đồ nhân vật/sự kiện **tương tác** | Khám phá tác phẩm | `student-work-view.html` | `R` | SV1 |
-| 6 | **Học sinh** | Lập dàn ý bài văn | Xây dàn ý các luận điểm/luận cứ **theo bước**, sắp xếp trực quan | Lập dàn ý | `student-outline.html` | `C/R/U` | SV1 |
-| 7 | **Học sinh** | Làm bài viết & nộp | Viết bài theo đề, nộp, xem điểm/phản hồi | Làm bài viết | `student-writing.html` | `C/R` | SV1 |
-| 8 | **Học sinh** | Ôn tập tác phẩm | Trả lời câu hỏi đố nhanh & xem gợi ý | Quiz ôn tập | `student-quiz.html` | `C/R` | SV1 |
-| 9 | **Giáo viên** | Tổng quan lớp học | Xem danh sách HS, điểm viết, hoạt động | Dashboard GV | `teacher-dashboard.html` | `R` | SV2 |
-| 10 | **Giáo viên** | Dựng tác phẩm & bản đồ | Nhập văn bản, xây bản đồ nhân vật/sự kiện | Quản lý tác phẩm | `teacher-work-manage.html` | `C/R/U/D` | SV2 |
-| 11 | **Giáo viên** | Dựng gợi ý dàn ý | Tạo đề + khung dàn ý gợi ý cho bài văn | Quản lý dàn ý | `teacher-outline-build.html` | `C/R/U/D` | SV2 |
-| 12 | **Giáo viên** | Giao & theo dõi bài viết | Giao đề, hạn nộp, xem trạng thái nộp | Giao bài viết | `teacher-assignment.html` | `C/R/U` | SV2 |
-| 13 | **Giáo viên** | Chấm & phản hồi | Chấm bài viết, để nhận xét, ghi điểm | Chấm bài viết | `teacher-grading.html` | `R/U` | SV2 |
-| 14 | **Quản trị viên** | Quản trị hệ thống | Xem người dùng, tác phẩm, hoạt động | Dashboard Admin | `admin-dashboard.html` | `R` | SV3 |
-| 15 | **Quản trị viên** | Quản lý tài khoản | Tạo/vô hiệu hóa tài khoản, gán vai trò, lớp | Quản lý tài khoản | `admin-user-management.html` | `C/R/U/D` | SV3 |
-| 16 | **Quản trị viên** | Cấu hình & chủ đề | Quản lý thể loại, chủ đề chương trình | Cấu hình | `admin-config.html` | `C/R/U` | SV3 |
+| 1 | **Khách** | Giới thiệu khóa Ngữ văn | Giới thiệu khóa Ngữ văn, **thể loại**, tác phẩm nổi bật | Trang chủ Khách | `index.html` | `R` | Đỗ Hoành Quang Huy |
+| 2 | **Khách** | Xem thử nội dung học liệu | Đọc thử một tác phẩm + bản đồ nhân vật mẫu | Preview tác phẩm mẫu | `visitor-preview.html` | `R` | Đỗ Hoành Quang Huy |
+| 3 | **Khách** | Đăng ký tài khoản | Tạo tài khoản học sinh/giáo viên | Đăng ký | `register.html` | `C` | Đỗ Hoành Quang Huy |
+| 4 | **Học sinh** | Nắm tiến độ học tập | Xem tác phẩm đã đọc, bài viết, điểm | Dashboard | `student-dashboard.html` | `R` | Đỗ Hoành Quang Huy |
+| 5 | **Học sinh** | Đọc & phân tích tác phẩm | Đọc văn bản, xem bản đồ nhân vật/sự kiện **tương tác** | Khám phá tác phẩm | `student-work-view.html` | `R` | Đỗ Hoành Quang Huy |
+| 6 | **Học sinh** | Lập dàn ý bài văn | Xây dàn ý các luận điểm/luận cứ **theo bước**, sắp xếp trực quan | Lập dàn ý | `student-outline.html` | `C/R/U` | Đỗ Hoành Quang Huy |
+| 7 | **Học sinh** | Làm bài viết & nộp | Viết bài theo đề, nộp, xem điểm/phản hồi | Làm bài viết | `student-writing.html` | `C/R` | Đỗ Hoành Quang Huy |
+| 8 | **Học sinh** | Ôn tập tác phẩm | Trả lời câu hỏi đố nhanh & xem gợi ý | Quiz ôn tập | `student-quiz.html` | `C/R` | Đỗ Hoành Quang Huy |
+| 9 | **Giáo viên** | Tổng quan lớp học | Xem danh sách HS, điểm viết, hoạt động | Dashboard GV | `teacher-dashboard.html` | `R` | Trương Quốc Nhật |
+| 10 | **Giáo viên** | Dựng tác phẩm & bản đồ | Nhập văn bản, xây bản đồ nhân vật/sự kiện | Quản lý tác phẩm | `teacher-work-manage.html` | `C/R/U/D` | Trương Quốc Nhật |
+| 11 | **Giáo viên** | Dựng gợi ý dàn ý | Tạo đề + khung dàn ý gợi ý cho bài văn | Quản lý dàn ý | `teacher-outline-build.html` | `C/R/U/D` | Trương Quốc Nhật |
+| 12 | **Giáo viên** | Giao & theo dõi bài viết | Giao đề, hạn nộp, xem trạng thái nộp | Giao bài viết | `teacher-assignment.html` | `C/R/U` | Trương Quốc Nhật |
+| 13 | **Giáo viên** | Chấm & phản hồi | Chấm bài viết, để nhận xét, ghi điểm | Chấm bài viết | `teacher-grading.html` | `R/U` | Trương Quốc Nhật |
+| 14 | **Quản trị viên** | Quản trị hệ thống | Xem người dùng, tác phẩm, hoạt động | Dashboard Admin | `admin-dashboard.html` | `R` | Nguyễn Tường Thành Nam |
+| 15 | **Quản trị viên** | Quản lý tài khoản | Tạo/vô hiệu hóa tài khoản, gán vai trò, lớp | Quản lý tài khoản | `admin-user-management.html` | `C/R/U/D` | Nguyễn Tường Thành Nam |
+| 16 | **Quản trị viên** | Cấu hình & chủ đề | Quản lý thể loại, chủ đề chương trình | Cấu hình | `admin-config.html` | `C/R/U` | Nguyễn Tường Thành Nam |
 
 ## 2. Nhóm Màn Hình Dùng Chung (Bổ sung để khép kín 100% luồng nghiệp vụ)
 
-Các tệp dùng chung cần xem xét đưa vào bảng kiểm kê chính thức (đặc biệt giúp khép kín luồng xác thực, phân quyền và cân bằng khối lượng công việc cho **SV3**):
+Các tệp dùng chung cần xem xét đưa vào bảng kiểm kê chính thức (đặc biệt giúp khép kín luồng xác thực, phân quyền và cân bằng khối lượng công việc cho **Nguyễn Tường Thành Nam**):
 - **Xác thực:** `login.html` *(bắt buộc để đăng nhập 4 vai trò)*, `forgot-password.html` *(khôi phục mật khẩu)* — cùng `index.html`, `register.html` đã có ở bảng trên.
 - **Tài khoản & Hệ thống:** `profile.html` *(hồ sơ cá nhân)*, `settings.html` *(cài đặt giao diện/đọc)*, `notifications.html` *(thông báo giao bài/chấm bài xuyên vai trò)*.
 - **Bảo vệ phân quyền & Điều hướng lỗi:** `403.html` *(chặn truy cập trái vai trò)*, `404.html` *(không tìm thấy trang/tác phẩm)*.

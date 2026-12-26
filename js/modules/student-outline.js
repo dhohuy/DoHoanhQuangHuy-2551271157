@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — LẬP DÀN Ý TỪNG BƯỚC TRỰC QUAN & KÉO-THẢ (js/modules/student-outline.js)
-   Phụ trách chính: SV1 (Cách truyền đạt 2 — Mục 11 · student-outline.html)
+   Phụ trách chính: Đỗ Hoành Quang Huy (Cách truyền đạt 2 — Mục 11 · student-outline.html)
    ========================================================================== */
 
 (function (window, document) {

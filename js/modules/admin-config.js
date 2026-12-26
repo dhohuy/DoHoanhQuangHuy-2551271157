@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — CẤU HÌNH HỆ THỐNG, THỂ LOẠI & CHỦ ĐỀ (js/modules/admin-config.js)
-   Phụ trách chính: SV3 (admin-config.html · CRUD genres, topics, settings)
+   Phụ trách chính: Nguyễn Tường Thành Nam (admin-config.html · CRUD genres, topics, settings)
    ========================================================================== */
 
 (function (window, document) {

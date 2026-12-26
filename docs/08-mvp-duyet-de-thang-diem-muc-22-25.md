@@ -43,7 +43,7 @@ Ngữ cảnh (Mục 03)
               → Nhánh Git feature/TASK-XX-... (Mục 16)
                 → Conventional Commit (Mục 16)
                   → Pull Request vào nhánh dev (Mục 16)
-                    → Video OBS giảng giải SVx-XX-*.mp4 (Mục 18)
+                    → Video OBS giảng giải HoVaTen-XX-*.mp4 (Mục 18)
                       → Thao tác sửa & làm lại trực tiếp (Mục 18)
                         → Sản phẩm hoàn chỉnh
 ```
@@ -56,7 +56,7 @@ Ngữ cảnh (Mục 03)
 | :--- | :-: | :--- |
 | **1. Tính đầy đủ nghiệp vụ + Chất lượng Frontend** | **30%** | Xây dựng trọn vẹn 4 vai trò liên thông dữ liệu thật trên `db.json` (GV tạo đề/tác phẩm → HS thấy ngay để làm bài → GV chấm → HS thấy điểm & biểu đồ cập nhật; Admin duyệt GV mới). Tích hợp trọn bộ mục *Nên có* (Dark/Light mode, Toast, Biểu đồ, 10 trạng thái, Responsive chuẩn). |
 | **2. Cách truyền đạt kiến thức trực quan (Mục 11)** | **25%** | Đầu tư chiều sâu sư phạm môn Ngữ văn vào 4 màn hình trọng tâm (`student-work-view`, `student-outline`, `student-quiz`, `teacher-grading`) để giảng viên thấy rõ sự khác biệt so với một web CRUD bảng biểu thông thường. |
-| **3. Video OBS giảng giải + Khả năng làm lại khi bảo vệ** | **30%** | Viết Vanilla HTML/CSS/JS cấu trúc đồng nhất ở mọi trang, chú thích tiếng Việt rõ từng đoạn, không dùng thư viện "hộp đen". Đóng gói kèm cẩm nang giải thích + bài tập sửa 5 phút riêng cho `SV1`, `SV2`, `SV3`. |
+| **3. Video OBS giảng giải + Khả năng làm lại khi bảo vệ** | **30%** | Viết Vanilla HTML/CSS/JS cấu trúc đồng nhất ở mọi trang, chú thích tiếng Việt rõ từng đoạn, không dùng thư viện "hộp đen". Đóng gói kèm cẩm nang giải thích + bài tập sửa 5 phút riêng cho Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam. |
 | **4. Git/GitHub + Trello + AI Usage Disclosure** | **15%** | Giữ trọn 15% điểm quy trình nhờ hệ thống nhánh `main`/`dev`/`feature`, lịch sử Conventional Commits sạch từ đầu, PR template, bảng 24 Task sẵn sàng và `docs/ai-usage-report.md` minh bạch đủ 8 mục. |
 
 ---
@@ -73,6 +73,6 @@ Sau khi hoàn thành Bài tập lớn **VănFlow**, mỗi thành viên trong nh�
 7. Tổ chức và giao tiếp dữ liệu qua **JSON / Mock API** (`db.json`, CRUD & xóa mềm `Archive`).
 8. **Sáng tạo cách truyền đạt kiến thức môn Ngữ văn** trực quan, sinh động (Bản đồ SVG, Dàn ý từng bước, Quiz có gợi ý, Rubric tiêu chí).
 9. Sử dụng **Git/GitHub** đúng quy trình nhánh, Pull Request và Conventional Commits.
-10. Phối hợp làm việc nhóm hiệu quả (**Teamwork** theo lát cắt dọc `SV1` · `SV2` · `SV3`).
+10. Phối hợp làm việc nhóm hiệu quả giữa Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam.
 11. **Giảng giải mạch lạc và tự tay làm lại được sản phẩm** trên Video OBS cũng như khi vấn đáp trực tiếp.
 

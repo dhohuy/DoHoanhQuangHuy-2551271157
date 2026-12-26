@@ -9,7 +9,7 @@
 
 ## 1. Kiến trúc tổng thể 4 tệp CSS
 
-Để dễ bảo trì, chia việc cho 3 sinh viên (SV1–SV3) và đặc biệt đáp ứng yêu cầu **tách riêng lớp hiệu ứng để tinh chỉnh độc lập** (bằng tay hoặc chuyển trực tiếp cho model **Claude Opus**), toàn bộ CSS của VănFlow được tổ chức thành 4 tệp nạp theo đúng thứ tự:
+Để dễ bảo trì, chia việc cho 3 sinh viên (Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam) và đặc biệt đáp ứng yêu cầu **tách riêng lớp hiệu ứng để tinh chỉnh độc lập** (bằng tay hoặc chuyển trực tiếp cho model **Claude Opus**), toàn bộ CSS của VănFlow được tổ chức thành 4 tệp nạp theo đúng thứ tự:
 
 ```html
 <link rel="stylesheet" href="css/tokens.css">      <!-- 1. Biến màu, font, kích thước, Light/Dark -->

@@ -33,7 +33,7 @@
 ## 3. Phân định phần AI hỗ trợ sinh & phần rà soát, tự chỉnh sửa
 - **Phần AI sinh khung ban đầu:** Bộ 7 họa tiết SVG di sản và 3 tranh minh họa tả thực AI (kết hợp 8 ảnh tư liệu Wikimedia Commons được cắt khung & chỉnh sắc giấy ấm đồng bộ), 4 tệp CSS thiết kế, 3 tệp JS lõi (`api.js`, `auth.js`, `ui.js`), 20 trang HTML và 16 mô-đun `js/modules/*.js`.
 - **Phần sinh viên quyết định nghiệp vụ & chỉnh sửa kiểm soát:**
-  - Chốt 4 quyết định phạm vi: tự dựng đủ 3 gói rồi chia bàn giao cho `SV1`/`SV2`/`SV3`, giữ đúng 20 màn hình tối ưu quay OBS, bổ sung Gallery minh họa, và **tạm hoãn phần AI Mục 12** để tập trung 100% MVP ổn định.
+  - Chốt 4 quyết định phạm vi: tự dựng đủ 3 gói rồi chia bàn giao cho Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam, giữ đúng 20 màn hình tối ưu quay OBS, bổ sung Gallery minh họa, và **tạm hoãn phần AI Mục 12** để tập trung 100% MVP ổn định.
   - Chốt nghiệp vụ **Giáo viên đăng ký ở trạng thái `pending` chờ Quản trị viên duyệt** (và bắt buộc nhập lý do khi từ chối).
   - Yêu cầu **tách riêng `css/animations.css`** để tinh chỉnh hiệu ứng độc lập.
 

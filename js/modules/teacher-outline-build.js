@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — DỰNG KHUNG DÀN Ý GỢI Ý GIÁO VIÊN (js/modules/teacher-outline-build.js)
-   Phụ trách chính: SV2 (teacher-outline-build.html · Tạo, Nhân bản, Lưu trữ mềm)
+   Phụ trách chính: Trương Quốc Nhật (teacher-outline-build.html · Tạo, Nhân bản, Lưu trữ mềm)
    ========================================================================== */
 
 (function (window, document) {

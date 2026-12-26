@@ -1,7 +1,7 @@
 # VănFlow — Hệ thống Học tập & Luyện viết Môn Ngữ văn THPT (`CSE122`)
 
 > **Bài tập lớn học phần:** CSE122 — Phát triển ứng dụng Web cơ bản (Trường Đại học Thủy lợi)  
-> **Sinh viên thực hiện chính:** **DoHoanhQuangHuy (2551271157)**  
+> **[Nhóm thực hiện](docs/team-assignment.md)** · Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam<br>
 > **Kho mã nguồn GitHub:** https://github.com/dhohuy/DoHoanhQuangHuy-2551271157  
 > **Trang chạy trực tuyến (GitHub Pages):** https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/  
 > **Chủ đề thiết kế (v3.0):** **Modern Literary Editorial — Tạp chí Văn học Hiện đại** — Giấy ngà tự nhiên `#F5F0E7` / `#FCFAF6`, đỏ rượu vang `#713C46`, mực đen ấm `#292724` / `#4B4640`, xanh olive `#74806A`, vàng giấy `#B18A5B`, cùng Chế độ Tối phòng đọc đêm độc lập `#191817` / `#282522` / `#D48A95` (đạt tương phản WCAG 2.2 AA `>= 5.05:1`).
@@ -76,7 +76,7 @@ Sau đó mở trang kèm tham số `?api=json-server` (ví dụ `index.html?api=
 ## 5. Tài liệu kỹ thuật, Phân công nhóm & Vấn đáp
 
 - [Bảng kiểm kê 20 màn hình](docs/screen-list.md)
-- [Phân công 3 thành viên (SV1 · SV2 · SV3) & Kịch bản OBS](docs/team-assignment.md)
+- [Phân công công việc và kịch bản quay OBS](docs/team-assignment.md)
 - [Cẩm nang giải thích mã nguồn & Trả lời vấn đáp](docs/oral-defense-guide.md)
 - [Khai báo sử dụng công cụ AI (Mục 21)](docs/ai-usage-report.md)
 - [Ghi chú Wireframe & Thiết kế Theme Hoài Cổ](docs/wireframe-notes.md)

@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — VIẾT BÀI NGHỊ LUẬN, ĐẾM TỪ & XEM PHẢN HỒI RUBRIC (student-writing.js)
-   Phụ trách chính: SV1 (student-writing.html · CRUD bài nộp + Tham chiếu dàn ý)
+   Phụ trách chính: Đỗ Hoành Quang Huy (student-writing.html · CRUD bài nộp + Tham chiếu dàn ý)
    ========================================================================== */
 
 (function (window, document) {

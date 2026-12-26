@@ -2,7 +2,7 @@
 
 - **Học phần:** Phát triển ứng dụng Web cơ bản – `CSE122`
 - **Tên sản phẩm:** **VănFlow** — Hệ thống hỗ trợ giảng dạy và học tập môn Ngữ văn THPT
-- **Nhóm thực hiện:** 3 sinh viên (`SV1`, `SV2`, `SV3`)
+- **[Nhóm thực hiện](team-assignment.md)** · Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam
 - **Loại sản phẩm:** Web Frontend nhiều trang (Multi-page), 4 vai trò, CRUD đầy đủ, Responsive, tương tác JavaScript chuyên sâu; CSDL qua Mock API (`db.json` — JSON Server / LocalStorage).
 
 ---

@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — TẦNG GIAO TIẾP DỮ LIỆU MOCK API KÉP (js/api.js)
-   Phụ trách chính: SV2 (JavaScript / Dữ liệu / Mock API)
+   Phụ trách chính: Trương Quốc Nhật (JavaScript / Dữ liệu / Mock API)
    - Chế độ 1: Tự động dùng JSON Server tại http://localhost:3000 nếu đang chạy.
    - Chế độ 2: Dự phòng offline 100% qua LocalStorage (khởi tạo từ seed-data.js
      hoặc db.json), hoạt động mượt trên file://, Live Server và GitHub Pages.

@@ -25,9 +25,9 @@
 - [x] **14.** GỢI Ý PROMPT CHO SINH VIÊN — *Đã thực thi & kiểm chứng prompt tạo `db.json` hợp lệ*
 
 ## Giai đoạn 3: Tổ chức nhóm, Quản lý dự án & Minh chứng (Kết hợp phần bạn tự thực hiện)
-- [x] **15.** Phân công nhóm 3 sinh viên — *Đã chốt phương án đóng gói tách bạch 3 phần (`SV1`: Khách + HS + Responsive; `SV2`: Giáo viên + Mock API/JS; `SV3`: Admin + Điều hướng/Bố cục/Trang dùng chung) khi hoàn thiện để 2 bạn còn lại dễ làm tiếp (`docs/06-prompt-va-phan-cong-nhom-muc-14-15.md`)*
+- [x] **15.** [Phân công nhóm](06-prompt-va-phan-cong-nhom-muc-14-15.md) — Đỗ Hoành Quang Huy phụ trách khách, học sinh và giao diện đáp ứng. Trương Quốc Nhật phụ trách giáo viên và Mock API. Nguyễn Tường Thành Nam phụ trách quản trị, điều hướng và các trang dùng chung.
 - [x] **16.** Kho mã nguồn GitHub — *Đã chuẩn hóa nhánh `main` & `dev`, tạo `.github/pull_request_template.md`, áp dụng Conventional Commits (`feat:`, `fix:`, `style:`, `refactor:`, `docs:`)*
-- [x] **17.** Bảng công việc Trello / Jira / Notion — *Đã lập sẵn bảng 24 Task (`TASK-01`–`TASK-24`) đủ 5 cột, 7 trường cho `SV1`/`SV2`/`SV3` tại `docs/07-github-trello-obs-muc-16-18.md`*
+- [x] **17.** Bảng công việc Trello / Jira / Notion — *Đã lập sẵn bảng 24 Task (`TASK-01`–`TASK-24`) đủ 5 cột, 7 trường cho Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam tại `docs/07-github-trello-obs-muc-16-18.md`*
 - [x] **18.** Video OBS giảng giải – Minh chứng chính — *Đã lập kịch bản khung 7 bước bắt buộc (có sửa nhỏ tại chỗ + commit trực tiếp + làm lại thao tác) và chuẩn hóa tên file `.mp4`*
 - [x] **19.** Figma / Canva — *Đã lập Sitemap, User Flow, Mini Component Guide, chuẩn Responsive & 3 trạng thái Tải/Rỗng/Lỗi tại `design/design-system-and-sitemap.md` + khung `design/figma-link.txt`*
 - [x] **20.** Cấu trúc kho mã nguồn gợi ý — *Đã dựng đúng 100% cây thư mục chuẩn (`docs/`, `design/`, `pages/`, `assets/`, `css/`, `js/modules/`, `db.json` tại gốc dự án)*

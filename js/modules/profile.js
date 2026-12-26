@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — HỒ SƠ CÁ NHÂN & ĐỔI MẬT KHẨU (js/modules/profile.js -> profile.html)
-   Phụ trách chính: SV3 (Dùng chung cho Học sinh / Giáo viên / Quản trị viên)
+   Phụ trách chính: Nguyễn Tường Thành Nam (Dùng chung cho Học sinh / Giáo viên / Quản trị viên)
    ========================================================================== */
 
 (function (window, document) {

@@ -15,7 +15,7 @@
 | **Mục 10 & 13:** `db.json` (JSON Server + LocalStorage offline 100%) | 14 thực thể (104 bản ghi mẫu), đồng bộ `seed-data.js` | Xong (Bước 1–2) |
 | **Mục 11:** Điểm nhấn truyền đạt trực quan (tối thiểu 3/4 cách — **25% điểm**) | Đạt trọn **4/4 cách** (SVG Map, Dàn ý kéo-thả, Quiz gợi ý, Rubric) | **3/4** xong (Bước 4); Cách 4 ở Bước 5 |
 | **Theme Hoài Cổ & Truyền Thống:** Giấy dó, Dark Mode, WCAG AA, tách riêng `animations.css` | Đạt 11/11 chỉ số WCAG AA (`>= 4.5:1`), tách `css/animations.css` | Xong (Bước 2) |
-| **Mục 15–21 & 24:** Tài liệu CSE122, chia 3 gói SV1/SV2/SV3, Cẩm nang Vấn đáp | Tổng hợp, rà lỗi toàn bộ 20 màn hình & chụp ảnh PNG | Kế hoạch Bước 6 |
+| **Mục 15–21 & 24:** Tài liệu CSE122, chia việc cho Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam, Cẩm nang Vấn đáp | Tổng hợp, rà lỗi toàn bộ 20 màn hình & chụp ảnh PNG | Kế hoạch Bước 6 |
 | **Triển khai trực tuyến:** GitHub Pages (`.nojekyll` + GitHub Actions, HTTP 200) | Deploy lên `https://github.com/dhohuy/DoHoanhQuangHuy-2551271157` | Kế hoạch Bước 7 |
 
 ---
@@ -38,7 +38,7 @@
 2. **Tinh chỉnh nhỏ theo Mục 09 ở Bước 6:**
    - Gắn `<datalist>` gợi ý lớp từ `settings.classes` cho ô Lớp ở `register.html` + nút hiện/ẩn mật khẩu ở `login.html` và `register.html`.
    - Thêm khối *Dòng sự kiện theo trình tự* ngay trong tab Bản đồ SVG của `student-work-view.html`.
-   - Cập nhật trọn bộ `README.md` (>= 20 dòng kèm ảnh chụp thực tế), `docs/screen-list.md`, `docs/team-assignment.md`, `docs/ai-usage-report.md`, `docs/wireframe-notes.md` và **Cẩm nang Giải thích Mã nguồn & Trả lời Vấn đáp** (Yêu cầu #24) + gói chia việc cho 2 thành viên `SV2`, `SV3`.
+   - Cập nhật trọn bộ `README.md` (>= 20 dòng kèm ảnh chụp thực tế), `docs/screen-list.md`, `docs/team-assignment.md`, `docs/ai-usage-report.md`, `docs/wireframe-notes.md` và **Cẩm nang Giải thích Mã nguồn & Trả lời Vấn đáp** (Yêu cầu #24) + phần bàn giao cho Trương Quốc Nhật và Nguyễn Tường Thành Nam.
 3. **Phần sinh viên tự hoàn thiện sau Bước 7 (để đạt trọn 100% thang điểm):**
    - Dựng link Figma/Canva bỏ vào `design/figma-link.txt`.
    - Tạo bảng Trello/Notion từ danh sách 24 task mẫu.

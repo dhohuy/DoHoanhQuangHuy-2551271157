@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — ĐỌC TÁC PHẨM, BẢN ĐỒ SVG & GALLERY HỌC SINH (student-work-view.js)
-   Phụ trách chính: SV1 (Cách truyền đạt 1 — Mục 11 + Reading Mode + Gallery)
+   Phụ trách chính: Đỗ Hoành Quang Huy (Cách truyền đạt 1 — Mục 11 + Reading Mode + Gallery)
    ========================================================================== */
 
 (function (window, document) {

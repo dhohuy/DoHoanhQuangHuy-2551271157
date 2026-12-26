@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — MÔ-ĐUN XÁC THỰC & PHÂN QUYỀN 4 VAI TRÒ (js/auth.js)
-   Phụ trách chính: SV3 (Xác thực phiên, Route Guard 403, Duyệt Giáo viên)
+   Phụ trách chính: Nguyễn Tường Thành Nam (Xác thực phiên, Route Guard 403, Duyệt Giáo viên)
    ========================================================================== */
 
 (function (window) {

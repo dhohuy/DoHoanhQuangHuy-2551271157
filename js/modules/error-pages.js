@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — LOGIC TRANG LỖI 403 & 404 (js/modules/error-pages.js)
-   Phụ trách chính: SV3 (Điều hướng an toàn khi trái vai trò hoặc sai URL)
+   Phụ trách chính: Nguyễn Tường Thành Nam (Điều hướng an toàn khi trái vai trò hoặc sai URL)
    ========================================================================== */
 
 (function (window, document) {

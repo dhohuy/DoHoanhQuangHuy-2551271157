@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — QUIZ ÔN TẬP KÈM GỢI Ý PHÂN TÍCH (js/modules/student-quiz.js)
-   Phụ trách chính: SV1 (Cách truyền đạt 3 — Mục 11 · student-quiz.html)
+   Phụ trách chính: Đỗ Hoành Quang Huy (Cách truyền đạt 3 — Mục 11 · student-quiz.html)
    ========================================================================== */
 
 (function (window, document) {

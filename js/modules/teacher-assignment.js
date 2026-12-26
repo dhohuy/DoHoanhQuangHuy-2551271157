@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — GIAO ĐỀ NGHỊ LUẬN & THEO DÕI NỘP BÀI (js/modules/teacher-assignment.js)
-   Phụ trách chính: SV2 (teacher-assignment.html · Tạo/Sửa/Đóng/Hủy/Lưu trữ mềm)
+   Phụ trách chính: Trương Quốc Nhật (teacher-assignment.html · Tạo/Sửa/Đóng/Hủy/Lưu trữ mềm)
    ========================================================================== */
 
 (function (window, document) {

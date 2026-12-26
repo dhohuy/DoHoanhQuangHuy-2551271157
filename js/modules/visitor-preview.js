@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — LOGIC TRANG ĐỌC THỬ & BẢN ĐỒ MẪU KHÁCH (js/modules/visitor-preview.js)
-   Phụ trách chính: SV1 (Đọc thử tác phẩm, Reading Mode, Bản đồ SVG mẫu, Gallery)
+   Phụ trách chính: Đỗ Hoành Quang Huy (Đọc thử tác phẩm, Reading Mode, Bản đồ SVG mẫu, Gallery)
    ========================================================================== */
 
 (function (window, document) {

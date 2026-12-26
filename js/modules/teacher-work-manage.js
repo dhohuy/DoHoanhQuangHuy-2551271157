@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — QUẢN LÝ TÁC PHẨM, BẢN ĐỒ SVG, GALLERY & QUIZ (teacher-work-manage.js)
-   Phụ trách chính: SV2 (teacher-work-manage.html · CRUD & Lưu trữ mềm 4 thực thể)
+   Phụ trách chính: Trương Quốc Nhật (teacher-work-manage.html · CRUD & Lưu trữ mềm 4 thực thể)
    ========================================================================== */
 
 (function (window, document) {

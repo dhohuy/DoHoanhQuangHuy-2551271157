@@ -1,6 +1,6 @@
 /* ==========================================================================
    VĂNFLOW — CHẤM BÀI RUBRIC TỰ PHÂN TÍCH ĐIỂM MẠNH/YẾU (teacher-grading.js)
-   Phụ trách chính: SV2 (Cách truyền đạt 4 — Mục 11 · teacher-grading.html)
+   Phụ trách chính: Trương Quốc Nhật (Cách truyền đạt 4 — Mục 11 · teacher-grading.html)
    Tự cộng điểm 0.25, tự sinh phân tích điểm mạnh/yếu & tự cập nhật essayAvg HS.
    ========================================================================== */
 
