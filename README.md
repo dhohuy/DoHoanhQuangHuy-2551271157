@@ -3,7 +3,7 @@
 > **Bài tập lớn học phần:** CSE122 — Phát triển ứng dụng Web cơ bản (Trường Đại học Thủy lợi)  
 > **Kho mã nguồn GitHub:** https://github.com/dhohuy/DoHoanhQuangHuy-2551271157  
 
-**VănFlow 3.1.0** · [Mở website](https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/) · [Thay đổi và kết quả kiểm thử](docs/preview-3.1.md)
+**VănFlow 3.1.0** · [Mở website](https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/) · [Bảng công việc Trello](https://trello.com/b/CqSurlXA) · [Thay đổi và kết quả kiểm thử](docs/preview-3.1.md)
 
 ## [Nhóm thực hiện](docs/team-assignment.md)
 
