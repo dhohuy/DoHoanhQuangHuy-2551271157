@@ -506,13 +506,13 @@
     },
   ];
 
-  /* 6. 3 BỘ ĐỀ ĐỌC HIỂU NGỮ LIỆU NGOÀI SGK CHUẨN CẤU TRÚC THI THPT 2025-2026 (4,0 ĐIỂM · 5 CÂU) */
+  /* 6. 3 BỘ ĐỀ ĐỌC HIỂU NGỮ LIỆU NGOÀI SGK (ĐỒNG BỘ THÔNG SỐ TỪ VF.EXAM_CONFIG) */
   const READING_COMP_DRILLS = [
     {
       id: 'drill-1',
       title: 'Đề Đọc hiểu số 01 — Ngữ liệu Thơ hiện đại ngoài SGK',
       genre: 'Văn bản thơ trữ tình · 4,0 điểm (5 câu)',
-      source: 'Ngữ liệu luyện tập theo cấu trúc đề minh họa THPT 2025–2026',
+      source: 'Ngữ liệu luyện tập theo định dạng đề thi THPT (GDPT 2018)',
       passage: 'Ngôi nhà nhỏ nép mình bên dốc nắng,\nMẹ nhóm bếp chiều khói trắng vắt ngang mây.\nChiếc nón lá cũ sờn qua mấy mùa mưa trắng,\nVẫn che nghiêng từng bước nhỏ con đi.\n\nLớn lên rồi con đi qua trăm phố thị,\nĐèn hoa giăng sáng rực những đêm dài.\nNhưng mỗi bận lòng chùng theo cơn gió lạnh,\nLại thèm nghe tiếng củi nổ hiên nhà.',
       questions: [
         {
@@ -651,7 +651,7 @@
     { id: 'fc-20', workId: 7, tag: 'Nét hiện đại', front: 'Điểm mới mẻ, hiện đại trong quan niệm tình yêu ở khổ đầu bài "Sóng"?', back: '"Sông không hiểu nổi mình / Sóng tìm ra tận bể" — người phụ nữ không thụ động chờ đợi mà chủ động vượt thoát khỏi không gian chật hẹp để tìm sự đồng điệu lớn lao.' },
     { id: 'fc-21', workId: 8, tag: 'Xung đột kịch', front: 'Xung đột trung tâm của vở kịch "Hồn Trương Ba, da hàng thịt" (Lưu Quang Vũ) là gì?', back: 'Xung đột giữa linh hồn cao khiết của Trương Ba với thân xác thô phàm của anh hàng thịt — từ đó khái quát bi kịch con người phải sống giả tạo, không được là chính mình.' },
     { id: 'fc-22', workId: 8, tag: 'Thông điệp nhân sinh', front: 'Lựa chọn cuối cùng của Hồn Trương Ba gửi gắm triết lý sâu sắc nào?', back: 'Trương Ba quyết định từ chối sống vay mượn trong thân xác kẻ khác (kể cả thân xác cu Tị) để chọn cái chết thanh thản: được sống đã quý, nhưng được sống đúng là mình toàn vẹn còn quý hơn.' },
-    { id: 'fc-23', workId: 0, tag: 'Cấu trúc thi 2025–2026', front: 'Cấu trúc đề thi Tốt nghiệp THPT môn Ngữ văn mới (120 phút) gồm mấy phần và thang điểm ra sao?', back: 'Gồm 2 phần (100% ngữ liệu ngoài SGK): Phần I — Đọc hiểu (4,0 điểm · 5 câu: Nhận biết, Thông hiểu, Vận dụng); Phần II — Viết (6,0 điểm: 1 đoạn văn 200 chữ [2đ] + 1 bài văn 600 chữ [4đ]).' },
+    { id: 'fc-23', workId: 0, tag: 'Định dạng đề thi THPT', front: 'Định dạng đề thi tốt nghiệp THPT môn Ngữ văn theo Chương trình GDPT 2018 (120 phút, áp dụng từ 2025) gồm mấy phần và thang điểm ra sao?', back: 'Gồm 2 phần (ngữ liệu ngoài SGK): Phần I — Đọc hiểu (4,0 điểm · 5 câu theo các mức độ Nhận biết, Thông hiểu, Vận dụng); Phần II — Viết (6,0 điểm: 1 câu viết đoạn văn ~200 chữ [2,0đ] + 1 câu viết bài văn ~600 chữ [4,0đ], đan xen linh hoạt NLXH & NLVH).' },
     { id: 'fc-24', workId: 0, tag: 'Kỹ thuật Đọc hiểu', front: 'Khi trả lời câu hỏi "Nêu tác dụng của biện pháp tu từ", cần đảm bảo đủ mấy ý để đạt điểm tối đa?', back: 'Đủ 3 bước vàng: 1) Gọi đúng tên biện pháp + chỉ ra từ ngữ biểu hiện trong văn bản; 2) Tác dụng nghệ thuật (gợi hình, gợi cảm, nhịp điệu...); 3) Tác dụng nội dung (nhấn mạnh điều gì, bộc lộ thái độ/cảm xúc nào của tác giả).' },
   ];
 
@@ -722,7 +722,28 @@
     { weak: 'rất nhiều', better: 'dào dạt / phong phú / muôn vàn cung bậc' },
   ];
 
+  function applyExamConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object') return;
+    window.VANFLOW_TOOLKIT.EXAM_CONFIG = cfg;
+    const scoreSuffix = `${cfg.readingScore} điểm (${cfg.readingQuestions} câu)`;
+    const drillTypes = ['Văn bản thơ trữ tình', 'Văn bản nghị luận xã hội', 'Văn bản truyện ngắn'];
+    READING_COMP_DRILLS.forEach((d, idx) => {
+      if (drillTypes[idx]) d.genre = `${drillTypes[idx]} · ${scoreSuffix}`;
+    });
+    if (READING_COMP_DRILLS[0]) {
+      READING_COMP_DRILLS[0].source = `Ngữ liệu luyện tập theo ${cfg.shortLabel}`;
+    }
+    const fcExam = FLASHCARDS.find((f) => f.id === 'fc-23');
+    if (fcExam) {
+      fcExam.tag = cfg.shortLabel;
+      fcExam.front = `Định dạng đề thi tốt nghiệp THPT môn Ngữ văn theo ${cfg.programLabel} (${cfg.durationMinutes} phút) gồm mấy phần và thang điểm ra sao?`;
+      fcExam.back = `Gồm 2 phần (ngữ liệu ngoài SGK): Phần I — ${cfg.readingLabel} theo các mức độ Nhận biết, Thông hiểu, Vận dụng; Phần II — ${cfg.writingLabel}, đan xen linh hoạt NLXH & NLVH.`;
+    }
+  }
+
   window.VANFLOW_TOOLKIT = {
+    EXAM_CONFIG: window.VANFLOW_EXAM_CONFIG || null,
+    applyExamConfig,
     THEME_STYLES,
     CLOSE_READING,
     LITERARY_DEVICES,
@@ -740,5 +761,9 @@
     Object.assign(window.VANFLOW_TOOLKIT.WORK_COMPARE_PROFILES, window.VANFLOW_SGK_PACK.COMPARE_PROFILES || {});
     Object.assign(window.VANFLOW_TOOLKIT.CLOSE_READING, window.VANFLOW_SGK_PACK.EXTRA_CLOSE_READING || {});
     window.VANFLOW_TOOLKIT.FLASHCARDS = window.VANFLOW_TOOLKIT.FLASHCARDS.concat(window.VANFLOW_SGK_PACK.EXTRA_FLASHCARDS || []);
+  }
+
+  if (window.VANFLOW_EXAM_CONFIG) {
+    applyExamConfig(window.VANFLOW_EXAM_CONFIG);
   }
 })(window);

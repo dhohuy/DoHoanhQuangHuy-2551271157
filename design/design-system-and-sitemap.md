@@ -1,6 +1,6 @@
 # Thiết Kế Tiền Khởi Tạo: Sơ Đồ Trang, Luồng Người Dùng & Hệ Thống Thành Phần (Mục 19)
 
-Tài liệu này cung cấp đầy đủ thông số để nhóm dựng **Figma / Canva** đồng bộ 100% với mã nguồn `css/style.css` và `css/responsive.css`, phục vụ trực tiếp **Bước 2 của Video OBS** (*"Mở mockup Figma/Canva và nói vì sao thiết kế như vậy"*).
+Đây là bản phác thảo ban đầu. VănFlow 3.1 dùng bảng màu Nord trong `css/tokens.css`. Hãy đối chiếu [ảnh giao diện hiện tại](../README.md) khi trình bày.
 
 ---
 

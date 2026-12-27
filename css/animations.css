@@ -3,17 +3,27 @@
    Nguyên tắc: Nhanh, gọn, mượt chuẩn Modern SaaS (150ms-280ms), không rối mắt.
    ========================================================================== */
 
-/* 1. CROSS-DOCUMENT VIEW TRANSITIONS */
-@view-transition {
-  navigation: auto;
-}
-
-::view-transition-old(root) {
-  animation: vf-page-out 180ms var(--ease-heritage) both;
-}
-
-::view-transition-new(root) {
-  animation: vf-page-in 220ms var(--ease-heritage) both;
+/* 1. Chỉ chuyển động phần nội dung thay đổi. Thanh điều hướng đứng yên. */
+@media (prefers-reduced-motion: no-preference) {
+  main, [role="tabpanel"]:not([hidden]), .vf-outline-step, #quizStageHost > .card,
+  #gradingPanelHost > section, .vf-chat-settings:not([hidden]) {
+    animation: vf-enter 175ms var(--ease-heritage);
+  }
+  @keyframes vf-enter {
+    from { opacity: .35; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details.vf-fold { interpolate-size: allow-keywords; }
+    details.vf-fold::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size 190ms var(--ease-heritage), opacity 145ms ease,
+                  content-visibility 190ms allow-discrete;
+    }
+    details.vf-fold[open]::details-content { block-size: auto; opacity: 1; }
+  }
 }
 
 /* 2. THANH TIẾN ĐỘ ĐỌC SIÊU MẢNH (ĐỎ RƯỢU VANG PHẲNG TINH TẾ) */
@@ -45,16 +55,6 @@
 }
 
 /* 3. KEYFRAMES TINH GỌN */
-@keyframes vf-page-out {
-  from { opacity: 1; }
-  to   { opacity: 0.35; }
-}
-
-@keyframes vf-page-in {
-  from { opacity: 0.35; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
 @keyframes vf-fade-up {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -87,6 +87,22 @@
 @keyframes vf-modal-pop {
   from { opacity: 0; transform: scale(0.96) translateY(8px); }
   to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes vf-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes vf-quiz-pop {
+  0%   { transform: scale(0.99); }
+  50%  { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+
+.quiz-option.is-correct,
+.quiz-option.is-wrong {
+  animation: vf-quiz-pop 220ms var(--ease-heritage) both;
 }
 
 /* 4. VI TƯƠNG TÁC MƯỢT MÀ */
@@ -183,15 +199,23 @@
 }
 
 /* 6. MODAL, TOAST, XUẤT HIỆN TUẦN TỰ & NÚT LÊN ĐẦU TRANG */
-dialog.vf-modal[open] {
-  animation: vf-modal-pop 200ms var(--ease-heritage) both;
+/* Hộp thoại native giữ hành vi Escape và focus ngay cả khi trình duyệt cũ bỏ qua hiệu ứng đóng. */
+dialog.vf-modal {
+  opacity: 0;
+  transform: translateY(7px) scale(.985);
+  transition: opacity 140ms ease, transform 170ms var(--ease-heritage);
+  transition: opacity 140ms ease, transform 170ms var(--ease-heritage),
+              overlay 170ms allow-discrete, display 170ms allow-discrete;
 }
-
+dialog.vf-modal[open] { opacity: 1; transform: none; }
+dialog.vf-modal::backdrop {
+  opacity: 0;
+  transition: opacity 160ms ease, overlay 170ms allow-discrete, display 170ms allow-discrete;
+}
+dialog.vf-modal[open]::backdrop { opacity: 1; }
 @starting-style {
-  dialog.vf-modal[open] {
-    opacity: 0;
-    transform: scale(0.96) translateY(8px);
-  }
+  dialog.vf-modal[open] { opacity: 0; transform: translateY(7px) scale(.985); }
+  dialog.vf-modal[open]::backdrop { opacity: 0; }
 }
 
 .toast {
@@ -274,9 +298,18 @@ dialog.vf-modal[open] {
   .gallery-card:hover .gallery-card__media img {
     transform: none !important;
   }
+  .vf-skeleton-box {
+    animation: none !important;
+    background: var(--bg-subtle) !important;
+  }
 }
 
 @media print {
   .vf-scroll-progress,
   .vf-back-to-top { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.vf-modal::backdrop, details::details-content { transition: none !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-iteration-count: 1 !important; }
 }

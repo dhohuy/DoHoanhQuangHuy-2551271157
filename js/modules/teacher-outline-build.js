@@ -18,6 +18,7 @@
     const listHost = document.getElementById('toListHost');
     const formHost = document.getElementById('toFormHost');
     const filterSel = document.getElementById('toStatusFilter');
+    let returnToTemplate = null;
 
     let works = [];
     let outlines = [];
@@ -137,6 +138,7 @@
         b.addEventListener('click', () => {
           const tpl = outlines.find((x) => Number(x.id) === Number(b.dataset.editTpl));
           if (!tpl) return;
+          returnToTemplate = b;
           draft = {
             id: tpl.id,
             workId: Number(tpl.workId),
@@ -147,6 +149,7 @@
             status: tpl.status === 'archived' ? 'draft' : tpl.status || 'published',
           };
           renderForm();
+          document.getElementById('toTitle')?.focus();
         })
       );
 
@@ -170,6 +173,14 @@
 
       listHost.querySelectorAll('[data-del-draft]').forEach((b) =>
         b.addEventListener('click', async () => {
+          const ok = await window.VF.confirmDialog({
+            title: 'Xóa bản nháp khung dàn ý?',
+            message: 'Bản nháp chưa xuất bản này sẽ bị xóa vĩnh viễn khỏi danh sách.',
+            confirmLabel: 'Xóa nháp',
+            cancelLabel: 'Giữ lại',
+            danger: true,
+          });
+          if (!ok) return;
           await window.VF.api.remove('outlines', Number(b.dataset.delDraft));
           window.VF.toast('Đã xóa bản nháp chưa công bố.', 'success');
           await loadAll();
@@ -178,6 +189,14 @@
 
       listHost.querySelectorAll('[data-arch-tpl]').forEach((b) =>
         b.addEventListener('click', async () => {
+          const ok = await window.VF.confirmDialog({
+            title: 'Lưu trữ khung dàn ý đã công bố?',
+            message: 'Khung dàn ý sẽ ẩn khỏi gợi ý mới của học sinh nhưng vẫn có thể khôi phục bất kỳ lúc nào.',
+            confirmLabel: 'Lưu trữ',
+            cancelLabel: 'Hủy',
+            danger: true,
+          });
+          if (!ok) return;
           await window.VF.api.archive('outlines', Number(b.dataset.archTpl), 'archived');
           window.VF.toast('Đã lưu trữ mềm khung dàn ý đã công bố!', 'success');
           await loadAll();
@@ -197,7 +216,7 @@
       formHost.innerHTML = `
         <div class="flex-between mb-2">
           <h2 class="card__title">${draft.id ? 'Chỉnh sửa khung #' + draft.id : 'Tạo khung dàn ý gợi ý mới'}</h2>
-          ${draft.id ? '<button type="button" id="btnNewTpl" class="btn btn--sm">+ Tạo khung mới</button>' : ''}
+          ${draft.id ? '<div class="flex-gap"><button type="button" id="btnLeaveTpl" class="btn btn--sm">Quay lại danh sách</button><button type="button" id="btnNewTpl" class="btn btn--sm">+ Tạo mới</button></div>' : ''}
         </div>
         <form id="teacherOutlineForm" novalidate>
           <div class="grid-2">
@@ -271,7 +290,16 @@
       `;
 
       const btnNew = document.getElementById('btnNewTpl');
-      if (btnNew) btnNew.addEventListener('click', resetDraft);
+      if (btnNew) btnNew.addEventListener('click', () => {
+        resetDraft();
+        document.getElementById('toTitle')?.focus();
+      });
+      document.getElementById('btnLeaveTpl')?.addEventListener('click', () => {
+        const target = returnToTemplate?.isConnected ? returnToTemplate : filterSel;
+        // Chỉ cuộn về danh sách. Biểu mẫu đang soạn được giữ nguyên.
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'center' });
+      });
 
       document.getElementById('btnAddToSec').addEventListener('click', () => {
         captureForm();
@@ -335,19 +363,30 @@
           status: draft.status,
         };
 
-        if (draft.id) {
-          await window.VF.api.update('outlines', draft.id, payload);
-          window.VF.toast('Đã cập nhật khung dàn ý gợi ý!', 'success');
-        } else {
-          await window.VF.api.create('outlines', payload);
-          window.VF.toast('Đã tạo khung dàn ý gợi ý mới!', 'success');
-        }
-        resetDraft();
-        await loadAll();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        await window.VF.withSubmitGuard(
+          submitBtn,
+          async () => {
+            if (draft.id) {
+              await window.VF.api.update('outlines', draft.id, payload);
+              window.VF.toast('Đã cập nhật khung dàn ý gợi ý!', 'success');
+            } else {
+              await window.VF.api.create('outlines', payload);
+              window.VF.toast('Đã tạo khung dàn ý gợi ý mới!', 'success');
+            }
+            resetDraft();
+            await loadAll();
+          },
+          { loadingText: 'Đang lưu khung...', fallbackMessage: 'Không thể lưu khung dàn ý. Các mục bạn đã nhập vẫn được giữ nguyên.' }
+        );
       });
     }
 
     filterSel.addEventListener('change', renderList);
+    document.getElementById('toJump').addEventListener('click', () => {
+      if (draft?.id) resetDraft();
+      document.getElementById('toTitle')?.focus();
+    });
     await loadAll();
   });
 })(window, document);

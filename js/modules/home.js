@@ -16,12 +16,15 @@
     const initialTrack = initialParams.get('track') || 'all';
     const initialVolume = initialParams.get('volume') || 'all';
     const initialGenre = initialParams.get('genre') || 'all';
+    const initialSort = initialParams.get('sort') || 'default';
     const initialSearch = initialParams.get('q') || initialParams.get('search') || '';
     const hasInitialFilterInUrl =
+      initialParams.get('ready') === '1' ||
       initialGrade !== 'all' ||
       initialTrack !== 'all' ||
       initialVolume !== 'all' ||
       initialGenre !== 'all' ||
+      initialSort !== 'default' ||
       initialSearch.trim() !== '';
 
     await window.VF.initGuestLayout('index', {
@@ -43,6 +46,7 @@
     const volumeSel = document.getElementById('filterVolume');
     const trackSel = document.getElementById('filterTrack');
     const genreSel = document.getElementById('filterGenre');
+    const sortSel = document.getElementById('filterSort');
     const searchInp = document.getElementById('filterSearch');
     const resetBtn = document.getElementById('btnResetFilters');
 
@@ -50,6 +54,16 @@
     let currentWorks = [];
     let visibleLimit = 12;
     let hasLoadedWorks = false;
+    // Chỉ tải một lần, dùng chung cho mọi lượt lọc và phân trang.
+    const readyFilter = document.getElementById('filterReady');
+    let availability;
+    let mappedWorks = new Set();
+    function describeTools(workId) {
+      if (!availability) return '';
+      const tools = availability(workId);
+      return `<p class="work-card__tools">${mappedWorks.has(Number(workId)) ? 'Bản đồ · ' : ''}${tools.quiz} · ${window.VF.escapeHtml(tools.task)}</p>`;
+    }
+
     let worksRequestSeq = 0; // Đếm tuần tự để bỏ qua phản hồi API cũ hơn lượt lọc mới nhất
     let searchDebounceTimer = null;
     let showcaseIdx = 0;
@@ -113,6 +127,8 @@
       if (volumeSel && volumeSel.value !== 'all') nextParams.set('volume', volumeSel.value);
       if (trackSel && trackSel.value !== 'all') nextParams.set('track', trackSel.value);
       if (genreSel && genreSel.value !== 'all') nextParams.set('genre', genreSel.value);
+      if (readyFilter.checked) nextParams.set('ready', '1');
+      if (sortSel && sortSel.value !== 'default') nextParams.set('sort', sortSel.value);
       const query = searchInp ? searchInp.value.trim() : '';
       if (query) nextParams.set('q', query);
 
@@ -137,12 +153,15 @@
       const v = urlParams.get('volume') || 'all';
       const t = urlParams.get('track') || 'all';
       const gen = urlParams.get('genre') || 'all';
+      const srt = urlParams.get('sort') || 'default';
       const q = urlParams.get('q') || urlParams.get('search') || '';
 
       if (gradeSel) gradeSel.value = g;
       if (volumeSel) volumeSel.value = v;
       if (trackSel) trackSel.value = t;
       if (genreSel) genreSel.value = gen;
+      readyFilter.checked = urlParams.get('ready') === '1';
+      if (sortSel) sortSel.value = srt;
       if (searchInp) searchInp.value = q;
       if (heroSearchInp) heroSearchInp.value = q;
       syncHeaderPills();
@@ -178,7 +197,7 @@
         const mediaHtml = w.coverImage
           ? `
             <div class="vf-folio__media">
-              <img src="${window.VF.asset(w.coverImage)}" alt="Ảnh bìa tác phẩm ${window.VF.escapeHtml(w.title)} — ${window.VF.escapeHtml(w.author)}">
+              <img src="${window.VF.asset(w.coverImage)}" alt="Ảnh bìa tác phẩm ${window.VF.escapeHtml(w.title)} — ${window.VF.escapeHtml(w.author)}" decoding="async">
               <span class="vf-folio__vol">${window.VF.escapeHtml(s.volShort)}</span>
               <div class="vf-folio__caption">
                 <div class="vf-folio__work-title">${window.VF.escapeHtml(w.title)}</div>
@@ -211,7 +230,7 @@
           heroShowcaseDots.innerHTML = slides
             .map(
               (item, idx) =>
-                `<button type="button" class="vf-folio__dot ${idx === showcaseIdx ? 'is-active' : ''}" role="tab" aria-selected="${idx === showcaseIdx}" aria-label="Xem tác phẩm ${window.VF.escapeHtml(item.work.title)}" data-hero-slide="${idx}"></button>`
+                `<button type="button" class="vf-folio__dot ${idx === showcaseIdx ? 'is-active' : ''}" ${idx === showcaseIdx ? 'aria-current="true"' : ''} aria-label="Xem tác phẩm ${window.VF.escapeHtml(item.work.title)}" data-hero-slide="${idx}"></button>`
             )
             .join('');
           heroShowcaseDots.querySelectorAll('[data-hero-slide]').forEach((dot) => {
@@ -245,13 +264,19 @@
     /** 1. Nạp dữ liệu tổng quan (chưa lọc) một lần duy nhất cho 4 chỉ số Hero, danh mục thể loại & Tác phẩm tiêu điểm */
     async function loadHeroOverviewOnce() {
       try {
-        const [genreList, allWorksRaw, allNodesRaw, allGalleryRaw, allQuizRaw] = await Promise.all([
+        const [genreList, allWorksRaw, allNodesRaw, allGalleryRaw, allQuizRaw, tasks] = await Promise.all([
           window.VF.api.getAll('genres', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('works', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('workNodes', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('galleryItems', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('quizQuestions', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('writingTasks', { ignoreDemoState: true, delay: 0 }),
         ]);
+        mappedWorks = new Set(allNodesRaw.map(n => Number(n.workId)));
+        availability = window.VF.studyAvailability(allQuizRaw, tasks, window.VF.auth.getCurrentUser());
+        document.querySelectorAll('[data-vf-flash-count]').forEach(el => {
+          el.textContent = String(window.VANFLOW_TOOLKIT?.FLASHCARDS?.length || 0);
+        });
 
         genreMap = new Map(genreList.map((g) => [Number(g.id), g.name]));
 
@@ -277,14 +302,41 @@
 
         mountHeroShowcase(allWorksRaw, genreMap, allNodesRaw);
 
-        // Hiển thị thẻ "Tiếp tục bài đang học dở" nếu người dùng đã có lịch sử học trên trình duyệt
+        // Nếu đang đăng nhập Học sinh, đối chiếu lại tiến độ 7 bước từ dữ liệu thật trước khi vẽ thẻ Tiếp tục học
+        const curUser = window.VF.auth.getCurrentUser();
+        const isStudent = Boolean(curUser && curUser.role === 'student');
+        if (isStudent && window.VFToolkit && typeof window.VFToolkit.syncDerivedProgress === 'function') {
+          try {
+            const [stOutlines, quizRes, subs] = await Promise.all([
+              window.VF.api.getAll('studentOutlines', { ignoreDemoState: true, delay: 0 }),
+              window.VF.api.getAll('quizResults', { ignoreDemoState: true, delay: 0 }),
+              window.VF.api.getAll('essaySubmissions', { ignoreDemoState: true, delay: 0 }),
+            ]);
+            window.VFToolkit.syncDerivedProgress({
+              outlines: stOutlines.filter((o) => Number(o.studentId) === Number(curUser.id)),
+              quizResults: quizRes.filter((q) => Number(q.studentId) === Number(curUser.id)),
+              submissions: subs.filter((s) => Number(s.studentId) === Number(curUser.id)),
+              tasks,
+            });
+          } catch (_) {}
+        }
+
+        // Hiển thị thẻ "Tiếp tục học" với tiến độ X/7 bước và gợi ý bước tiếp theo chính xác
         const continueHost = document.getElementById('homeContinueHost');
         if (continueHost && window.VFToolkit && typeof window.VFToolkit.renderContinueLearningCard === 'function') {
-          const curUser = window.VF.auth.getCurrentUser();
           window.VFToolkit.renderContinueLearningCard(continueHost, {
             works: allWorksRaw,
-            isStudent: Boolean(curUser && curUser.role === 'student'),
+            isStudent,
             allowDismiss: true,
+          });
+        }
+
+        // Hiển thị dải tổng quan Hành trình học 7 bước một tác phẩm trên Trang chủ
+        const journeyHost = document.getElementById('homeJourneyPreviewHost');
+        if (journeyHost && window.VFToolkit && typeof window.VFToolkit.renderHomepageJourneyPreview === 'function') {
+          const lastAct = window.VFToolkit.getLastStudyActivity ? window.VFToolkit.getLastStudyActivity() : null;
+          window.VFToolkit.renderHomepageJourneyPreview(journeyHost, {
+            workId: (lastAct && lastAct.workId) || 1,
           });
         }
       } catch (_) {
@@ -295,7 +347,7 @@
     /** 2. Nạp Bộ sưu tập minh họa một lần duy nhất (không vẽ lại khi tìm kiếm hay lọc kho tác phẩm) */
     async function loadGalleryOnce() {
       if (!galleryHost) return;
-      window.VF.renderLoading(galleryHost, 'Đang tải bộ sưu tập minh họa...');
+      window.VF.renderLoading(galleryHost, 'Đang tải bộ sưu tập minh họa...', 'cards');
       try {
         const galleryList = await window.VF.api.getAll('galleryItems', { delay: 60 });
         window.VF.renderGalleryGrid(
@@ -351,7 +403,7 @@
                 : `Văn ${w.gradeLevel}`;
               const coverMediaHtml = w.coverImage
                 ? `
-                    <img class="work-card__cover" src="${window.VF.asset(w.coverImage)}" alt="Ảnh bìa tác phẩm ${window.VF.escapeHtml(w.title)}" loading="lazy">
+                    <img class="work-card__cover" src="${window.VF.asset(w.coverImage)}" alt="Ảnh bìa tác phẩm ${window.VF.escapeHtml(w.title)}" loading="lazy" decoding="async">
                     <span class="work-card__vol-pill">${window.VF.escapeHtml(volShort)}</span>
                   `
                 : window.VF.renderBookCover(w, genreName);
@@ -387,6 +439,7 @@
                       Tác giả: <strong>${window.VF.escapeHtml(w.author)}</strong>
                     </p>
                     <p class="text-sm text-muted work-card__clamp" style="margin:0 0 14px; flex:1;">${window.VF.escapeHtml(w.summary)}</p>
+                    ${describeTools(w.id)}
                     ${cardFooterHtml}
                   </div>
                 </article>
@@ -426,13 +479,29 @@
       }
     }
 
+    function sortWorksList(list) {
+      const mode = sortSel ? sortSel.value : 'default';
+      if (mode === 'default') return list;
+      const copy = list.slice();
+      if (mode === 'title-asc') {
+        copy.sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'vi'));
+      } else if (mode === 'author-asc') {
+        copy.sort((a, b) => String(a.author || '').localeCompare(String(b.author || ''), 'vi'));
+      } else if (mode === 'grade-desc') {
+        copy.sort((a, b) => Number(b.gradeLevel || 0) - Number(a.gradeLevel || 0) || Number(a.id) - Number(b.id));
+      } else if (mode === 'grade-asc') {
+        copy.sort((a, b) => Number(a.gradeLevel || 0) - Number(b.gradeLevel || 0) || Number(a.id) - Number(b.id));
+      }
+      return copy;
+    }
+
     /** 3. Tải danh sách tác phẩm theo bộ lọc: giữ kết quả cũ khi đang tải & bỏ qua phản hồi cũ */
     async function loadWorks() {
       const reqId = ++worksRequestSeq;
       const isInitialLoad = !hasLoadedWorks;
 
       if (isInitialLoad) {
-        window.VF.renderLoading(worksHost, 'Đang mở kho tác phẩm Ngữ văn THPT...');
+        window.VF.renderLoading(worksHost, 'Đang mở kho tác phẩm Ngữ văn THPT...', 'cards');
       } else if (worksHost) {
         worksHost.classList.add('is-filtering');
         worksHost.setAttribute('aria-busy', 'true');
@@ -454,7 +523,7 @@
         // Nếu đã có yêu cầu lọc mới hơn được gửi đi -> bỏ qua phản hồi cũ này
         if (reqId !== worksRequestSeq) return false;
 
-        currentWorks = worksList;
+        currentWorks = sortWorksList(readyFilter.checked ? worksList.filter(w => availability?.(w.id).ready) : worksList);
         hasLoadedWorks = true;
         renderWorksGrid(isInitialLoad);
         return true;
@@ -480,6 +549,8 @@
       if (volumeSel) volumeSel.value = 'all';
       if (trackSel) trackSel.value = 'all';
       if (genreSel) genreSel.value = 'all';
+      readyFilter.checked = false;
+      if (sortSel) sortSel.value = 'default';
       if (searchInp) searchInp.value = '';
       if (heroSearchInp) heroSearchInp.value = '';
       visibleLimit = 12;
@@ -517,10 +588,22 @@
       loadWorks();
     };
 
+    readyFilter.addEventListener('change', onSelectFilterChange);
     if (gradeSel) gradeSel.addEventListener('change', onSelectFilterChange);
     if (volumeSel) volumeSel.addEventListener('change', onSelectFilterChange);
     if (trackSel) trackSel.addEventListener('change', onSelectFilterChange);
     if (genreSel) genreSel.addEventListener('change', onSelectFilterChange);
+    if (sortSel) {
+      sortSel.addEventListener('change', () => {
+        visibleLimit = 12;
+        syncUrlFromFilters(false);
+        if (hasLoadedWorks && currentWorks.length) {
+          loadWorks();
+        } else {
+          loadWorks();
+        }
+      });
+    }
 
     // Ô tìm kiếm Kho tác phẩm: debounce 250 ms để không gọi lọc liên tục khi đang gõ
     if (searchInp) {
@@ -598,7 +681,7 @@
       window.VFToolkit.renderStudyToolkitHub(toolkitHub);
     }
 
-    // Cập nhật ghi chú quyền truy cập trên 4 thẻ công cụ nếu người dùng đã đăng nhập sẵn
+    // Cập nhật ghi chú quyền truy cập trên 4 thẻ công cụ và CTA cuối trang nếu người dùng đã đăng nhập
     const signedUser = window.VF.auth.getCurrentUser();
     if (signedUser) {
       document.querySelectorAll('[data-tool-auth]').forEach((el) => {
@@ -606,6 +689,14 @@
           el.textContent = 'Đã đăng nhập · Sẵn sàng mở ngay';
         }
       });
+      const ctaActions = document.getElementById('homeFinalCtaActions');
+      const roleHome = window.VF.ROLE_HOME && window.VF.ROLE_HOME[signedUser.role];
+      if (ctaActions && roleHome) {
+        ctaActions.innerHTML = `
+          <a class="btn btn--primary" href="${window.VF.url(roleHome)}">Vào không gian ${window.VF.escapeHtml(signedUser.name)} →</a>
+          <a class="btn" href="${window.VF.url('visitor-preview.html')}?workId=1">Đọc thử tác phẩm mẫu</a>
+        `;
+      }
     }
 
     const initialRendered = await worksPromise;

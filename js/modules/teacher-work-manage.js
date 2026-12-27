@@ -40,22 +40,23 @@
     let workPage = 1;
     const WORKS_PER_PAGE = 12; // Phân trang 12 tác phẩm/trang (gọn trong khung 10–15 dòng)
 
-    let cache = { works: [], genres: [], topics: [], nodes: [], characters: [], gallery: [], quizzes: [] };
+    let cache = { works: [], genres: [], topics: [], nodes: [], characters: [], gallery: [], quizzes: [], tasks: [] };
 
     async function loadAll() {
       window.VF.renderLoading(host, 'Đang tải kho tác phẩm, nút bản đồ SVG và ngân hàng Quiz...');
       try {
-        const [works, genres, topics, nodes, characters, gallery, quizzes] = await Promise.all([
+        const [works, genres, topics, nodes, characters, gallery, quizzes, tasks] = await Promise.all([
           window.VF.api.getAll('works', { includeArchived: true, delay: 70 }),
           window.VF.api.getAll('genres', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('topics', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('workNodes', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('characters', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('galleryItems', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('writingTasks', { ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('quizQuestions', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
         ]);
 
-        cache = { works, genres, topics, nodes, characters, gallery, quizzes };
+        cache = { works, genres, topics, nodes, characters, gallery, quizzes, tasks };
 
         if (!works.length && window.VF.api.getDemoState() === 'empty') {
           window.VF.renderEmpty(host, 'Kho tác phẩm đang trống', 'Đang bật chế độ Giả lập Rỗng.');
@@ -86,22 +87,23 @@
     }
 
     function renderShell() {
+      const tabIdMap = { works: 'wmTabWorks', map: 'wmTabMap', gallery: 'wmTabGallery', quiz: 'wmTabQuiz' };
       host.innerHTML = `
         <div class="tabs" role="tablist" aria-label="Phân mục quản lý học liệu">
-          <button type="button" class="tab-btn ${activeTab === 'works' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'works'}" data-wm-tab="works">
+          <button type="button" id="wmTabWorks" class="tab-btn ${activeTab === 'works' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'works'}" aria-controls="wmPanelBody" tabindex="${activeTab === 'works' ? '0' : '-1'}" data-wm-tab="works">
             ${window.VF.icon('book')} Tác phẩm (${cache.works.length})
           </button>
-          <button type="button" class="tab-btn ${activeTab === 'map' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'map'}" data-wm-tab="map">
+          <button type="button" id="wmTabMap" class="tab-btn ${activeTab === 'map' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'map'}" aria-controls="wmPanelBody" tabindex="${activeTab === 'map' ? '0' : '-1'}" data-wm-tab="map">
             ${window.VF.icon('map')} Bản đồ SVG &amp; Nhân vật (${cache.nodes.filter((n) => n.status !== 'archived').length})
           </button>
-          <button type="button" class="tab-btn ${activeTab === 'gallery' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'gallery'}" data-wm-tab="gallery">
+          <button type="button" id="wmTabGallery" class="tab-btn ${activeTab === 'gallery' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'gallery'}" aria-controls="wmPanelBody" tabindex="${activeTab === 'gallery' ? '0' : '-1'}" data-wm-tab="gallery">
             ${window.VF.icon('image')} Tranh minh họa Gallery (${cache.gallery.filter((g) => g.status !== 'archived').length})
           </button>
-          <button type="button" class="tab-btn ${activeTab === 'quiz' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'quiz'}" data-wm-tab="quiz">
+          <button type="button" id="wmTabQuiz" class="tab-btn ${activeTab === 'quiz' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'quiz'}" aria-controls="wmPanelBody" tabindex="${activeTab === 'quiz' ? '0' : '-1'}" data-wm-tab="quiz">
             ${window.VF.icon('target')} Ngân hàng Quiz (${cache.quizzes.filter((q) => q.status !== 'archived').length})
           </button>
         </div>
-        <div id="wmPanelBody"></div>
+        <div id="wmPanelBody" role="tabpanel" aria-labelledby="${tabIdMap[activeTab] || 'wmTabWorks'}"></div>
       `;
 
       host.querySelectorAll('[data-wm-tab]').forEach((btn) => {
@@ -110,6 +112,7 @@
           renderShell();
         });
       });
+      window.VF.enhanceTablist(host.querySelector('[role="tablist"]'));
 
       const body = document.getElementById('wmPanelBody');
       if (activeTab === 'works') renderWorksTab(body);
@@ -119,6 +122,14 @@
     }
 
     /* ---------------- TAB 1: QUẢN LÝ TÁC PHẨM ---------------- */
+    function workToolCounts(id) {
+      const belongs = row => Number(row.workId) === Number(id) && row.status !== 'archived';
+      const nodes = cache.nodes.filter(belongs).length;
+      const questions = cache.quizzes.filter(belongs).length;
+      const tasks = cache.tasks.filter(t => belongs(t) && t.status === 'open').length;
+      return `${nodes} nút bản đồ · ${questions} câu hỏi · ${tasks} đề mở`;
+    }
+
     function renderWorksTab(body) {
       const genreMap = new Map(cache.genres.map((g) => [Number(g.id), g.name]));
       const editing = editingWorkId ? cache.works.find((w) => Number(w.id) === Number(editingWorkId)) : null;
@@ -179,6 +190,7 @@
                       <tr>
                         <td data-label="Tác phẩm">
                           <strong>${window.VF.escapeHtml(w.title)}</strong>
+                          <div class="text-sm">${workToolCounts(w.id)}</div>
                           <div class="text-sm text-muted">${window.VF.escapeHtml(w.author)} · ${window.VF.escapeHtml(w.curriculumTrack || 'Đọc hiểu')}</div>
                         </td>
                         <td data-label="Khối / Thể loại">
@@ -352,7 +364,17 @@
       );
       body.querySelectorAll('[data-archive-work]').forEach((b) =>
         b.addEventListener('click', async () => {
-          await window.VF.api.archive('works', Number(b.dataset.archiveWork), 'archived');
+          const id = Number(b.dataset.archiveWork);
+          const target = cache.works.find((w) => Number(w.id) === id);
+          const ok = await window.VF.confirmDialog({
+            title: 'Lưu trữ mềm tác phẩm?',
+            message: `Tác phẩm "${target ? target.title : '#' + id}" sẽ tạm ẩn khỏi danh mục hiển thị (dữ liệu liên kết vẫn được bảo toàn để khôi phục).`,
+            confirmLabel: 'Lưu trữ',
+            cancelLabel: 'Hủy',
+            danger: true,
+          });
+          if (!ok) return;
+          await window.VF.api.archive('works', id, 'archived');
           window.VF.toast('Đã lưu trữ mềm tác phẩm (giữ nguyên dữ liệu liên kết)!', 'success');
           await loadAll();
         })
@@ -398,16 +420,23 @@
           status: form.elements.status.value,
         };
 
-        if (editingWorkId) {
-          await window.VF.api.update('works', editingWorkId, payload);
-          window.VF.toast('Đã cập nhật tác phẩm thành công!', 'success');
-        } else {
-          const created = await window.VF.api.create('works', payload);
-          selectedWorkId = created.id;
-          window.VF.toast('Đã thêm tác phẩm mới vào kho Ngữ văn!', 'success');
-        }
-        editingWorkId = null;
-        await loadAll();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        await window.VF.withSubmitGuard(
+          submitBtn,
+          async () => {
+            if (editingWorkId) {
+              await window.VF.api.update('works', editingWorkId, payload);
+              window.VF.toast('Đã cập nhật tác phẩm thành công!', 'success');
+            } else {
+              const created = await window.VF.api.create('works', payload);
+              selectedWorkId = created.id;
+              window.VF.toast('Đã thêm tác phẩm mới vào kho Ngữ văn!', 'success');
+            }
+            editingWorkId = null;
+            await loadAll();
+          },
+          { loadingText: 'Đang lưu tác phẩm...', fallbackMessage: 'Không thể lưu tác phẩm. Dữ liệu bạn nhập vẫn được giữ nguyên.' }
+        );
       });
     }
 
@@ -585,6 +614,14 @@
       );
       body.querySelectorAll('[data-arch-node]').forEach((b) =>
         b.addEventListener('click', async () => {
+          const ok = await window.VF.confirmDialog({
+            title: 'Lưu trữ mắt xích bản đồ SVG?',
+            message: 'Mắt xích này sẽ được ẩn khỏi sơ đồ tương tác hiện tại.',
+            confirmLabel: 'Lưu trữ',
+            cancelLabel: 'Hủy',
+            danger: true,
+          });
+          if (!ok) return;
           await window.VF.api.archive('workNodes', Number(b.dataset.archNode), 'archived');
           window.VF.toast('Đã lưu trữ mắt xích bản đồ!', 'success');
           await loadAll();
@@ -592,6 +629,14 @@
       );
       body.querySelectorAll('[data-arch-char]').forEach((b) =>
         b.addEventListener('click', async () => {
+          const ok = await window.VF.confirmDialog({
+            title: 'Lưu trữ hồ sơ nhân vật?',
+            message: 'Hồ sơ nhân vật này sẽ tạm ẩn khỏi danh sách nhân vật của tác phẩm.',
+            confirmLabel: 'Lưu trữ',
+            cancelLabel: 'Hủy',
+            danger: true,
+          });
+          if (!ok) return;
           await window.VF.api.archive('characters', Number(b.dataset.archChar), 'archived');
           window.VF.toast('Đã lưu trữ hồ sơ nhân vật!', 'success');
           await loadAll();
@@ -630,15 +675,22 @@
           status: 'active',
         };
 
-        if (editingNodeId) {
-          await window.VF.api.update('workNodes', editingNodeId, payload);
-          window.VF.toast('Đã cập nhật mắt xích trên Bản đồ SVG!', 'success');
-        } else {
-          await window.VF.api.create('workNodes', payload);
-          window.VF.toast('Đã thêm mắt xích mới lên Bản đồ SVG!', 'success');
-        }
-        editingNodeId = null;
-        await loadAll();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        await window.VF.withSubmitGuard(
+          submitBtn,
+          async () => {
+            if (editingNodeId) {
+              await window.VF.api.update('workNodes', editingNodeId, payload);
+              window.VF.toast('Đã cập nhật mắt xích trên Bản đồ SVG!', 'success');
+            } else {
+              await window.VF.api.create('workNodes', payload);
+              window.VF.toast('Đã thêm mắt xích mới lên Bản đồ SVG!', 'success');
+            }
+            editingNodeId = null;
+            await loadAll();
+          },
+          { loadingText: 'Đang lưu mắt xích...' }
+        );
       });
 
       document.getElementById('charForm').addEventListener('submit', async (e) => {
@@ -861,6 +913,14 @@
       );
       body.querySelectorAll('[data-arch-quiz]').forEach((b) =>
         b.addEventListener('click', async () => {
+          const ok = await window.VF.confirmDialog({
+            title: 'Lưu trữ câu hỏi Quiz?',
+            message: 'Câu hỏi sẽ ngừng xuất hiện trong lượt ôn tập Quiz mới của học sinh.',
+            confirmLabel: 'Lưu trữ',
+            cancelLabel: 'Hủy',
+            danger: true,
+          });
+          if (!ok) return;
           await window.VF.api.archive('quizQuestions', Number(b.dataset.archQuiz), 'archived');
           window.VF.toast('Đã lưu trữ câu hỏi Quiz!', 'success');
           await loadAll();
@@ -891,15 +951,22 @@
           status: 'active',
         };
 
-        if (editingQuizId) {
-          await window.VF.api.update('quizQuestions', editingQuizId, payload);
-          window.VF.toast('Đã cập nhật câu hỏi Quiz!', 'success');
-        } else {
-          await window.VF.api.create('quizQuestions', payload);
-          window.VF.toast('Đã thêm câu hỏi Quiz mới!', 'success');
-        }
-        editingQuizId = null;
-        await loadAll();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        await window.VF.withSubmitGuard(
+          submitBtn,
+          async () => {
+            if (editingQuizId) {
+              await window.VF.api.update('quizQuestions', editingQuizId, payload);
+              window.VF.toast('Đã cập nhật câu hỏi Quiz!', 'success');
+            } else {
+              await window.VF.api.create('quizQuestions', payload);
+              window.VF.toast('Đã thêm câu hỏi Quiz mới!', 'success');
+            }
+            editingQuizId = null;
+            await loadAll();
+          },
+          { loadingText: 'Đang lưu câu hỏi...' }
+        );
       });
     }
 

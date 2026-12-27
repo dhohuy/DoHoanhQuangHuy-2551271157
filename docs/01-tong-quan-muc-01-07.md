@@ -2,7 +2,10 @@
 
 ## Khung Ràng Buộc Học Phần
 - **Học phần:** Phát triển ứng dụng Web cơ bản – `CSE122`
-- **Nhóm thực hiện:** 3 sinh viên
+- **[Nhóm thực hiện](team-assignment.md)**
+  - Đỗ Hoành Quang Huy · 2551271157 · Nhóm trưởng
+  - Trương Quốc Nhật · 2551271194
+  - Nguyễn Tường Thành Nam · 2551271187
 - **Loại sản phẩm:** Web Frontend nhiều trang (Multi-page), nhiều vai trò (Multi-role), CRUD, Responsive, tương tác JavaScript; AI là tùy chọn nâng cao.
 - **CSDL:** Xây dựng qua **Mock API** (`JSON Server` / `MockAPI` / `LocalStorage`).
 - **Nguyên tắc minh chứng:** Mỗi giao diện thực tế đã được duyệt trong bảng kiểm kê màn hình = 1 video OBS giảng giải, trong đó sinh viên phải **giải mã và làm lại được** những gì đã dựng.

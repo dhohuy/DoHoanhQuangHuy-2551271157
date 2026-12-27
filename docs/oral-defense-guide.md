@@ -19,7 +19,7 @@ Toàn bộ dự án **VănFlow** viết bằng **HTML5 ngữ nghĩa + CSS3 thu�
    - `css/animations.css`: Tách độc lập toàn bộ `@view-transition`, `@keyframes`, vi tương tác và `@media (prefers-reduced-motion: reduce)`.
    - `css/responsive.css`: Xử lý các mốc `1024px`, `768px` (Sidebar ngăn kéo trượt) và `480px` (`390px` lưới 2×2).
    - `js/api.js` (`VanFlowAPI`): Tầng CRUD kép (`LocalStorage` mặc định + tùy chọn `?api=json-server`), lưu trữ mềm `archive()`, tính điểm TB `recalcStudentEssayAvg()`, giả lập `normal/empty/error`.
-   - `js/auth.js` (`VanFlowAuth`): Xác thực 4 vai trò, kiểm tra chặn `pending/rejected/disabled`, Route Guard chuyển `401 -> login.html` và `403 -> 403.html`.
+   - `js/auth.js` (`VanFlowAuth`): Xác thực 3 nhóm tài khoản, cho phép khách đọc công khai, kiểm tra chặn `pending/rejected/disabled`, Route Guard chuyển `401 -> login.html` và `403 -> 403.html`.
    - `js/ui.js` (`VF`): Dựng Header Khách/Sidebar Vai trò, Reading Mode (`A−`/`A+`/`Zen`/`Dark`), Blockquote, Lightbox `<dialog>`, 17 nhãn trạng thái (`STATUS_CONFIG`), `validateForm()`.
 3. **Tầng 20 Trang HTML & 16 Mô-đun Nghiệp vụ (Bước 3–5):**
    - Mọi trang HTML đều giữ phần khung ngắn gọn (~40–120 dòng), nạp đúng thứ tự 4 tệp CSS ở `<head>` và 4 tệp lõi JS + 1 tệp `js/modules/<ten-trang>.js` ở cuối `<body>`.
@@ -59,8 +59,8 @@ Toàn bộ dự án **VănFlow** viết bằng **HTML5 ngữ nghĩa + CSS3 thu�
 12. **`pages/teacher-work-manage.html` + `teacher-work-manage.js`:** Giao diện 4 Tab CRUD + Lưu trữ mềm cho `works`, `workNodes`+`characters` (nhúng sẵn `VanFlowSvgMap` xem trước trực tiếp, chặn quan hệ tự trỏ và trùng tên nhân vật), `galleryItems` và `quizQuestions`.
 13. **`pages/teacher-outline-build.html` + `teacher-outline-build.js`:** Dựng khung nhiều luận điểm, nút `📋 Nhân bản` tạo bản sao nháp, chỉ cho `remove()` khi `status === 'draft'`, còn lại dùng `archive()`.
 14. **`pages/teacher-assignment.html` + `teacher-assignment.js`:** Đọc lớp từ `settings.classes` và `defaultMinWords` từ `settings`, chặn hạn nộp quá khứ, tính thanh tiến độ nộp theo lớp, hỗ trợ `Đóng đề (closed)` / `Hủy đề (cancelled)` / `Lưu trữ (archived)`.
-15. **`pages/teacher-grading.html` + `teacher-grading.js` *(Cách 4 Mục 11)*:** Đồng bộ 2 chiều thanh trượt `range` và ô số bước `0.25`, hàm `buildAutoRubricInsight(scores)` tự nhận diện điểm mạnh (`>= 80%`) / điểm yếu (`< 65%`), bắt buộc nhập nhận xét >= 10 ký tự khi chọn `revision`, và tự gọi `VF.api.recalcStudentEssayAvg(studentId)` sau khi lưu.
-16. **`pages/admin-dashboard.html` + `admin-dashboard.js`:** Cảnh báo Giáo viên `pending`, biểu đồ vai trò & khối lớp, nhật ký hoạt động tổng hợp từ nhiều thực thể có kiểm tra `fromDate <= toDate`.
+15. **`pages/teacher-grading.html` + `teacher-grading.js` *(Cách 4 Mục 11)*:** Đồng bộ 2 chiều thanh trượt `range` và ô số bước `0.25`, hàm `buildAutoRubricInsight(scores)` tự nhận diện điểm mạnh (`>= 80%`) / điểm yếu (`< 65%`), bắt buộc nhập nhận xét >= 10 ký tự khi chọn `revision`, và tự gọi `VF.api.recalcStudentEssayAvg(studentId)` sau khi lưu. Thu gọn hàng đợi để đối chiếu bài làm và tiêu chí. Trên điện thoại, hai nút dùng chung một biểu mẫu. Khi lưu, kiểm tra lại lớp, tài khoản và lượt nộp mới nhất.
+16. **`pages/admin-dashboard.html` + `admin-dashboard.js`:** Cảnh báo Giáo viên `pending`, biểu đồ vai trò & khối lớp, bảng **Dữ liệu cập nhật gần đây** lọc theo loại và khoảng ngày. Mỗi đối tượng xuất hiện một lần theo thời điểm cập nhật cuối, hoặc ngày tạo khi chưa sửa. Tên tác giả là thông tin tác phẩm. Để kiểm chứng, sửa cùng một tác phẩm hai lần rồi đối chiếu dòng mới nhất với chỉ số tác phẩm đã xuất bản.
 17. **`pages/admin-user-management.html` + `admin-user-management.js`:** Khối hàng đợi duyệt Giáo viên ở trên, `<dialog id="rejectModal">` bắt buộc nhập `rejectReason` (>= 8 ký tự), `<dialog id="userModal">` tạo/sửa kiểm tra email duy nhất, khóa nút tự vô hiệu hóa chính Admin đang đăng nhập.
 18. **`pages/admin-config.html` + `admin-config.js`:** 3 Tab quản trị `genres`, `topics` (kiểm tra trùng tên, Ẩn/Hiển thị mềm) và `settings` (`defaultMinWords` 50–2000).
 
@@ -93,8 +93,16 @@ Toàn bộ dự án **VănFlow** viết bằng **HTML5 ngữ nghĩa + CSS3 thu�
 5. **Hỏi:** *Cách truyền đạt nào của Mục 11 là khó và giá trị nhất?*  
    **Đáp:** Nhóm triển khai đủ cả **4/4 cách** (vượt yêu cầu tối thiểu 3): Bản đồ SVG tự vẽ từ tọa độ JSON (`svg-map.js`), Dàn ý 3 bước kéo-thả kèm nút bàn phím (`student-outline.js`), Quiz gợi ý trước — giải thích sau (`student-quiz.js`), và Rubric tự phân tích điểm mạnh/yếu (`teacher-grading.js`).
 6. **Hỏi:** *Làm sao nhóm bảo đảm giao diện đọc dễ chịu và đạt chuẩn tiếp cận?*  
-   **Đáp:** Toàn bộ cặp màu Sáng (giấy dó `#F5EFE0`) và Tối (gỗ mun `#1A1412`) đều được đo tự động đạt chuẩn **WCAG AA >= 4.5:1** (`5.03:1` đến `16.15:1`), hỗ trợ phóng chữ `A−`/`A+`, Zen Mode thoát bằng `Esc`, điều hướng bàn phím `:focus-visible`, và tắt hiệu ứng khi bật `prefers-reduced-motion`.
+   VănFlow 3.1 dùng bảng màu Nord và phông dự phòng tiếng Việt. Có tùy chọn cỡ chữ, điều hướng bàn phím và giảm chuyển động. Việc kiểm tra bố cục và thao tác chưa đủ để kết luận toàn bộ trang đạt WCAG.
 7. **Hỏi:** *Làm sao tránh lỗi dấu kép tiếng Việt trên Windows?*  
    **Đáp:** Không bao giờ đặt phông `Georgia` lên đầu `font-family`; dùng `Lora` + `Be Vietnam Pro` kèm fallback an toàn `Cambria` và `Segoe UI`.
 8. **Hỏi:** *Làm thế nào để ngăn XSS khi Học sinh nhập HTML độc hại vào bài văn hay dàn ý?*  
-   **Đáp:** Mọi chuỗi dữ liệu động trước khi ghép vào `innerHTML` đều đi qua hàm `VF.escapeHtml()` trong `js/ui.js` để chuyển `<`, `>`, `&`, `"`, `'` thành thực thể HTML an toàn.
+   Dùng `textContent` khi chèn văn bản hoặc `VF.escapeHtml()` cho dữ liệu đưa vào mẫu HTML. Phân quyền cục bộ chỉ phục vụ trình diễn trên trình duyệt.
+
+## Các câu hỏi về phiên bản 3.1
+
+- **Làm sao phân biệt nháp và lượt nộp?** Nháp sửa bài dùng khóa riêng theo học sinh và đề. Lượt nộp mới có mã riêng. `VF.submissions.normalize` chọn lượt mới nhất để chấm và giữ lịch sử cho người xem.
+- **Vì sao làm quiz rồi vẫn chưa xong bước 4?** Quiz tổng hợp dùng chung nhiều tác phẩm. Chỉ lượt làm có mã tác phẩm đúng mới cập nhật bước tương ứng.
+- **Tại sao đổi tài khoản không thấy ghi chú cũ?** Schema v3 chia Sổ tay và LearningArtifacts theo người dùng. Nháp bước 7 còn gắn với tác phẩm, đề và lượt nộp.
+- **Khi nào có điểm giáo viên?** Các mức điểm bắt đầu để trống. Giáo viên nhập từng tiêu chí rồi lưu. Tự đánh giá có thang riêng.
+- **Có cần Gemini cho buổi demo?** Không. Học sinh và khách dùng trợ lý cục bộ.

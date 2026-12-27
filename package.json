@@ -1,9 +1,13 @@
 {
   "name": "vanflow-cse122",
-  "version": "2.0.0",
-  "description": "VanFlow — He thong ho tro giang day va hoc tap mon Ngu van THPT (CSE122, Theme Hoai co & Truyen thong)",
+  "version": "3.1.0",
+  "description": "VanFlow — Nen tang on luyen Ngu van THPT (CSE122)",
   "private": true,
-  "author": "DoHoanhQuangHuy (2551271157)",
+  "author": "Đỗ Hoành Quang Huy",
+  "contributors": [
+    "Trương Quốc Nhật",
+    "Nguyễn Tường Thành Nam"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,6 +17,9 @@
   "scripts": {
     "mock-api": "npx json-server --watch db.json --port 3000",
     "dev": "npx live-server --port=5500",
+    "preview": "node scripts/preview.cjs",
+    "check:data": "node scripts/check-data.cjs",
+    "version:sync": "node scripts/sync-version.js",
     "verify:db": "node -e \"const fs=require('fs'); const db=JSON.parse(fs.readFileSync('db.json','utf8')); Object.entries(db).forEach(([k,v])=>console.log(k+': '+v.length+' records'));\""
   },
   "keywords": [

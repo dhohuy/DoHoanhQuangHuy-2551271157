@@ -3,17 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Không gian viết bài nghị luận văn học THPT: tham chiếu dàn ý cá nhân, bộ đếm từ thời gian thực, lưu nháp, nộp bài và xem phản hồi Rubric từ Giáo viên.">
-  <title>Nghị luận &amp; Nộp bài — VănFlow</title>
+  <meta name="description" content="Không gian viết bài nghị luận văn học THPT 3 cột và Tự đánh giá Rubric 8 tiêu chí: tham chiếu học liệu phân tích, dàn ý cá nhân, bộ đếm từ, lưu nháp, nộp bài và đối chiếu phản hồi Giáo viên.">
+  <title>Nghị luận, Nộp bài &amp; Tự đánh giá — VănFlow</title>
+  <!-- VF-SEO-START -->
+  <meta name="theme-color" content="#356396" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#242933" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/heritage/vanflow-seal.svg?v=3.1">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="VănFlow">
+  <meta property="og:title" content="Nghị luận, Nộp bài &amp; Tự đánh giá — VănFlow">
+  <meta property="og:description" content="Không gian viết bài nghị luận văn học THPT 3 cột và Tự đánh giá Rubric 8 tiêu chí: tham chiếu học liệu phân tích, dàn ý cá nhân, bộ đếm từ, lưu nháp, nộp bài và đối chiếu phản hồi Giáo viên.">
+  <meta property="og:url" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/pages/student-writing.html">
+  <meta property="og:image" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/assets/images/vanflow-og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nghị luận, Nộp bài &amp; Tự đánh giá — VănFlow">
+  <meta name="twitter:description" content="Không gian viết bài nghị luận văn học THPT 3 cột và Tự đánh giá Rubric 8 tiêu chí: tham chiếu học liệu phân tích, dàn ý cá nhân, bộ đếm từ, lưu nháp, nộp bài và đối chiếu phản hồi Giáo viên.">
+  <meta name="twitter:image" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/assets/images/vanflow-og-card.png">
+  <!-- VF-SEO-END -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/tokens.css?v=2.13">
-  <link rel="stylesheet" href="../css/style.css?v=2.13">
-  <link rel="stylesheet" href="../css/toolkit.css?v=2.13">
-  <link rel="stylesheet" href="../css/animations.css?v=2.7">
-  <link rel="stylesheet" href="../css/responsive.css?v=2.11">
-  <link rel="stylesheet" href="../css/chatbot.css?v=2.14">
+  <link rel="stylesheet" href="../css/tokens.css?v=3.1">
+  <link rel="stylesheet" href="../css/style.css?v=3.1">
+  <link rel="stylesheet" href="../css/toolkit.css?v=3.1">
+  <link rel="stylesheet" href="../css/animations.css?v=3.1">
+  <link rel="stylesheet" href="../css/responsive.css?v=3.1">
+  <link rel="stylesheet" href="../css/chatbot.css?v=3.1">
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
@@ -25,38 +43,60 @@
 
       <main id="mainContent" class="app-content">
         <div id="writingStudyPathHost"></div>
-        <div class="split-4-8 writing-layout">
-          <aside class="card writing-tasks-aside" aria-labelledby="wtListHeading">
-            <div class="card__header">
-              <h2 id="wtListHeading" class="card__title">Đề bài được giao</h2>
-              <label class="sr-only" for="wtStatusFilter">Lọc trạng thái đề bài</label>
-              <select id="wtStatusFilter" class="util-select">
-                <option value="all">Tất cả đề</option>
-                <option value="open">Đang mở nộp</option>
-                <option value="closed">Đã đóng đề</option>
-              </select>
-            </div>
-            <div id="writingTasksList"></div>
-          </aside>
 
-          <section aria-label="Khu vực soạn thảo và xem chấm điểm">
-            <div id="writingEditorHost"></div>
-          </section>
+        <div class="tabs mb-3" id="wtStageTabs" role="tablist" aria-label="Chuyển đổi giữa Bước 6 Luyện viết và Bước 7 Tự đánh giá">
+          <button type="button" id="wtModeTab-write" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="wtStage6Panel" tabindex="0" data-wt-stage="write">
+            6 · Viết bài
+          </button>
+          <button type="button" id="wtModeTab-selfReview" class="tab-btn" role="tab" aria-selected="false" aria-controls="wtStage7Panel" tabindex="-1" data-wt-stage="selfReview">
+            7 · Tự đánh giá
+          </button>
         </div>
+
+        <section id="wtStage6Panel" role="tabpanel" aria-labelledby="wtModeTab-write">
+          <div class="writing-workspace-grid writing-layout">
+            <details class="vf-fold writing-col-left writing-tasks-aside"><summary>Danh sách đề, hạn nộp và trạng thái</summary>
+              <div class="card mb-3">
+                <div class="card__header">
+                  <h2 id="wtListHeading" class="card__title">Đề bài được giao</h2>
+                  <label class="sr-only" for="wtStatusFilter">Lọc trạng thái đề bài</label>
+                  <select id="wtStatusFilter" class="util-select">
+                    <option value="all">Tất cả đề</option>
+                    <option value="open">Đang mở nộp</option>
+                    <option value="closed">Đã đóng đề</option>
+                  </select>
+                </div>
+                <div id="writingTasksList"></div>
+              </div>
+            </details>
+
+            <section class="writing-col-main" aria-label="Khu vực soạn thảo bài nghị luận và xem chấm điểm">
+              <div id="writingEditorHost"></div>
+            </section>
+
+            <aside class="writing-col-right" aria-label="Học liệu phân tích, dàn ý tham chiếu và danh mục kiểm tra viết">
+              <div id="writingRightRefHost"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="wtStage7Panel" role="tabpanel" aria-labelledby="wtModeTab-selfReview" hidden>
+          <div id="writingSelfReviewHost"></div>
+        </section>
       </main>
 
       <footer id="appFooter" class="app-footer"></footer>
     </div>
   </div>
 
-  <script src="../assets/data/seed-data.js?v=2.9"></script>
-  <script src="../assets/data/sgk-curriculum-pack.js"></script>
-  <script src="../assets/data/literature-toolkit.js?v=2.12"></script>
-  <script src="../js/api.js?v=2.9"></script>
-  <script src="../js/auth.js"></script>
-  <script src="../js/ui.js?v=2.13"></script>
-  <script src="../js/toolkit-ui.js?v=2.13"></script>
-  <script src="../js/modules/student-writing.js?v=2.10"></script>
-  <script src="../js/ai-chatbot.js?v=2.14"></script>
+  <script src="../assets/data/seed-data.js?v=3.1"></script>
+  <script src="../assets/data/sgk-curriculum-pack.js?v=3.1"></script>
+  <script src="../assets/data/literature-toolkit.js?v=3.1"></script>
+  <script src="../js/api.js?v=3.1"></script>
+  <script src="../js/auth.js?v=3.1"></script>
+  <script src="../js/ui.js?v=3.1"></script>
+  <script src="../js/toolkit-ui.js?v=3.1"></script>
+  <script src="../js/modules/student-writing.js?v=3.1"></script>
+  <script src="../js/ai-chatbot.js?v=3.1"></script>
 </body>
 </html>

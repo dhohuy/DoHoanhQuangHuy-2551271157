@@ -20,21 +20,22 @@
     let editingGenreId = null;
     let editingTopicId = null;
 
-    let cache = { genres: [], topics: [], settings: [] };
+    let cache = { genres: [], topics: [], settings: [], works: [] };
 
     async function loadAll() {
       window.VF.renderLoading(host, 'Đang tải cấu hình thể loại, chủ đề và tham số hệ thống...');
       try {
-        const [genres, topics, settings] = await Promise.all([
+        const [genres, topics, settings, works] = await Promise.all([
           window.VF.api.getAll('genres', { includeArchived: true, delay: 60 }),
           window.VF.api.getAll('topics', { includeArchived: true, delay: 60 }),
           window.VF.api.getAll('settings', { includeArchived: true, delay: 60 }),
+          window.VF.api.getAll('works', { delay: 0 }),
         ]);
 
         cache = {
           genres: genres.sort((a, b) => (a.order || 0) - (b.order || 0)),
           topics: topics.sort((a, b) => (a.order || 0) - (b.order || 0)),
-          settings,
+          settings, works,
         };
 
         if (!genres.length && !topics.length && !settings.length) {
@@ -48,20 +49,30 @@
       }
     }
 
+    function confirmHide(item, field) {
+      const count = cache.works.filter(w => Number(w[field]) === Number(item.id)).length;
+      return window.VF.confirmDialog({
+        title: field === 'genreId' ? 'Ẩn thể loại?' : 'Ẩn chủ đề?',
+        message: `Có ${count} tác phẩm đang dùng “${item.name}”. Các tác phẩm và dữ liệu liên quan vẫn được giữ khi ẩn mục này.`,
+        confirmLabel: 'Ẩn', cancelLabel: 'Quay lại', danger: true,
+      });
+    }
+
     function renderShell() {
+      const tabIdMap = { genres: 'acTabGenres', topics: 'acTabTopics', settings: 'acTabSettings' };
       host.innerHTML = `
         <div class="tabs" role="tablist" aria-label="Nhóm cấu hình quản trị">
-          <button type="button" class="tab-btn ${activeTab === 'genres' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'genres'}" data-ac-tab="genres">
+          <button type="button" id="acTabGenres" class="tab-btn ${activeTab === 'genres' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'genres'}" aria-controls="acTabBody" tabindex="${activeTab === 'genres' ? '0' : '-1'}" data-ac-tab="genres">
             ${window.VF.icon('tag')} Thể loại văn học (${cache.genres.length})
           </button>
-          <button type="button" class="tab-btn ${activeTab === 'topics' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'topics'}" data-ac-tab="topics">
+          <button type="button" id="acTabTopics" class="tab-btn ${activeTab === 'topics' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'topics'}" aria-controls="acTabBody" tabindex="${activeTab === 'topics' ? '0' : '-1'}" data-ac-tab="topics">
             ${window.VF.icon('compass')} Chủ đề chương trình (${cache.topics.length})
           </button>
-          <button type="button" class="tab-btn ${activeTab === 'settings' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'settings'}" data-ac-tab="settings">
+          <button type="button" id="acTabSettings" class="tab-btn ${activeTab === 'settings' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'settings'}" aria-controls="acTabBody" tabindex="${activeTab === 'settings' ? '0' : '-1'}" data-ac-tab="settings">
             ${window.VF.icon('settings')} Tham số hệ thống (${cache.settings.length})
           </button>
         </div>
-        <div id="acTabBody"></div>
+        <div id="acTabBody" role="tabpanel" aria-labelledby="${tabIdMap[activeTab] || 'acTabGenres'}"></div>
       `;
 
       host.querySelectorAll('[data-ac-tab]').forEach((b) =>
@@ -70,6 +81,7 @@
           renderShell();
         })
       );
+      window.VF.enhanceTablist(host.querySelector('[role="tablist"]'));
 
       const body = document.getElementById('acTabBody');
       if (activeTab === 'genres') renderGenresTab(body);
@@ -149,13 +161,20 @@
         b.addEventListener('click', () => { editingGenreId = Number(b.dataset.editGenre); renderGenresTab(body); })
       );
       body.querySelectorAll('[data-toggle-genre]').forEach((b) =>
-        b.addEventListener('click', async () => {
+        b.addEventListener('click', () => {
           const item = cache.genres.find((g) => Number(g.id) === Number(b.dataset.toggleGenre));
           if (!item) return;
           const next = item.status === 'visible' ? 'archived' : 'visible';
-          await window.VF.api.update('genres', item.id, { status: next });
-          window.VF.toast(next === 'visible' ? 'Đã mở hiển thị thể loại!' : 'Đã ẩn thể loại (lưu trữ mềm)!', 'success');
-          await loadAll();
+          window.VF.withSubmitGuard(
+            b,
+            async () => {
+              if (next === 'archived' && !await confirmHide(item, 'genreId')) return;
+              await window.VF.api.update('genres', item.id, { status: next });
+              window.VF.toast(next === 'visible' ? 'Đã mở hiển thị thể loại!' : 'Đã ẩn thể loại (lưu trữ mềm)!', 'success');
+              await loadAll();
+            },
+            { loadingText: 'Đang lưu...' }
+          );
         })
       );
 
@@ -193,15 +212,22 @@
           status: edit ? edit.status : 'visible',
         };
 
-        if (editingGenreId) {
-          await window.VF.api.update('genres', editingGenreId, payload);
-          window.VF.toast('Đã cập nhật thể loại văn học!', 'success');
-        } else {
-          await window.VF.api.create('genres', payload);
-          window.VF.toast('Đã thêm thể loại mới!', 'success');
-        }
-        editingGenreId = null;
-        await loadAll();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        await window.VF.withSubmitGuard(
+          submitBtn,
+          async () => {
+            if (editingGenreId) {
+              await window.VF.api.update('genres', editingGenreId, payload);
+              window.VF.toast('Đã cập nhật thể loại văn học!', 'success');
+            } else {
+              await window.VF.api.create('genres', payload);
+              window.VF.toast('Đã thêm thể loại mới!', 'success');
+            }
+            editingGenreId = null;
+            await loadAll();
+          },
+          { loadingText: 'Đang lưu...', fallbackMessage: 'Không thể lưu thể loại. Dữ liệu đã nhập vẫn được giữ nguyên.' }
+        );
       });
     }
 
@@ -283,13 +309,20 @@
         b.addEventListener('click', () => { editingTopicId = Number(b.dataset.editTopic); renderTopicsTab(body); })
       );
       body.querySelectorAll('[data-toggle-topic]').forEach((b) =>
-        b.addEventListener('click', async () => {
+        b.addEventListener('click', () => {
           const item = cache.topics.find((t) => Number(t.id) === Number(b.dataset.toggleTopic));
           if (!item) return;
           const next = item.status === 'visible' ? 'archived' : 'visible';
-          await window.VF.api.update('topics', item.id, { status: next });
-          window.VF.toast('Đã cập nhật trạng thái hiển thị chủ đề!', 'success');
-          await loadAll();
+          window.VF.withSubmitGuard(
+            b,
+            async () => {
+              if (next === 'archived' && !await confirmHide(item, 'topicId')) return;
+              await window.VF.api.update('topics', item.id, { status: next });
+              window.VF.toast('Đã cập nhật trạng thái hiển thị chủ đề!', 'success');
+              await loadAll();
+            },
+            { loadingText: 'Đang lưu...' }
+          );
         })
       );
 
@@ -317,15 +350,22 @@
           order: Number(check.data.order),
           status: edit ? edit.status : 'visible',
         };
-        if (editingTopicId) {
-          await window.VF.api.update('topics', editingTopicId, payload);
-          window.VF.toast('Đã cập nhật chủ đề chương trình!', 'success');
-        } else {
-          await window.VF.api.create('topics', payload);
-          window.VF.toast('Đã thêm chủ đề mới!', 'success');
-        }
-        editingTopicId = null;
-        await loadAll();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        await window.VF.withSubmitGuard(
+          submitBtn,
+          async () => {
+            if (editingTopicId) {
+              await window.VF.api.update('topics', editingTopicId, payload);
+              window.VF.toast('Đã cập nhật chủ đề chương trình!', 'success');
+            } else {
+              await window.VF.api.create('topics', payload);
+              window.VF.toast('Đã thêm chủ đề mới!', 'success');
+            }
+            editingTopicId = null;
+            await loadAll();
+          },
+          { loadingText: 'Đang lưu...', fallbackMessage: 'Không thể lưu chủ đề. Dữ liệu đã nhập vẫn được giữ nguyên.' }
+        );
       });
     }
 
@@ -347,7 +387,7 @@
                   id="set_${window.VF.escapeHtml(s.key)}"
                   name="${window.VF.escapeHtml(s.key)}"
                   class="form-control"
-                  type="${s.key === 'defaultMinWords' ? 'number' : 'text'}"
+                  type="${s.key === 'defaultMinWords' ? 'number' : 'text'}" ${s.key === 'defaultMinWords' ? 'min="50" max="2000" step="1"' : ''}
                   value="${window.VF.escapeHtml(s.value)}"
                   required
                 >
@@ -367,19 +407,31 @@
           name: s.key,
           label: s.label,
           required: true,
-          ...(s.key === 'defaultMinWords' ? { min: 50, max: 2000 } : {}),
+          ...(s.key === 'defaultMinWords' ? { min: 50, max: 2000, integer: true } : {}),
+          ...(s.key === 'classes' ? {
+            custom: value => value.split(',').some(c => c.trim()) ? '' : 'Nhập ít nhất một lớp học.',
+          } : {}),
         }));
         const check = window.VF.validateForm(form, rules);
         if (!check.valid) return;
 
-        for (const s of cache.settings) {
-          const val = check.data[s.key];
-          if (val !== s.value) {
-            await window.VF.api.update('settings', s.id, { value: val });
-          }
-        }
-        window.VF.toast('Đã lưu toàn bộ tham số cấu hình hệ thống!', 'success');
-        await loadAll();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        await window.VF.withSubmitGuard(
+          submitBtn,
+          async () => {
+            for (const s of cache.settings) {
+              const val = s.key === 'classes'
+                ? [...new Set(check.data.classes.split(',').map(c => c.trim().toUpperCase()).filter(Boolean))].join(', ')
+                : check.data[s.key];
+              if (val !== s.value) {
+                await window.VF.api.update('settings', s.id, { value: val });
+              }
+            }
+            window.VF.toast('Đã lưu toàn bộ tham số cấu hình hệ thống!', 'success');
+            await loadAll();
+          },
+          { loadingText: 'Đang lưu cấu hình...', fallbackMessage: 'Không thể lưu tham số cấu hình. Các giá trị bạn nhập vẫn được giữ nguyên.' }
+        );
       });
     }
 

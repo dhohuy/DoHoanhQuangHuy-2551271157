@@ -5,15 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Quiz ôn tập Ngữ văn THPT kèm gợi ý tư duy và giải thích liên hệ tác phẩm chi tiết, tự động lưu lịch sử điểm số Học sinh.">
   <title>Quiz ôn tập nhanh — VănFlow</title>
+  <!-- VF-SEO-START -->
+  <meta name="theme-color" content="#356396" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#242933" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/heritage/vanflow-seal.svg?v=3.1">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="VănFlow">
+  <meta property="og:title" content="Quiz ôn tập nhanh — VănFlow">
+  <meta property="og:description" content="Quiz ôn tập Ngữ văn THPT kèm gợi ý tư duy và giải thích liên hệ tác phẩm chi tiết, tự động lưu lịch sử điểm số Học sinh.">
+  <meta property="og:url" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/pages/student-quiz.html">
+  <meta property="og:image" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/assets/images/vanflow-og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Quiz ôn tập nhanh — VănFlow">
+  <meta name="twitter:description" content="Quiz ôn tập Ngữ văn THPT kèm gợi ý tư duy và giải thích liên hệ tác phẩm chi tiết, tự động lưu lịch sử điểm số Học sinh.">
+  <meta name="twitter:image" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/assets/images/vanflow-og-card.png">
+  <!-- VF-SEO-END -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/tokens.css?v=2.13">
-  <link rel="stylesheet" href="../css/style.css?v=2.13">
-  <link rel="stylesheet" href="../css/toolkit.css?v=2.13">
-  <link rel="stylesheet" href="../css/animations.css?v=2.7">
-  <link rel="stylesheet" href="../css/responsive.css?v=2.11">
-  <link rel="stylesheet" href="../css/chatbot.css?v=2.14">
+  <link rel="stylesheet" href="../css/tokens.css?v=3.1">
+  <link rel="stylesheet" href="../css/style.css?v=3.1">
+  <link rel="stylesheet" href="../css/toolkit.css?v=3.1">
+  <link rel="stylesheet" href="../css/animations.css?v=3.1">
+  <link rel="stylesheet" href="../css/responsive.css?v=3.1">
+  <link rel="stylesheet" href="../css/chatbot.css?v=3.1">
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
@@ -25,29 +43,29 @@
 
       <main id="mainContent" class="app-content">
         <div class="tabs mb-2" role="tablist" aria-label="Chế độ ôn tập kiến thức">
-          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-quiz-mode="quiz">
+          <button type="button" id="tabQuizMode" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="quizModeSection" tabindex="0" data-quiz-mode="quiz">
             <svg class="vf-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
-            Trắc nghiệm phân tích
+            Trắc nghiệm
           </button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-quiz-mode="flashcards">
+          <button type="button" id="tabFlashcardsMode" class="tab-btn" role="tab" aria-selected="false" aria-controls="flashcardsSection" tabindex="-1" data-quiz-mode="flashcards">
             <svg class="vf-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg>
-            Thẻ ghi nhớ lật 3D (24 Flashcards)
+            Thẻ ghi nhớ
           </button>
         </div>
 
         <div id="quizStudyPathHost"></div>
 
-        <div id="quizModeSection">
+        <div id="quizModeSection" role="tabpanel" aria-labelledby="tabQuizMode">
           <div class="filter-bar" role="search" aria-label="Chọn phạm vi câu hỏi Quiz">
             <label class="form-label" for="quizWorkFilter" style="margin:0;">Phạm vi ôn tập:</label>
-            <select id="quizWorkFilter" class="form-control" style="flex:1; min-width:240px;"></select>
+            <select id="quizWorkFilter" class="form-control" ></select>
             <button type="button" id="btnStartQuiz" class="btn btn--primary btn--sm">↻ Bắt đầu lượt mới</button>
           </div>
 
           <section id="quizStageHost" class="mb-3" aria-label="Khu vực làm bài Quiz"></section>
         </div>
 
-        <section id="flashcardsSection" class="mb-3" hidden aria-label="Khu vực ôn tập thẻ Flashcards 3D"></section>
+        <section id="flashcardsSection" class="mb-3" role="tabpanel" aria-labelledby="tabFlashcardsMode" hidden aria-label="Khu vực ôn tập thẻ Flashcards 3D"></section>
 
         <section class="card vf-reveal" style="--stagger-index:1" aria-labelledby="quizHistoryHeading">
           <div class="card__header">
@@ -62,14 +80,14 @@
     </div>
   </div>
 
-  <script src="../assets/data/seed-data.js?v=2.9"></script>
-  <script src="../assets/data/sgk-curriculum-pack.js"></script>
-  <script src="../assets/data/literature-toolkit.js?v=2.12"></script>
-  <script src="../js/api.js?v=2.9"></script>
-  <script src="../js/auth.js"></script>
-  <script src="../js/ui.js?v=2.13"></script>
-  <script src="../js/toolkit-ui.js?v=2.13"></script>
-  <script src="../js/modules/student-quiz.js?v=2.10"></script>
-  <script src="../js/ai-chatbot.js?v=2.14"></script>
+  <script src="../assets/data/seed-data.js?v=3.1"></script>
+  <script src="../assets/data/sgk-curriculum-pack.js?v=3.1"></script>
+  <script src="../assets/data/literature-toolkit.js?v=3.1"></script>
+  <script src="../js/api.js?v=3.1"></script>
+  <script src="../js/auth.js?v=3.1"></script>
+  <script src="../js/ui.js?v=3.1"></script>
+  <script src="../js/toolkit-ui.js?v=3.1"></script>
+  <script src="../js/modules/student-quiz.js?v=3.1"></script>
+  <script src="../js/ai-chatbot.js?v=3.1"></script>
 </body>
 </html>

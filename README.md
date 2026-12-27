@@ -1,41 +1,37 @@
 # VănFlow — Hệ thống Học tập & Luyện viết Môn Ngữ văn THPT (`CSE122`)
 
 > **Bài tập lớn học phần:** CSE122 — Phát triển ứng dụng Web cơ bản (Trường Đại học Thủy lợi)  
-> **[Nhóm thực hiện](docs/team-assignment.md)** · Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam<br>
 > **Kho mã nguồn GitHub:** https://github.com/dhohuy/DoHoanhQuangHuy-2551271157  
-> **Trang chạy trực tuyến (GitHub Pages):** https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/  
-> **Chủ đề thiết kế (v3.0):** **Modern Literary Editorial — Tạp chí Văn học Hiện đại** — Giấy ngà tự nhiên `#F5F0E7` / `#FCFAF6`, đỏ rượu vang `#713C46`, mực đen ấm `#292724` / `#4B4640`, xanh olive `#74806A`, vàng giấy `#B18A5B`, cùng Chế độ Tối phòng đọc đêm độc lập `#191817` / `#282522` / `#D48A95` (đạt tương phản WCAG 2.2 AA `>= 5.05:1`).
 
----
+**VănFlow 3.1.0** · [Mở website](https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/) · [Thay đổi và kết quả kiểm thử](docs/preview-3.1.md)
 
-## 1. Giới thiệu, 4 Điểm nhấn Sư phạm (Mục 11) & Nâng cấp Ôn thi THPT Chuyên sâu (v2.0)
+## [Nhóm thực hiện](docs/team-assignment.md)
 
-**VănFlow** được thiết kế cho 4 vai trò liên thông dữ liệu (**Khách · Học sinh · Giáo viên · Quản trị viên**) với đầy đủ **20 màn hình chuẩn hóa** (`16` màn hình bắt buộc Mục 08 + `4` màn hình thiết yếu `login`, `profile`, `403`, `404`), chạy **offline 100%** qua `LocalStorage` đồng bộ từ `db.json` kèm gói học liệu mở rộng **đủ 50 tác phẩm từ 6 tập SGK Ngữ văn 10–11–12** (`assets/data/sgk-curriculum-pack.js`, **144 mắt xích Bản đồ SVG**, **24 câu Quiz**, **36 Flashcards lật 3D**, **11 tranh minh họa chân thực**).
+| Họ và tên | Mã sinh viên | Phần phụ trách |
+| --- | --- | --- |
+| Đỗ Hoành Quang Huy (nhóm trưởng) | 2551271157 | Khách, học sinh và giao diện đáp ứng |
+| Trương Quốc Nhật | 2551271194 | Giáo viên, dữ liệu và Mock API |
+| Nguyễn Tường Thành Nam | 2551271187 | Quản trị, giao diện dùng chung, xác thực và phát hành |
 
-1. **Bản đồ Tác phẩm & Nhân vật tương tác SVG + Thanh tìm kiếm bài học tức thì (`student-work-view.html`, `visitor-preview.html`):** Tìm kiếm tiếng Việt không dấu theo tên tác phẩm, tác giả, nhân vật, chủ đề (hỗ trợ phím `/`, `↑/↓`, `Enter`, lọc 6 tập SGK); hiển thị sơ đồ SVG tương tác, **Chế độ Tập trung đọc & Close Reading phân tích sâu kiểu LitCharts**, **So sánh 2 tác phẩm song song 6 tiêu chí**, **Luyện Đọc hiểu 4,0 điểm ngoài SGK (5 câu chuẩn THPT 2025–2026)**, **Từ điển 12 biện pháp tu từ**, và **Bộ sưu tập tranh minh họa chân thực + Lightbox**.
-2. **Lập dàn ý 3 bước trực quan kéo-thả (`student-outline.html`):** Stepper 3 bước, nạp nhanh khung gợi ý của Giáo viên, kéo-thả sắp xếp cây luận điểm — dẫn chứng (kèm nút `↑`/`↓` chuẩn tiếp cận), xem trước cây dàn ý và lưu trữ mềm.
-3. **Phòng thi Viết bấm giờ 120 phút & Trợ lý Viết (`student-writing.html`):** Đồng hồ đếm ngược `20 / 60 / 120 phút`, 4 chỉ số bài viết thời gian thực, **Trình rà soát bài viết cục bộ (Writing Coach)** và **Ngăn kéo Trợ lý Viết** chèn 1-click nhận định lý luận văn học, dẫn chứng NLXH, công thức mở/kết bài.
-4. **Quiz ôn tập kèm 36 Flashcards lật 3D (`student-quiz.html`):** Cho phép mở gợi ý trước khi chọn đáp án, chấm tức thì kèm giải thích gắn chi tiết nghệ thuật, chuyển mượt sang chế độ thẻ ghi nhớ 3D.
-5. **Chấm bài theo tiêu chí Rubric tự phân tích (`teacher-grading.html`):** Thanh trượt + ô điểm bước `0.25` tự cộng tổng thang 10, tự sinh biểu đồ nhận diện điểm mạnh / điểm yếu, chèn gợi ý nhận xét, bắt buộc giải thích khi chọn *Yêu cầu viết lại (`revision`)* và tự tính lại điểm viết trung bình (`essayAvg`) của Học sinh.
-6. **Chatbot Gia sư AI VănFlow góc phải dưới kết nối trực tiếp Google Gemini (`js/ai-chatbot.js`):** Thu gọn thành nút nổi **✨ Hỏi AI Gemini**, mở cửa sổ hỏi đáp nhỏ nhận diện ngữ cảnh trang hiện tại, hỗ trợ chèn gợi ý trực tiếp vào bài viết, tự động dò model mới nhất (`gemini-3.8-flash` qua `ListModels`) bằng API Key do người dùng tự lưu cục bộ trên trình duyệt (`localStorage`, không lộ khóa trong repo), kèm **Trợ lý Ngữ văn cục bộ** hoạt động 100% khi chưa nhập Key.
+## 1. Trải nghiệm học tập
 
----
+VănFlow hỗ trợ bốn vai trò trên 20 màn hình. Khách đọc thử, học sinh làm bài, giáo viên giao đề và chấm, quản trị viên xử lý tài khoản và danh mục.
 
-## 2. Ảnh chụp giao diện thực tế (Desktop 1280px & Mobile 390px)
+1. Học sinh đọc, khám phá bản đồ, phân tích, làm quiz riêng, lập dàn ý, viết bài và tự đánh giá.
+2. Bản nháp và kết quả đã nộp được lưu riêng. Khi giáo viên yêu cầu sửa, học sinh có thể nộp lại và đối chiếu lượt trước.
+3. Dữ liệu cục bộ mới có 50 tác phẩm, 150 nút bản đồ, 36 câu hỏi của 22 tác phẩm và 36 thẻ ghi nhớ. Bộ lọc **Có quiz và đề viết** tìm tác phẩm có câu hỏi riêng và có đề đang mở cho lớp của người học. Quiz tổng hợp không ghi điểm cho một tác phẩm riêng.
+4. Khách và học sinh dùng Trợ lý Ngữ văn cục bộ. Chế độ thử nghiệm Gemini dành cho nhân sự đủ điều kiện. Không cần khóa API để trình diễn.
+5. Giao diện dùng bảng màu Nord trong `css/tokens.css`, hỗ trợ hai chủ đề và tùy chọn giảm chuyển động của hệ điều hành.
 
-| Trang chủ — Chế độ Sáng (Giấy ngà & Đỏ rượu vang `1280px`) | Trang chủ — Chế độ Tối (Phòng đọc đêm `1280px`) |
-| :---: | :---: |
-| ![Trang chủ VănFlow Light Mode 1280px](docs/screenshots/home-desktop-1280.png) | ![Trang chủ VănFlow Dark Mode 1280px](docs/screenshots/home-dark-1280.png) |
+## 2. Ảnh giao diện 3.1.0
 
-| Đọc tác phẩm & Bản đồ SVG (`student-work-view`) | Chấm bài Rubric tự phân tích (`teacher-grading`) |
-| :---: | :---: |
-| ![Bản đồ SVG và Reading Mode](docs/screenshots/student-work-view-1280.png) | ![Chấm bài Rubric Giáo viên](docs/screenshots/teacher-grading-1280.png) |
+| Trang chủ sáng | Trang chủ tối |
+| --- | --- |
+| ![Trang chủ sáng](docs/screenshots/home-desktop-1280.png) | ![Trang chủ tối](docs/screenshots/home-dark-1280.png) |
+| ![Bản đồ Vợ nhặt](docs/screenshots/student-work-view-1280.png) | ![Bảng chấm](docs/screenshots/teacher-grading-1280.png) |
+| ![Quản lý tài khoản](docs/screenshots/admin-users-1280.png) | ![Lập dàn ý](docs/screenshots/student-outline-1280.png) |
 
-| Quản lý tài khoản & Duyệt Giáo viên (`admin-user-management`) | Giao diện Điện thoại chuẩn `390px` (0 tràn ngang) |
-| :---: | :---: |
-| ![Quản trị và Phê duyệt Giáo viên](docs/screenshots/admin-users-1280.png) | ![Trang chủ Mobile 390px](docs/screenshots/home-mobile-390.png) |
-
----
+[Xem giao diện trên điện thoại](docs/screenshots/home-mobile-390.png)
 
 ## 3. Danh mục trọn bộ 20 màn hình
 
@@ -48,15 +44,13 @@
 
 ## 4. Hướng dẫn chạy nhanh & Tài khoản kiểm thử
 
-### Cách 1: Chạy trực tiếp offline 100% (không cần cài Node.js)
-Mở trực tiếp `index.html` bằng trình duyệt (Edge/Chrome) hoặc chạy bằng Live Server. Toàn bộ `14` thực thể dữ liệu (`104` bản ghi mẫu) tự nạp vào `LocalStorage` từ `assets/data/seed-data.js` (đồng bộ 100% với `db.json`).
+Để xem ngay, mở `index.html` bằng Edge hoặc Chrome. Nếu máy đã có Node.js, chạy `node scripts/preview.cjs` từ thư mục dự án rồi mở [VănFlow trên máy này](http://127.0.0.1:8310/). Dùng Ctrl+C khi muốn dừng máy chủ. Không cần cài gói hoặc biên dịch.
 
-### Cách 2: Kết nối Mock API `JSON Server` (tùy chọn khi máy có Node.js)
-```bash
-npm install
-npm run api
-```
-Sau đó mở trang kèm tham số `?api=json-server` (ví dụ `index.html?api=json-server`).
+Chạy `node scripts/check-data.cjs` để kiểm tra liên kết giữa các tác phẩm, khung dàn ý, đề, bài nộp và câu hỏi trước buổi trình bày.
+
+Phần giao diện dùng HTML5, CSS3 và JavaScript thuần. Có thể chạy trực tiếp từ đĩa. Chọn cùng một địa chỉ gốc và hồ sơ trình duyệt để các vai trò dùng chung dữ liệu demo.
+
+Dữ liệu cục bộ kết hợp `assets/data/seed-data.js` và `assets/data/sgk-curriculum-pack.js`. Chế độ JSON Server tùy chọn đọc `db.json` riêng với 8 tác phẩm gốc. Bản 3.1.0 được kiểm thử ở chế độ lưu trữ cục bộ mặc định.
 
 ### Tài khoản mẫu đăng nhập (`pages/login.html` có nút điền nhanh 1 lần bấm)
 
@@ -69,7 +63,7 @@ Sau đó mở trang kèm tham số `?api=json-server` (ví dụ `index.html?api=
 | Giáo viên bị từ chối | `doquanghuy@vanflow.edu.vn` | `password123` | `rejected` (hiển thị lý do) |
 | Học sinh bị khóa | `phamhoangnam@vanflow.edu.vn` | `password123` | `disabled` (chặn đăng nhập) |
 
-> **Mẹo kiểm thử nhanh:** Thanh tiện ích góc trên phải ở mọi trang cho phép chuyển nhanh vai trò (`Khách / Học sinh / Giáo viên / Quản trị viên`), giả lập trạng thái Mock API (`Bình thường / Rỗng / Lỗi`), khôi phục `db.json` (`↺ Reset`) và chuyển chế độ Sáng/Tối.
+> **Mẹo kiểm thử nhanh:** Thanh tiện ích góc trên phải ở mọi trang cho phép chuyển nhanh vai trò (`Khách / Học sinh / Giáo viên / Quản trị viên`), giả lập trạng thái Mock API (`Bình thường / Chậm / Rỗng / Lỗi`), khôi phục dữ liệu mẫu (`↺ Reset`) và chuyển chế độ Sáng/Tối.
 
 ---
 
@@ -79,7 +73,7 @@ Sau đó mở trang kèm tham số `?api=json-server` (ví dụ `index.html?api=
 - [Phân công công việc và kịch bản quay OBS](docs/team-assignment.md)
 - [Cẩm nang giải thích mã nguồn & Trả lời vấn đáp](docs/oral-defense-guide.md)
 - [Khai báo sử dụng công cụ AI (Mục 21)](docs/ai-usage-report.md)
-- [Ghi chú Wireframe & Thiết kế Theme Hoài Cổ](docs/wireframe-notes.md)
+- [Bản phác thảo giao diện ban đầu](docs/wireframe-notes.md)
 - Giải thích mã nguồn theo từng bước xây dựng: `docs/step-01-foundation-and-assets.md` → `docs/step-08-pro-redesign-sgk-gemini-chatbot.md`.
 - Tệp hiệu ứng tách riêng (dễ tinh chỉnh thẩm mỹ độc lập): `css/animations.css`.
-- Tệp Chatbot AI Gemini độc lập (dễ bật/tắt & giải thích): `css/chatbot.css`, `js/ai-chatbot.js`.
+- Trợ lý Ngữ văn nằm trong `css/chatbot.css`, `js/ai-chatbot.js`.

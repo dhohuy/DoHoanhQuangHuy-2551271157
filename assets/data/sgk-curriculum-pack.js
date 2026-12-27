@@ -835,6 +835,29 @@
     }
   });
 
+  // Mỗi mắt xích là một điểm đọc có thể khám phá, không tự cộng tiến độ.
+  const ADDED_NODES = [];
+  function addReadingPath(workId, firstId, stops) {
+    stops.forEach(([label, detail], i) => {
+      ADDED_NODES.push({
+        id: firstId + i, workId, type: 'event', characterId: null, label, detail,
+        ...LAYOUTS[stops.length][i], order: i + 1,
+        fromNodeId: i ? firstId + i - 1 : null, toNodeId: null, status: 'active',
+      });
+    });
+  }
+  addReadingPath(7, 701, [
+    ['Hai trạng thái', 'Sóng lúc dữ dội, lúc dịu êm. Tìm những cặp từ đối lập ở khổ đầu và thử giải thích vì sao cả hai đều đúng với tâm trạng người đang yêu.'],
+    ['Nỗi nhớ', 'Hình ảnh sóng ở những tầng nước khác nhau mở ra chiều sâu của nỗi nhớ. Khi lời thơ chuyển sang người con gái trực tiếp nói về mình, nhịp điệu thay đổi ra sao?'],
+    ['Khát vọng gắn bó', 'Từ nỗi lo về thời gian hữu hạn, người con gái ước được hòa mình vào biển lớn. Đối chiếu hình ảnh con sóng ở đầu và cuối bài để nhận ra sự thay đổi ấy.'],
+  ]);
+  addReadingPath(8, 801, [
+    ['Đối thoại với xác', 'Trương Ba tin mình vẫn giữ được tâm hồn trong sạch. Xác hàng thịt nhắc lại những hành động cho thấy thể xác đã chi phối ông. Lời nào làm ông lúng túng nhất?'],
+    ['Gặp người thân', 'Người vợ muốn ra đi, cháu gái xa lánh ông, người con dâu cảm thông nhưng đau khổ. Qua ba phản ứng ấy, Trương Ba hiểu thêm điều gì về cuộc sống vay mượn của mình?'],
+    ['Lựa chọn cuối', 'Khi trò chuyện với Đế Thích, Trương Ba từ chối sống nhờ thân xác khác và xin cho cu Tị được sống. Quyết định ấy giải quyết mâu thuẫn giữa tồn tại và sống đúng với mình ra sao?'],
+  ]);
+  WORK_NODES.push(...ADDED_NODES);
+
   /* 16 CÂU HỎI QUIZ PHÂN TÍCH MỚI BAO PHỦ NGỮ VĂN 10 – 11 – 12 */
   const EXTRA_QUIZ_QUESTIONS = [
     { id: 101, workId: 9, question: 'Động lực cao đẹp nào thôi thúc Đăm Săn quyết chiến với Mtao Mxây?', options: ['Tranh giành đất đai giàu có', 'Bảo vệ danh dự, giành lại vợ Hơ Nhị và củng cố sự lớn mạnh của cộng đồng', 'Muốn khoe sức mạnh với các thần linh', 'Trả thù cho cha mẹ'], correctIndex: 1, hint: 'Liên hệ đặc trưng người anh hùng sử thi luôn đại diện cho danh dự buôn làng.', explanation: 'Người anh hùng sử thi Đăm Săn chiến đấu vì danh dự, hạnh phúc gia đình và sự phồn thịnh chung của cả bộ tộc Ê-đê.', status: 'active' },
@@ -928,7 +951,7 @@
   /* 4 ĐỀ VIẾT NGHỊ LUẬN MỚI BỔ SUNG CHO HỌC SINH LUYỆN THI THPT */
   const EXTRA_WRITING_TASKS = [
     {
-      id: 101, workId: 41, createdBy: 2, status: 'open',
+      id: 101, workId: 41, createdBy: 2, class: 'Luyện chung', status: 'open',
       title: 'Bài viết luyện thi #5: Bức tranh Tứ bình trong "Việt Bắc"',
       prompt: 'Cảm nhận vẻ đẹp thiên nhiên và con người Việt Bắc qua 10 câu thơ bức tranh tứ bình trong bài thơ "Việt Bắc" của Tố Hữu; từ đó nhận xét về tính dân tộc đậm đà trong phong cách thơ Tố Hữu.',
       dueDate: '2027-01-15', minWords: 250,
@@ -939,7 +962,7 @@
       ],
     },
     {
-      id: 102, workId: 48, createdBy: 2, status: 'open',
+      id: 102, workId: 48, createdBy: 2, class: 'Luyện chung', status: 'open',
       title: 'Bài viết luyện thi #6: Vẻ đẹp khuất lấp của người đàn bà hàng chài',
       prompt: 'Phân tích nhân vật người đàn bà hàng chài trong truyện ngắn "Chiếc thuyền ngoài xa" của Nguyễn Minh Châu để làm sáng tỏ thông điệp: cần nhìn con người và cuộc đời bằng cái nhìn đa diện, giàu lòng trắc ẩn.',
       dueDate: '2027-01-20', minWords: 250,
@@ -950,7 +973,7 @@
       ],
     },
     {
-      id: 103, workId: 31, createdBy: 2, status: 'open',
+      id: 103, workId: 31, createdBy: 2, class: 'Luyện chung', status: 'open',
       title: 'Bài viết Văn 11: Cảnh cho chữ trong "Chữ người tử tù"',
       prompt: 'Phân tích cảnh Huấn Cao cho chữ viên Quản ngục trong "Chữ người tử tù" (Nguyễn Tuân) để thấy rõ sức mạnh cứu rỗi của cái Đẹp và thiên lương trong sáng.',
       dueDate: '2027-01-25', minWords: 220,
@@ -961,7 +984,7 @@
       ],
     },
     {
-      id: 104, workId: 22, createdBy: 2, status: 'open',
+      id: 104, workId: 22, createdBy: 2, class: 'Luyện chung', status: 'open',
       title: 'Bài viết Văn 10: Bi kịch tình yêu của Thúy Kiều trong "Trao duyên"',
       prompt: 'Phân tích diễn biến tâm trạng đầy giằng xé của Thúy Kiều trong đoạn trích "Trao duyên" (trích Truyện Kiều — Nguyễn Du).',
       dueDate: '2027-01-30', minWords: 200,
@@ -989,7 +1012,95 @@
     { id: 'fc-sgk-12', workId: 19, tag: 'Phú sông Bạch Đằng', front: 'Thông điệp sâu sắc nhất mà các bô lão gửi gắm cuối "Phú sông Bạch Đằng" là gì?', back: 'Chiến thắng lẫy lừng trên sông Bạch Đằng không chỉ nhờ địa thế hiểm trở mà cốt yếu do con người chính nghĩa, đức cao, tài trí ("Bởi đâu đất hiểm, cốt mình đức cao").' },
   ];
 
+  // Ba tác phẩm mẫu của khối 10, 11 và 12 có thêm câu hỏi đọc hiểu.
+  const ADDED_QUESTIONS = [
+    {
+      id: 701, workId: 22, question: 'Vì sao việc Kiều dùng lời lẽ trang trọng và cúi lạy em gây chú ý?',
+      options: ['Kiều muốn tạo khoảng cách với em', 'Kiều hiểu điều mình nhờ khiến em phải hi sinh', 'Hai chị em sắp dự một nghi lễ', 'Vân đang trách chị'],
+      correctIndex: 1, hint: 'So sánh cách xưng hô với vị thế thông thường của người chị.',
+      explanation: 'Kiều tự đặt mình vào vị thế người chịu ơn, cho thấy nàng hiểu cái khó của người nhận lời.',
+    },
+    {
+      id: 702, workId: 22, question: 'Ở cuối đoạn trích, việc Kiều chuyển lời từ Thúy Vân sang Kim Trọng cho thấy điều gì?',
+      options: ['Kim Trọng vừa trở về', 'Vân không còn lắng nghe', 'Nỗi đau lấn át lời nhờ cậy vốn được sắp xếp bằng lí trí', 'Kiều đã hoàn toàn thanh thản'],
+      correctIndex: 2, hint: 'Ai có mặt trong cuộc trò chuyện và ai chỉ hiện lên trong tâm tưởng?',
+      explanation: 'Cất lời với người yêu vắng mặt, Kiều bộc lộ mặc cảm phụ tình và nỗi đau không thể trao đi cùng kỉ vật.',
+    },
+    {
+      id: 711, workId: 31, question: 'Điều gì khiến Huấn Cao thay đổi thái độ với viên quản ngục?',
+      options: ['Ông hiểu tấm lòng trân trọng cái đẹp của quản ngục', 'Ông được hứa sẽ giảm án', 'Ông muốn đổi chữ lấy rượu thịt', 'Ông nhận được lệnh phải viết'],
+      correctIndex: 0, hint: 'Nhớ lại câu chuyện thầy thơ lại kể với Huấn Cao.',
+      explanation: 'Khi hiểu sở nguyện của quản ngục, Huấn Cao nhận ra một người biết quý tài và quyết định cho chữ.',
+    },
+    {
+      id: 712, workId: 31, question: 'Lời khuyên đổi chỗ ở, đổi nghề của Huấn Cao gắn thú chơi chữ với điều gì?',
+      options: ['Giá trị trao đổi của bức chữ', 'Cách bảo quản lụa', 'Địa vị xã hội của người xin chữ', 'Việc gìn giữ thiên lương'],
+      correctIndex: 3, hint: 'Vì sao Huấn Cao lo cho người yêu cái đẹp đang sống trong nhà tù?',
+      explanation: 'Huấn Cao lo môi trường tù ngục sẽ bào mòn phần lương thiện của quản ngục. Trân trọng cái đẹp đi cùng giữ gìn nhân cách.',
+    },
+    {
+      id: 721, workId: 3, question: 'Sáng sau khi có vợ, Tràng nhìn căn nhà được thu dọn và muốn cùng làm việc. Chi tiết này cho thấy điều gì?',
+      options: ['Nạn đói đã qua', 'Tràng muốn rời xóm ngụ cư', 'Tràng bắt đầu ý thức trách nhiệm với gia đình', 'Tràng hối hận vì đã lấy vợ'],
+      correctIndex: 2, hint: 'Chú ý cảm giác gắn bó của Tràng với ngôi nhà.',
+      explanation: 'Cảnh nhà cửa được vun vén khơi dậy mong muốn góp sức và lo cho tương lai gia đình của Tràng.',
+    },
+    {
+      id: 722, workId: 3, question: 'Trong bữa cơm ngày đói, vì sao bà cụ Tứ lại nói nhiều về chuyện làm ăn sau này?',
+      options: ['Bà muốn gieo hi vọng cho các con', 'Bà vừa thu được nhiều thóc', 'Bà muốn trách con dâu', 'Bà định bán nhà'],
+      correctIndex: 0, hint: 'Đặt lời kể của bà bên cạnh những món ít ỏi trên mâm cơm.',
+      explanation: 'Giữa cảnh thiếu ăn, người mẹ cố hình dung một tương lai có thể vun đắp để động viên đôi vợ chồng trẻ.',
+    },
+  ].map(q => ({ ...q, status: 'active' }));
+  // Sáu câu bổ sung cho bốn tác phẩm còn thiếu trong nhóm đề đang mở.
+  const PRACTICE_QUESTIONS = [
+    {
+      id: 731, workId: 1, status: 'active',
+      question: 'Sau khi cắt dây trói, Mị chạy theo A Phủ. Hành động này cho thấy chuyển biến nào?',
+      options: ['Mị từ bỏ ý định rời Hồng Ngài', 'Mị chỉ hành động để trả nợ', 'Mị từ cứu người đi đến tự giải thoát', 'Mị đã được nhà thống lí cho phép ra đi'],
+      correctIndex: 2, hint: 'So sánh người được cứu lúc đầu với người chủ động bỏ chạy sau đó.',
+      explanation: 'Lòng thương A Phủ đã dẫn Mị đến hành động cứu người. Khi chạy theo anh, Mị cũng giành lại quyền sống cho mình.'
+    },
+    {
+      id: 732, workId: 2, status: 'active',
+      question: 'Vì sao Nam Cao mở đầu Chí Phèo bằng tiếng chửi giữa làng nhưng không ai đáp lời?',
+      options: ['Để làm nổi bật tình cảnh bị gạt khỏi cộng đồng', 'Để giới thiệu phong tục làng Vũ Đại', 'Để kể theo thứ tự từ thời thơ ấu', 'Để báo trước Chí sắp rời làng'],
+      correctIndex: 0, hint: 'Nếu có người đáp lại, Chí sẽ có được điều gì?',
+      explanation: 'Tiếng chửi cũng là cách Chí tìm người đối thoại. Sự im lặng của dân làng làm lộ rõ nỗi cô độc và bi kịch bị từ chối.'
+    },
+    {
+      id: 733, workId: 41, status: 'active',
+      question: 'Trong bức tranh bốn mùa của Việt Bắc, hình ảnh con người được tổ chức như thế nào?',
+      options: ['Chỉ xuất hiện vào mùa xuân', 'Xuất hiện xen kẽ với cảnh sắc từng mùa', 'Tách thành một đoạn kể chuyện riêng', 'Chỉ được gợi lên qua hồi ức chiến trận'],
+      correctIndex: 1, hint: 'Đọc liền từng cặp lục bát miêu tả một mùa.',
+      explanation: 'Mỗi nét thiên nhiên gắn với một dáng người, việc làm hoặc tiếng hát. Nỗi nhớ cảnh vì thế luôn đi cùng nỗi nhớ người.'
+    },
+    {
+      id: 734, workId: 41, status: 'active',
+      question: 'Thể thơ lục bát góp phần tạo giọng điệu nào cho cuộc chia tay trong Việt Bắc?',
+      options: ['Lạnh lùng như một bản tin', 'Kịch tính như lời tranh luận', 'Châm biếm, giễu nhại', 'Tâm tình, gần với lời ca dao'],
+      correctIndex: 3, hint: 'Chú ý cách gieo vần và nhịp lời hỏi đáp.',
+      explanation: 'Nhịp sáu tám và vần nối tiếp làm lời trao gửi giữa người đi và người ở lại trở nên thân tình, gần với lời hát dân gian.'
+    },
+    {
+      id: 735, workId: 48, status: 'active',
+      question: 'Hai phát hiện liên tiếp của Phùng bên bờ biển được đặt trong quan hệ nào?',
+      options: ['Đối lập giữa cảnh đẹp từ xa và bi kịch khi thuyền tới gần', 'Lặp lại cùng một cảnh lao động', 'Kể lại một giấc mơ', 'So sánh hai chuyến đi khác nhau'],
+      correctIndex: 0, hint: 'Điều gì xảy ra khi chiếc thuyền rời làn sương và cập bờ?',
+      explanation: 'Bức tranh thơ mộng và cảnh bạo lực gia đình thuộc cùng một hiện thực. Sự đối lập buộc Phùng xét lại cách nhìn ban đầu.'
+    },
+    {
+      id: 736, workId: 48, status: 'active',
+      question: 'Ở cuối Chiếc thuyền ngoài xa, Phùng vẫn thấy người đàn bà hàng chài bước ra từ bức ảnh. Chi tiết ấy gợi điều gì?',
+      options: ['Phùng muốn đổi nghề', 'Bức ảnh bị hỏng khi in', 'Đằng sau cái đẹp là số phận con người mà người nghệ sĩ phải nhớ', 'Gia đình hàng chài đã hết khó khăn'],
+      correctIndex: 2, hint: 'Phân biệt điều khách xem ảnh thấy với điều Phùng nhớ sau chuyến đi.',
+      explanation: 'Trải nghiệm ở làng chài khiến Phùng không thể chỉ ngắm đường nét đẹp. Anh còn nhớ cuộc đời vất vả của con người trong cảnh ấy.'
+    }
+  ];
+  EXTRA_QUIZ_QUESTIONS.push(...ADDED_QUESTIONS, ...PRACTICE_QUESTIONS);
+
   window.VANFLOW_SGK_PACK = {
+    ADDED_NODES,
+    ADDED_QUESTIONS, PRACTICE_QUESTIONS,
     CORE_WORK_PATCHES,
     WORKS,
     WORK_NODES,

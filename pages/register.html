@@ -5,19 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Đăng ký tài khoản Học sinh (kích hoạt ngay) hoặc Giáo viên Ngữ văn (chờ Quản trị viên phê duyệt) trên hệ thống VănFlow.">
   <title>Đăng ký tài khoản — VănFlow</title>
+  <!-- VF-SEO-START -->
+  <meta name="theme-color" content="#356396" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#242933" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/heritage/vanflow-seal.svg?v=3.1">
+  <link rel="canonical" href="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/pages/register.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="VănFlow">
+  <meta property="og:title" content="Đăng ký tài khoản — VănFlow">
+  <meta property="og:description" content="Đăng ký tài khoản Học sinh (kích hoạt ngay) hoặc Giáo viên Ngữ văn (chờ Quản trị viên phê duyệt) trên hệ thống VănFlow.">
+  <meta property="og:url" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/pages/register.html">
+  <meta property="og:image" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/assets/images/vanflow-og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Đăng ký tài khoản — VănFlow">
+  <meta name="twitter:description" content="Đăng ký tài khoản Học sinh (kích hoạt ngay) hoặc Giáo viên Ngữ văn (chờ Quản trị viên phê duyệt) trên hệ thống VănFlow.">
+  <meta name="twitter:image" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/assets/images/vanflow-og-card.png">
+  <!-- VF-SEO-END -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/tokens.css?v=2.13">
-  <link rel="stylesheet" href="../css/style.css?v=2.13">
-  <link rel="stylesheet" href="../css/animations.css?v=2.7">
-  <link rel="stylesheet" href="../css/responsive.css?v=2.11">
-  <link rel="stylesheet" href="../css/chatbot.css?v=2.14">
+  <link rel="stylesheet" href="../css/tokens.css?v=3.1">
+  <link rel="stylesheet" href="../css/style.css?v=3.1">
+  <link rel="stylesheet" href="../css/animations.css?v=3.1">
+  <link rel="stylesheet" href="../css/responsive.css?v=3.1">
+  <link rel="stylesheet" href="../css/chatbot.css?v=3.1">
 </head>
 <body data-auth-page="register">
+  <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
   <div id="guestHeader"></div>
 
   <main id="mainContent" class="container">
+    <nav class="vf-breadcrumb" style="max-width:1020px; margin:0 auto 14px;" aria-label="Đường dẫn trang">
+      <a href="../index.html">Trang chủ</a>
+      <span class="vf-breadcrumb__sep" aria-hidden="true">›</span>
+      <span class="vf-breadcrumb__current" aria-current="page">Đăng ký tài khoản</span>
+    </nav>
     <div class="split-7-5" style="max-width:1020px; margin:0 auto;">
       <section class="card card--heritage vf-reveal" aria-labelledby="registerTitle">
         <span class="badge badge--primary mb-2">Tạo tài khoản VănFlow</span>
@@ -32,11 +57,11 @@
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label" for="regName">Họ và tên</label>
-              <input class="form-control" id="regName" name="name" type="text" placeholder="Ví dụ: Trần Minh Quân" required>
+              <input class="form-control" id="regName" name="name" type="text" autocomplete="name" placeholder="Ví dụ: Trần Minh Quân" required>
             </div>
             <div class="form-group">
               <label class="form-label" for="regEmail">Email</label>
-              <input class="form-control" id="regEmail" name="email" type="email" placeholder="minhquan@vanflow.edu.vn" required>
+              <input class="form-control" id="regEmail" name="email" type="email" autocomplete="email" placeholder="minhquan@vanflow.edu.vn" required>
             </div>
           </div>
 
@@ -105,18 +130,21 @@
         <p class="text-sm text-muted" style="margin:12px 0 0;">
           Muốn xem thử trước khi đăng ký? Mở ngay <a href="visitor-preview.html">trang Đọc thử &amp; Bản đồ mẫu</a>.
         </p>
+        <p class="vf-demo-disclaimer" style="margin-bottom:0;">
+          <strong>Ranh giới bảo mật (Chế độ trình diễn tĩnh):</strong> Hồ sơ đăng ký trên bản web tĩnh chỉ lưu cục bộ trong <code>localStorage</code> phục vụ mô phỏng nghiệp vụ (không thay thế máy chủ xác thực thực tế). Vui lòng không nhập thông tin nhạy cảm hay mật khẩu cá nhân thật.
+        </p>
       </aside>
     </div>
   </main>
 
   <div id="guestFooter"></div>
 
-  <script src="../assets/data/seed-data.js?v=2.9"></script>
-  <script src="../assets/data/sgk-curriculum-pack.js"></script>
-  <script src="../js/api.js?v=2.9"></script>
-  <script src="../js/auth.js"></script>
-  <script src="../js/ui.js?v=2.13"></script>
-  <script src="../js/modules/auth-pages.js?v=2.9"></script>
-  <script src="../js/ai-chatbot.js?v=2.14"></script>
+  <script src="../assets/data/seed-data.js?v=3.1"></script>
+  <script src="../assets/data/sgk-curriculum-pack.js?v=3.1"></script>
+  <script src="../js/api.js?v=3.1"></script>
+  <script src="../js/auth.js?v=3.1"></script>
+  <script src="../js/ui.js?v=3.1"></script>
+  <script src="../js/modules/auth-pages.js?v=3.1"></script>
+  <script src="../js/ai-chatbot.js?v=3.1"></script>
 </body>
 </html>

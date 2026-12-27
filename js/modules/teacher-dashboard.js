@@ -45,7 +45,7 @@
 
         const students = users.filter((u) => u.role === 'student');
         const classes = Array.from(new Set(students.map((s) => s.class).filter(Boolean))).sort();
-        const prevVal = classFilter.value || 'all';
+        const prevVal = new URLSearchParams(location.search).get('class') || classFilter.value || 'all';
         classFilter.innerHTML =
           '<option value="all">Tất cả các lớp</option>' +
           classes.map((c) => `<option value="${window.VF.escapeHtml(c)}">Lớp ${window.VF.escapeHtml(c)}</option>`).join('');
@@ -61,7 +61,7 @@
       const selectedClass = classFilter.value;
       const sortMode = sortSel.value;
 
-      const allStudents = cache.users.filter((u) => u.role === 'student');
+      const allStudents = cache.users.filter((u) => u.role === 'student' && u.status === 'active');
       const students =
         selectedClass === 'all'
           ? allStudents.slice()
@@ -71,11 +71,18 @@
       const userMap = new Map(cache.users.map((u) => [Number(u.id), u]));
       const taskMap = new Map(cache.tasks.map((t) => [Number(t.id), t]));
 
-      const filteredSubs = cache.submissions.filter((s) => studentIds.has(Number(s.studentId)));
-      const pendingSubs = filteredSubs
-        .filter((s) => s.status === 'submitted' || (s.status === 'late' && typeof s.score !== 'number'))
-        .sort((a, b) => String(a.submittedAt || '').localeCompare(String(b.submittedAt || '')));
-      const gradedSubs = filteredSubs.filter((s) => typeof s.score === 'number');
+      const filteredSubsRaw = cache.submissions.filter((s) => studentIds.has(Number(s.studentId))
+        && window.VF.submissions.inGradingScope(taskMap.get(Number(s.taskId)), userMap.get(Number(s.studentId))));
+      // Chuẩn hóa mỗi cặp (đề, học sinh) lấy 1 bản ghi không phải nháp mới nhất -> không đếm trùng học sinh hay lịch sử nộp cũ
+      const normSubs = window.VF.submissions.normalize(filteredSubsRaw, { includeDrafts: false });
+      const latestSubs = normSubs.latestList;
+      const totalSubmissionAttempts = normSubs.totalAttempts;
+      const uniqueSubmittedStudents = new Set(latestSubs.map((s) => Number(s.studentId))).size;
+
+      const pendingSubs = latestSubs
+        .filter(window.VF.submissions.needsGrading)
+        .sort((a, b) => window.VF.submissions.parseTimestampMs(a.submittedAt || a.updatedAt) - window.VF.submissions.parseTimestampMs(b.submittedAt || b.updatedAt));
+      const gradedSubs = latestSubs.filter((s) => typeof s.score === 'number');
 
       const scoredStudents = students.filter((s) => Number(s.essayAvg) > 0);
       const classAvg = scoredStudents.length
@@ -98,7 +105,27 @@
       const bandYeu = gradedSubs.filter((s) => s.score < 5).length;
       const totalGraded = Math.max(1, gradedSubs.length);
 
+      // Phân tích thực tế điểm trung bình theo từng tiêu chí Rubric từ các bài đã chấm
+      const criterionAcc = new Map();
+      gradedSubs.forEach((s) => {
+        (s.rubricScores || []).forEach((r) => {
+          const prev = criterionAcc.get(r.key) || { name: r.name, sum: 0, max: Number(r.max) || 3, count: 0 };
+          prev.sum += Number(r.score || 0);
+          prev.count += 1;
+          criterionAcc.set(r.key, prev);
+        });
+      });
+      const criterionStats = Array.from(criterionAcc.values()).map((c) => {
+        const avg = +(c.sum / c.count).toFixed(2);
+        const pct = c.max > 0 ? Math.round((avg / c.max) * 100) : 0;
+        return { label: c.name, value: avg, max: c.max, pct, display: `${avg} / ${c.max}đ (${pct}%)` };
+      });
+      const weakestCriterion = criterionStats.length
+        ? criterionStats.slice().sort((a, b) => a.pct - b.pct)[0]
+        : null;
+
       host.innerHTML = `
+        <p class="text-sm text-muted mb-2">${selectedClass === 'all' ? 'Tất cả các lớp' : 'Lớp ' + window.VF.escapeHtml(selectedClass)} · ${students.length} học sinh đang hoạt động · Toàn bộ thời gian</p>
         ${
           pendingSubs.length
             ? `
@@ -110,7 +137,7 @@
                   Chấm bài bằng bảng Rubric sẽ tự động phân tích điểm mạnh/yếu và cập nhật điểm trung bình của học sinh.
                 </p>
               </div>
-              <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-grading.html')}?submissionId=${pendingSubs[0].id}">
+              <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-grading.html')}?status=submitted&amp;submissionId=${pendingSubs[0].id}${selectedClass === 'all' ? '' : '&amp;class=' + encodeURIComponent(selectedClass)}">
                 Chấm bài ngay →
               </a>
             </div>
@@ -130,7 +157,7 @@
             <div class="kpi-card vf-reveal" style="--stagger-index:1">
               <div class="kpi-card__label">Bài viết chờ chấm</div>
               <div class="kpi-card__value">${String(pendingSubs.length).padStart(2, '0')}</div>
-              <div class="kpi-card__hint">Đã chấm: ${gradedSubs.length} bài nộp</div>
+              <div class="kpi-card__hint">Đã chấm: ${gradedSubs.length} bài · ${uniqueSubmittedStudents} HS đã nộp (${totalSubmissionAttempts} lượt)</div>
             </div>
             <div class="kpi-card vf-reveal" style="--stagger-index:2">
               <div class="kpi-card__label">Điểm viết TB lớp</div>
@@ -149,7 +176,7 @@
           <section class="card card--heritage vf-reveal" style="--stagger-index:1" aria-labelledby="tdPendingHeading">
             <div class="card__header">
               <h2 id="tdPendingHeading" class="card__title">Hàng đợi bài viết chờ chấm (${pendingSubs.length})</h2>
-              <a class="btn btn--sm" href="${window.VF.url('teacher-grading.html')}">Mở không gian chấm Rubric →</a>
+              <a class="btn btn--sm" href="${window.VF.url('teacher-grading.html')}?status=submitted${selectedClass === 'all' ? '' : '&amp;class=' + encodeURIComponent(selectedClass)}">Mở không gian chấm Rubric →</a>
             </div>
             ${
               pendingSubs.length
@@ -161,7 +188,7 @@
                         <article class="outline-item">
                           <div class="flex-between mb-2">
                             <strong>${window.VF.escapeHtml(stu ? stu.name : 'HS #' + s.studentId)} (${window.VF.escapeHtml(stu ? stu.class : '')})</strong>
-                            ${window.VF.statusBadge(s.status)}
+                            ${window.VF.submissions.badges(s, task)}
                           </div>
                           <p class="text-sm text-muted" style="margin:0 0 8px;">
                             Đề: <strong>${window.VF.escapeHtml(task ? task.title : 'Đề #' + s.taskId)}</strong> ·
@@ -187,6 +214,17 @@
               { label: 'Trung bình (5.0 – 6.4)', value: bandTb, max: totalGraded, display: `${bandTb} bài`, color: 'var(--color-gold)' },
               { label: 'Cần viết lại (< 5.0)', value: bandYeu, max: totalGraded, display: `${bandYeu} bài`, color: 'var(--color-danger)' },
             ])}
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-color);">
+              <div class="flex-between mb-2">
+                <h3 class="card__title" style="font-size:0.98rem;">Điểm trung bình lớp theo tiêu chí Rubric</h3>
+                ${weakestCriterion ? `<span class="badge badge--warning">Cần củng cố: ${window.VF.escapeHtml(weakestCriterion.label)}</span>` : ''}
+              </div>
+              ${
+                criterionStats.length
+                  ? window.VF.renderBarList(criterionStats)
+                  : '<p class="text-sm text-muted" style="margin:0;">Chưa có bài viết đã chấm điểm Rubric trong phạm vi lớp đang lọc.</p>'
+              }
+            </div>
             <div style="margin-top:16px; padding-top:14px; border-top:1px dashed var(--border-strong);">
               <h3 class="card__title" style="font-size:1rem; margin-bottom:10px;">Tác vụ Giáo viên nhanh</h3>
               <div class="flex-gap">
@@ -221,17 +259,29 @@
                 <tbody>
                   ${students
                     .map((s) => {
-                      const subCnt = cache.submissions.filter((x) => Number(x.studentId) === Number(s.id)).length;
-                      const quizCnt = cache.quizzes.filter((x) => Number(x.studentId) === Number(s.id)).length;
+                      const stuRawSubs = filteredSubsRaw.filter((x) => Number(x.studentId) === Number(s.id));
+                      const stuNorm = window.VF.submissions.normalize(stuRawSubs, { includeDrafts: false });
+                      const stuLatestSubs = stuNorm.latestList;
+                      const stuAttempts = stuNorm.totalAttempts;
+                      const stuQuizzes = cache.quizzes.filter((x) => Number(x.studentId) === Number(s.id));
+                      const quizAvg = stuQuizzes.length
+                        ? Math.round(
+                            (stuQuizzes.reduce((acc, q) => acc + (q.total ? q.score / q.total : 0), 0) / stuQuizzes.length) * 100
+                          )
+                        : null;
+                      const needsSupport =
+                        stuLatestSubs.some((x) => x.status === 'revision') ||
+                        (Number(s.essayAvg) > 0 && Number(s.essayAvg) < 6.5);
                       return `
                         <tr>
                           <td>
                             <strong>${window.VF.escapeHtml(s.name)}</strong>
+                            ${needsSupport ? ' <span class="badge badge--warning">Cần hỗ trợ</span>' : ''}
                             <div class="text-sm text-muted">${window.VF.escapeHtml(s.email)}</div>
                           </td>
                           <td>${window.VF.escapeHtml(s.class || '—')}</td>
-                          <td>${subCnt} bài</td>
-                          <td>${quizCnt} lượt</td>
+                          <td>${stuLatestSubs.length} đề${stuAttempts > stuLatestSubs.length ? ` <span class="text-sm text-muted">(${stuAttempts} lượt)</span>` : ''}</td>
+                          <td>${stuQuizzes.length} lượt${quizAvg !== null ? ` (${quizAvg}%)` : ''}</td>
                           <td><strong style="color:var(--color-primary);">${Number(s.essayAvg || 0).toFixed(2)}</strong></td>
                           <td>${window.VF.statusBadge(s.status)}</td>
                         </tr>
@@ -248,7 +298,12 @@
       `;
     }
 
-    classFilter.addEventListener('change', renderDashboard);
+    classFilter.addEventListener('change', () => {
+      const url = new URL(location.href);
+      url.searchParams.set('class', classFilter.value);
+      try { history.replaceState(null, '', url); } catch (_) {}
+      renderDashboard();
+    });
     sortSel.addEventListener('change', renderDashboard);
     await loadAll();
   });

@@ -43,27 +43,69 @@
     }
   }
 
+  /** Khóa phạm vi lưu trữ tách biệt theo tài khoản hiện tại (u_<id> hoặc guest) */
+  function getUserScopeKey(user = getCurrentUser()) {
+    if (user && user.id !== undefined && user.id !== null && String(user.id).trim() !== '') {
+      return `u_${String(user.id).trim()}`;
+    }
+    return 'guest';
+  }
+
+  /** Xóa dữ liệu phiên tạm thời của tài khoản cũ khi đăng xuất / chuyển vai trò */
+  function clearTemporaryUserState(scopeKey = getUserScopeKey()) {
+    const scope = String(scopeKey || 'guest');
+    const sessionKeys = [
+      'vanflow_grading_drafts_' + scope,
+      `vanflow_ai_chat_history_v3_${scope}`,
+      `vanflow_gemini_key_session_v3_${scope}`,
+      `vanflow_ai_staff_testing_v3_${scope}`,
+      'vanflow_ai_chat_history_v2',
+    ];
+    sessionKeys.forEach((k) => {
+      try {
+        sessionStorage.removeItem(k);
+      } catch (_) {}
+    });
+  }
+
+  function notifyUserChanged(prevScope, nextScope) {
+    if (prevScope === nextScope) return;
+    try {
+      window.dispatchEvent(
+        new CustomEvent('vanflow:user-changed', {
+          detail: { prevScope, nextScope },
+        })
+      );
+    } catch (_) {}
+  }
+
   function setCurrentUser(user) {
+    const prevScope = getUserScopeKey();
     if (!user) {
       localStorage.removeItem(SESSION_KEY);
+      notifyUserChanged(prevScope, 'guest');
       return;
     }
     const safeUser = { ...user };
     delete safeUser.password;
     localStorage.setItem(SESSION_KEY, JSON.stringify(safeUser));
+    const nextScope = getUserScopeKey(safeUser);
+    if (prevScope !== nextScope) {
+      clearTemporaryUserState(prevScope);
+    }
+    notifyUserChanged(prevScope, nextScope);
   }
 
-  /** Đăng nhập kiểm tra đủ các trạng thái tài khoản: active, pending, rejected, disabled */
+  /**
+   * Đăng nhập kiểm tra đủ các trạng thái tài khoản: active, pending, rejected, disabled.
+   * Lưu ý bảo mật: việc đối chiếu mật khẩu trong bản web tĩnh được mô phỏng cục bộ qua
+   * VanFlowAPI.verifyDemoCredentials() và KHÔNG thay thế xác thực máy chủ thực tế (hash + session HttpOnly).
+   */
   async function login(email, password) {
-    const users = await window.VanFlowAPI.getAll('users', {
-      includeArchived: true,
-      ignoreDemoState: true,
-      delay: 0,
-    });
-    const normalizedEmail = String(email || '').trim().toLowerCase();
-    const found = users.find((u) => String(u.email || '').toLowerCase() === normalizedEmail);
+    const check = await window.VanFlowAPI.verifyDemoCredentials(email, password);
+    const found = check && check.matched ? check.user : null;
 
-    if (!found || String(found.password) !== String(password)) {
+    if (!found) {
       return { ok: false, message: 'Email hoặc mật khẩu không chính xác.' };
     }
 
@@ -118,7 +160,7 @@
       email: normalizedEmail,
       password: String(password || ''),
       role: safeRole,
-      class: String(className || '').trim(),
+      class: role === 'student' ? String(className || '').trim().toUpperCase() : String(className || '').trim(),
       school: String(school || 'THPT Chu Văn An').trim(),
       essayAvg: 0,
       status,
@@ -133,7 +175,9 @@
 
   /** Chuyển nhanh vai trò demo (hỗ trợ kiểm thử, quay OBS & bảo vệ) */
   async function quickSwitchRole(targetRole) {
+    const prevScope = getUserScopeKey();
     if (targetRole === 'guest') {
+      clearTemporaryUserState(prevScope);
       setCurrentUser(null);
       window.location.href = resolvePageUrl('index.html');
       return null;
@@ -145,6 +189,7 @@
     });
     const demoUser = users.find((u) => u.role === targetRole && u.status === 'active');
     if (demoUser) {
+      clearTemporaryUserState(prevScope);
       setCurrentUser(demoUser);
       window.location.href = resolvePageUrl(ROLE_HOME[targetRole]);
       return getCurrentUser();
@@ -153,6 +198,8 @@
   }
 
   function logout() {
+    const prevScope = getUserScopeKey();
+    clearTemporaryUserState(prevScope);
     setCurrentUser(null);
     window.location.href = resolvePageUrl('login.html');
   }
@@ -180,11 +227,26 @@
     return result.user;
   }
 
+  // Nếu tài khoản đổi ở thẻ khác, dựng lại màn hình và kiểm tra lại quyền.
+  window.addEventListener('storage', event => {
+    if (event.key !== SESSION_KEY && event.key !== null) return;
+    let before;
+    try { before = JSON.parse(event.oldValue || 'null'); } catch (_) { before = null; }
+    const current = getCurrentUser();
+    const previousScope = getUserScopeKey(before);
+    if (event.key === null || previousScope !== getUserScopeKey(current) || before?.role !== current?.role) {
+      clearTemporaryUserState(previousScope);
+      window.location.reload();
+    }
+  });
+
   window.VanFlowAuth = {
     ROLE_HOME,
     ROLE_LABELS,
     resolvePageUrl,
     getCurrentUser,
+    getUserScopeKey,
+    clearTemporaryUserState,
     setCurrentUser,
     login,
     register,

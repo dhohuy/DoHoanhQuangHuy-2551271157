@@ -58,7 +58,7 @@ Xem [bảng phân công 20 màn hình](screen-list.md). Trong tên tệp video v
   6. `pages/403.html`
   7. `pages/404.html`
 - **Mô-đun JS & CSS sở hữu:** `css/tokens.css`, `css/style.css`, `css/animations.css`, `js/auth.js`, `js/ui.js`, `js/modules/auth-pages.js`, `profile.js`, `error-pages.js`, `admin-dashboard.js`, `admin-user-management.js`, `admin-config.js`, `.github/workflows/pages.yml`.
-- **Trách nhiệm chéo:** Đồng bộ Theme Hoài Cổ Light/Dark đạt WCAG AA, bảo vệ phân quyền Route Guard `403`, kiểm thử tổng thể đa trình duyệt và triển khai GitHub Pages.
+- **Trách nhiệm chéo:** Kiểm tra độ tương phản WCAG AA của giao diện Nord ở chế độ sáng và tối, bảo vệ phân quyền Route Guard `403`, kiểm thử tổng thể đa trình duyệt và triển khai GitHub Pages.
 - **Video OBS cần quay**
   - `NguyenTuongThanhNam-01-auth-profile-403-404.mp4`
   - `NguyenTuongThanhNam-02-admin-dashboard.mp4`

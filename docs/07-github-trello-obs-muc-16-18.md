@@ -2,7 +2,9 @@
 
 ## 1. Quy Chuẩn Kho Mã Nguồn GitHub (Mục 16)
 
-- **Tên Repository gợi ý:** `cse122-vanflow-teamXX` *(thay `XX` bằng số thứ tự nhóm của bạn)*.
+[Nhóm thực hiện](team-assignment.md) gồm Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam.
+
+- **Kho mã nguồn** [dhohuy/DoHoanhQuangHuy-2551271157](https://github.com/dhohuy/DoHoanhQuangHuy-2551271157)
 - **Cấu trúc 3 tầng nhánh bắt buộc:**
   - `main`: Nhánh ổn định cuối cùng để nộp bài & phát hành (chỉ merge từ `dev` sau khi đã kiểm thử).
   - `dev`: Nhánh tích hợp chung của cả 3 thành viên (mọi Pull Request tính năng đều nhắm vào `dev`).

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Không tìm thấy trang · VănFlow</title>
+</head>
+<body>
+  <p><a id="fallback" href="pages/404.html">Mở trang hướng dẫn của VănFlow</a></p>
+  <script>
+    // GitHub Pages trả tệp gốc này ở mọi độ sâu. Dùng lại màn hình lỗi của ứng dụng.
+    (function () {
+      var prefix = '/DoHoanhQuangHuy-2551271157/';
+      var base = location.protocol === 'file:' ? './' : (location.pathname.startsWith(prefix) ? prefix : '/');
+      var link = document.getElementById('fallback');
+      link.href = base + 'pages/404.html';
+      if (link.href !== location.href) location.replace(link.href);
+    })();
+  </script>
+</body>
+</html>

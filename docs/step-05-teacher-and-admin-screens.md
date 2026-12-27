@@ -40,8 +40,8 @@
 
 ### 2.2. Phân hệ Quản trị viên (3 trang — Nguyễn Tường Thành Nam)
 - **Bảo vệ phân quyền chặt (`allowedRoles: ['admin']`):** Mọi vai trò khác truy cập đều bị chặn về `403.html`.
-- **Tổng quan & Nhật ký lọc theo ngày (`admin-dashboard.html`):**
-  - Tổng hợp thời gian thực từ `users`, `works`, `writingTasks`, `essaySubmissions`, `quizResults`; biểu mẫu lọc nhật ký kiểm tra chặt `fromDate <= toDate` và báo lỗi thân thiện khi nhập sai khoảng ngày.
+- **Tổng quan và dữ liệu cập nhật gần đây (admin-dashboard.html)**
+  - Thống kê tài khoản, tác phẩm, lượt nộp và lượt làm quiz. Mỗi đối tượng hiển thị một dòng tương ứng với lần cập nhật cuối. Có thể lọc theo loại và khoảng ngày. Biểu mẫu báo lỗi khi ngày bắt đầu sau ngày kết thúc.
 - **Quản lý tài khoản & Duyệt Giáo viên (`admin-user-management.html`):**
   - Hiển thị riêng khối **Hàng đợi Phê duyệt Giáo viên (`pending`)** ngay đầu trang.
   - Bấm `✓ Phê duyệt` chuyển tài khoản sang `active` ngay; bấm `✕ Từ chối` mở hộp thoại `<dialog id="rejectModal">` **bắt buộc nhập `rejectReason` (>= 8 ký tự)** — lý do này sẽ hiển thị lại cho Giáo viên ở `login.html`.

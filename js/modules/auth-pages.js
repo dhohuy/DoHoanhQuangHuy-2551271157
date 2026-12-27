@@ -148,7 +148,13 @@
     const roleSelect = form.elements.role;
     const syncRoleNotice = () => {
       if (!roleNotice || !roleSelect) return;
-      roleNotice.hidden = roleSelect.value !== 'teacher';
+      const teacher = roleSelect.value === 'teacher';
+      roleNotice.hidden = !teacher;
+      const field = form.elements.className;
+      form.querySelector('label[for="regClass"]').textContent = teacher ? 'Tổ bộ môn' : 'Lớp học';
+      field.placeholder = teacher ? 'Ví dụ: Tổ Ngữ văn' : 'Ví dụ: 12A1';
+      if (teacher) field.removeAttribute('list');
+      else field.setAttribute('list', 'vfClassOptions');
     };
     if (roleSelect) {
       roleSelect.addEventListener('change', syncRoleNotice);

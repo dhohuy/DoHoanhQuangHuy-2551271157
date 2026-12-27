@@ -3,28 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="VănFlow — Nền tảng học tập và luyện viết môn Ngữ văn THPT với bản đồ tác phẩm SVG, lập dàn ý trực quan, bộ sưu tập minh họa và chế độ đọc giấy dó.">
+  <meta name="description" content="VănFlow — Nền tảng học tập và luyện viết Ngữ văn THPT trọn bộ 6 tập SGK 10–12 với bản đồ tác phẩm SVG, lập dàn ý 3 bước, Quiz, Flashcards 3D, luyện Đọc hiểu và Trợ lý Ngữ văn cục bộ.">
   <title>VănFlow — Nền tảng Học tập &amp; Luyện viết Ngữ văn THPT</title>
+  <!-- VF-SEO-START -->
+  <meta name="theme-color" content="#356396" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#242933" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/heritage/vanflow-seal.svg?v=3.1">
+  <link rel="canonical" href="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="VănFlow">
+  <meta property="og:title" content="VănFlow — Nền tảng Học tập &amp; Luyện viết Ngữ văn THPT">
+  <meta property="og:description" content="VănFlow — Nền tảng học tập và luyện viết Ngữ văn THPT trọn bộ 6 tập SGK 10–12 với bản đồ tác phẩm SVG, lập dàn ý 3 bước, Quiz, Flashcards 3D, luyện Đọc hiểu và Trợ lý Ngữ văn cục bộ.">
+  <meta property="og:url" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/">
+  <meta property="og:image" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/assets/images/vanflow-og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VănFlow — Nền tảng Học tập &amp; Luyện viết Ngữ văn THPT">
+  <meta name="twitter:description" content="VănFlow — Nền tảng học tập và luyện viết Ngữ văn THPT trọn bộ 6 tập SGK 10–12 với bản đồ tác phẩm SVG, lập dàn ý 3 bước, Quiz, Flashcards 3D, luyện Đọc hiểu và Trợ lý Ngữ văn cục bộ.">
+  <meta name="twitter:image" content="https://dhohuy.github.io/DoHoanhQuangHuy-2551271157/assets/images/vanflow-og-card.png">
+  <!-- VF-SEO-END -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tokens.css?v=2.13">
-  <link rel="stylesheet" href="css/style.css?v=2.13">
-  <link rel="stylesheet" href="css/toolkit.css?v=2.13">
-  <link rel="stylesheet" href="css/animations.css?v=2.7">
-  <link rel="stylesheet" href="css/responsive.css?v=2.11">
-  <link rel="stylesheet" href="css/chatbot.css?v=2.14">
+  <link rel="stylesheet" href="css/tokens.css?v=3.1">
+  <link rel="stylesheet" href="css/style.css?v=3.1">
+  <link rel="stylesheet" href="css/toolkit.css?v=3.1">
+  <link rel="stylesheet" href="css/animations.css?v=3.1">
+  <link rel="stylesheet" href="css/responsive.css?v=3.1">
+  <link rel="stylesheet" href="css/chatbot.css?v=3.1">
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
   <div id="guestHeader"></div>
 
   <main id="mainContent" class="container">
+    <div id="homeContinueHost" hidden></div>
     <section class="vf-hero vf-reveal" style="--stagger-index:0" aria-labelledby="homeStatsTitle">
       <div class="vf-hero__grid">
         <div class="vf-hero__copy">
           <div class="vf-hero__kicker">
             <span class="vf-hero__dot" aria-hidden="true"></span>
-            <span>Ngữ văn THPT · Trọn bộ 6 tập SGK 10–12 · Cấu trúc thi 2025–2026</span>
+            <span>Ngữ văn THPT · Trọn bộ 6 tập SGK 10–12 · <span data-exam-label="compact">Định dạng đề thi THPT từ 2025</span></span>
           </div>
 
           <h1 id="homeStatsTitle" class="vf-hero__title">
@@ -33,7 +54,7 @@
           </h1>
 
           <p class="vf-hero__lead">
-            Đọc phân tích sâu từng chi tiết nghệ thuật, trực quan hóa tuyến nhân vật bằng Bản đồ SVG, luyện viết nghị luận bấm giờ 120 phút và hỏi đáp trực tiếp cùng Gia sư AI Gemini.
+            Từ trang sách đến bài văn của bạn. Đọc tác phẩm, khám phá bản đồ, luyện viết và nhận phản hồi theo từng tiêu chí.
           </p>
 
           <form class="vf-hero__search" id="heroQuickSearchForm" role="search" aria-label="Tìm nhanh tác phẩm Ngữ văn THPT">
@@ -46,7 +67,7 @@
               type="search"
               id="heroQuickSearch"
               class="vf-hero__search-input"
-              placeholder="Tìm nhanh tác phẩm, tác giả, nhân vật..."
+              placeholder="Tìm tác phẩm, tác giả…"
               autocomplete="off"
             >
             <button type="submit" class="btn btn--primary btn--sm vf-hero__search-btn">Tìm bài →</button>
@@ -63,7 +84,7 @@
           <div class="vf-hero__actions">
             <a class="btn btn--primary" href="#homeCatalogTitle">Khám phá 50 tác phẩm</a>
             <a class="btn" href="#studyToolkitSection">Luyện Đọc hiểu &amp; Tu từ</a>
-            <a class="vf-hero__text-link" href="pages/login.html">Đăng nhập 4 vai trò ↗</a>
+            <a class="vf-hero__text-link" href="pages/login.html">Đăng nhập ↗</a>
           </div>
         </div>
 
@@ -76,14 +97,14 @@
               </span>
               <div class="vf-folio__controls">
                 <button type="button" class="vf-folio__nav" id="heroPrevWork" aria-label="Tác phẩm tiêu điểm trước">‹</button>
-                <div class="vf-folio__dots" id="heroShowcaseDots" role="tablist" aria-label="Chọn tác phẩm tiêu điểm"></div>
+                <div class="vf-folio__dots" id="heroShowcaseDots" role="group" aria-label="Chọn tác phẩm tiêu điểm"></div>
                 <button type="button" class="vf-folio__nav" id="heroNextWork" aria-label="Tác phẩm tiêu điểm tiếp theo">›</button>
               </div>
             </div>
 
             <div id="heroShowcaseBody">
               <div class="vf-folio__media">
-                <img src="assets/images/covers/work-01.jpg" alt="Ảnh bìa tác phẩm Vợ chồng A Phủ — Tô Hoài" loading="eager">
+                <img src="assets/images/covers/work-01.jpg" alt="Ảnh bìa tác phẩm Vợ chồng A Phủ — Tô Hoài" loading="eager" fetchpriority="high" decoding="async">
                 <span class="vf-folio__vol">Văn 12 · Tập 2</span>
                 <div class="vf-folio__caption">
                   <div class="vf-folio__work-title">Vợ chồng A Phủ</div>
@@ -113,21 +134,25 @@
           <span class="vf-hero__metric-lbl">Tác phẩm đủ 6 tập SGK 10–12</span>
         </div>
         <div class="vf-hero__metric">
-          <strong class="vf-hero__metric-val" id="statNodesCount">144</strong>
-          <span class="vf-hero__metric-lbl">Mắt xích Bản đồ nhân vật SVG</span>
+          <strong class="vf-hero__metric-val" id="statNodesCount">150</strong>
+          <span class="vf-hero__metric-lbl">Mắt xích bản đồ tác phẩm</span>
         </div>
         <div class="vf-hero__metric">
           <strong class="vf-hero__metric-val" id="statGalleryCount">11</strong>
           <span class="vf-hero__metric-lbl">Minh họa &amp; tư liệu văn học thật</span>
         </div>
         <div class="vf-hero__metric">
-          <strong class="vf-hero__metric-val" id="statQuizCount">24</strong>
-          <span class="vf-hero__metric-lbl">Bộ câu hỏi Quiz &amp; 24 Flashcards 3D</span>
+          <strong class="vf-hero__metric-val" id="statQuizCount">36</strong>
+          <span class="vf-hero__metric-lbl">Câu hỏi ôn tập · <span data-vf-flash-count>36</span> thẻ ghi nhớ</span>
         </div>
       </div>
     </section>
 
-    <div id="homeContinueHost" hidden></div>
+
+    <details class="vf-fold card mb-3">
+      <summary>Khám phá 7 bước học một tác phẩm</summary>
+      <div id="homeJourneyPreviewHost"></div>
+    </details>
 
     <section id="homeCatalogSection" aria-labelledby="homeCatalogTitle" class="mb-3">
       <div class="flex-between mb-2">
@@ -174,6 +199,16 @@
           <option value="all">Tất cả Thể loại</option>
         </select>
 
+        <label class="sr-only" for="filterSort">Sắp xếp danh sách tác phẩm</label>
+        <select id="filterSort" class="form-control" style="flex:1; min-width:165px;">
+          <option value="default">Sắp xếp: Theo SGK</option>
+          <option value="title-asc">Tên tác phẩm (A → Z)</option>
+          <option value="author-asc">Tác giả (A → Z)</option>
+          <option value="grade-desc">Khối lớp (12 → 10)</option>
+          <option value="grade-asc">Khối lớp (10 → 12)</option>
+        </select>
+
+        <label class="vf-ready-filter"><input type="checkbox" id="filterReady">Có quiz và đề viết</label>
         <button type="button" id="btnResetFilters" class="btn btn--sm">Đặt lại lọc</button>
       </div>
 
@@ -182,8 +217,14 @@
 
     <div class="ink-divider" aria-hidden="true"></div>
 
+    <details class="vf-fold card mb-3"><summary>Hướng dẫn bắt đầu và các công cụ học tập</summary>
     <section aria-labelledby="homeMethodsTitle" class="mb-3">
-      <h2 id="homeMethodsTitle" class="mb-2">4 Cách truyền đạt kiến thức trực quan trên VănFlow</h2>
+      <div class="flex-between mb-2">
+        <div>
+          <h2 id="homeMethodsTitle" style="margin-bottom:4px;">4 Công cụ học Ngữ văn trực quan trên VănFlow</h2>
+          <p class="text-sm text-muted" style="margin:0;">Mỗi công cụ giải quyết một khâu trọng tâm: từ hiểu sâu tác phẩm, lập dàn ý, củng cố kiến thức đến đối chiếu điểm viết theo Rubric.</p>
+        </div>
+      </div>
       <div class="grid-4">
         <article class="card card--heritage tool-card">
           <div class="tool-card__num">
@@ -191,12 +232,30 @@
             <span>01 · Bản đồ SVG</span>
           </div>
           <h3 class="card__title">Bản đồ Tác phẩm SVG</h3>
+          <div class="tool-card__preview" aria-hidden="true">
+            <svg class="tool-preview-map" viewBox="0 0 210 58">
+              <line x1="48" y1="29" x2="105" y2="29" stroke="var(--color-secondary)" stroke-width="1.8"/>
+              <line x1="105" y1="29" x2="162" y2="29" stroke="var(--color-secondary)" stroke-width="1.8"/>
+              <line x1="48" y1="29" x2="105" y2="11" stroke="var(--color-accent)" stroke-width="1.4" stroke-dasharray="3 2"/>
+              <rect x="6" y="18" width="44" height="22" rx="11" fill="var(--color-primary-btn-bg)"/>
+              <text x="28" y="33" text-anchor="middle" fill="var(--color-primary-btn-text)" font-size="9.5" font-weight="600">Mị</text>
+              <rect x="74" y="2" width="62" height="18" rx="4" fill="#a84b3b"/>
+              <text x="105" y="14" text-anchor="middle" fill="#f3f6fa" font-size="8.5" font-weight="600">Đêm xuân</text>
+              <rect x="75" y="22" width="60" height="15" rx="7.5" fill="var(--bg-surface)" stroke="var(--color-secondary)" stroke-width="1.3"/>
+              <text x="105" y="32" text-anchor="middle" fill="var(--text-heading)" font-size="7.8" font-weight="600">Đồng cảm</text>
+              <rect x="160" y="18" width="44" height="22" rx="11" fill="var(--color-primary-btn-bg)"/>
+              <text x="182" y="33" text-anchor="middle" fill="var(--color-primary-btn-text)" font-size="9.5" font-weight="600">A Phủ</text>
+            </svg>
+          </div>
           <p class="text-sm text-muted tool-card__desc">
-            Biểu diễn trực quan tuyến nhân vật, sự kiện và mối liên hệ; chọn từng nút hoặc nhãn đường nối để mở phân tích sâu.
+            Trực quan hóa tuyến nhân vật, mạch sự kiện và mối liên hệ bằng sơ đồ SVG có phóng to/thu nhỏ và dải sự kiện.
           </p>
+          <p class="tool-card__why"><strong>Lợi ích:</strong> Nhớ nhanh cấu trúc truyện và quan hệ nhân vật trước khi lập dàn ý.</p>
           <div class="tool-card__foot">
-            <a class="tool-card__link" href="pages/visitor-preview.html?workId=1#previewMapHeading">Xem sơ đồ mẫu: Vợ chồng A Phủ →</a>
-            <span class="tool-card__access">Mở trực tiếp, không cần đăng nhập</span>
+            <div class="tool-card__actions">
+              <a class="tool-card__link" href="pages/visitor-preview.html?workId=1#previewMapHeading">Mở sơ đồ mẫu: Vợ chồng A Phủ →</a>
+            </div>
+            <span class="tool-card__access">Mở công khai · Không cần đăng nhập</span>
           </div>
         </article>
 
@@ -206,11 +265,21 @@
             <span>02 · Lập dàn ý</span>
           </div>
           <h3 class="card__title">Lập dàn ý 3 bước kéo-thả</h3>
+          <div class="tool-card__preview" aria-hidden="true">
+            <div class="tool-preview-outline">
+              <div class="tool-preview-row"><span class="tool-preview-row__grip">≡</span><span>1. Mở bài: Dẫn dắt tác giả &amp; luận đề</span></div>
+              <div class="tool-preview-row"><span class="tool-preview-row__grip">≡</span><span>2. Luận điểm 1 + Dẫn chứng đắt giá</span></div>
+            </div>
+          </div>
           <p class="text-sm text-muted tool-card__desc">
-            Tách bài viết thành luận điểm và dẫn chứng rõ ràng, hỗ trợ sắp xếp thứ tự và nạp khung gợi ý từ Giáo viên.
+            Tách bài nghị luận thành cây luận điểm — dẫn chứng rõ ràng, nạp khung gợi ý từ Giáo viên và có Hoàn tác / Tự lưu nháp.
           </p>
+          <p class="tool-card__why"><strong>Lợi ích:</strong> Tránh lạc đề, viết mạch lạc đủ 3 phần và chèn thẳng sang phòng viết.</p>
           <div class="tool-card__foot">
-            <a class="tool-card__link" href="pages/student-outline.html?workId=1">Mở khung dàn ý: Vợ chồng A Phủ →</a>
+            <div class="tool-card__actions">
+              <a class="tool-card__link" href="pages/student-outline.html?workId=1">Mở trình lập dàn ý 3 bước →</a>
+              <a class="tool-card__sublink" href="pages/login.html">Hoặc chọn tài khoản Học sinh mẫu tại Đăng nhập</a>
+            </div>
             <span class="tool-card__access" data-tool-auth="student">Cần đăng nhập tài khoản Học sinh</span>
           </div>
         </article>
@@ -218,14 +287,24 @@
         <article class="card card--heritage tool-card">
           <div class="tool-card__num">
             <svg class="vf-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
-            <span>03 · Quiz ôn tập</span>
+            <span>03 · Quiz &amp; Flashcards</span>
           </div>
-          <h3 class="card__title">Quiz kèm gợi ý phân tích</h3>
+          <h3 class="card__title">Quiz &amp; Thẻ ghi nhớ 3D</h3>
+          <div class="tool-card__preview" aria-hidden="true">
+            <div class="tool-preview-quiz">
+              <div class="tool-preview-quiz__opt">A. Tiếng khèn trong đêm hội</div>
+              <div class="tool-preview-quiz__opt is-right">✓ B. Tiếng sáo gọi bạn &amp; hơi rượu</div>
+            </div>
+          </div>
           <p class="text-sm text-muted tool-card__desc">
-            Kiểm tra nhanh kiến thức tác phẩm, nhân vật và nghệ thuật; mỗi câu đều kèm gợi ý và giải thích chi tiết.
+            Trắc nghiệm kiểm tra nhanh có gợi ý tư duy, giải thích liên hệ văn bản, ôn lại câu làm sai và <span data-vf-flash-count>36</span> thẻ ghi nhớ.
           </p>
+          <p class="tool-card__why"><strong>Lợi ích:</strong> Củng cố chi tiết nghệ thuật, hoàn cảnh sáng tác và kỹ năng đọc hiểu.</p>
           <div class="tool-card__foot">
-            <a class="tool-card__link" href="pages/student-quiz.html?workId=1">Làm thử bộ Quiz &amp; Flashcards →</a>
+            <div class="tool-card__actions">
+              <a class="tool-card__link" href="pages/student-quiz.html?workId=1">Làm thử bộ Quiz &amp; Flashcards →</a>
+              <a class="tool-card__sublink" href="#studyToolkitSection">Xem trước Sổ tay Tu từ &amp; Đọc hiểu ngay bên dưới</a>
+            </div>
             <span class="tool-card__access" data-tool-auth="student">Cần đăng nhập tài khoản Học sinh</span>
           </div>
         </article>
@@ -235,13 +314,24 @@
             <svg class="vf-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M8.5 13.5 7 21l5-2.5L17 21l-1.5-7.5"/></svg>
             <span>04 · Chấm Rubric</span>
           </div>
-          <h3 class="card__title">Chấm Rubric theo tiêu chí</h3>
+          <h3 class="card__title">Đánh giá theo Tiêu chí Rubric</h3>
+          <div class="tool-card__preview" aria-hidden="true">
+            <div class="tool-preview-rubric">
+              <div class="tool-preview-rubric__row"><span>Nội dung</span><div class="tool-preview-rubric__track"><div class="tool-preview-rubric__fill" style="width:88%;"></div></div><strong>3,5/4</strong></div>
+              <div class="tool-preview-rubric__row"><span>Kết cấu</span><div class="tool-preview-rubric__track"><div class="tool-preview-rubric__fill" style="width:83%; background:var(--color-secondary);"></div></div><strong>2,5/3</strong></div>
+              <div class="tool-preview-rubric__row"><span>Diễn đạt</span><div class="tool-preview-rubric__track"><div class="tool-preview-rubric__fill" style="width:75%; background:var(--color-accent);"></div></div><strong>2,25/3</strong></div>
+            </div>
+          </div>
           <p class="text-sm text-muted tool-card__desc">
-            Phân rã điểm theo Nội dung, Kết cấu và Diễn đạt để học sinh nhận diện chính xác điểm mạnh và điểm cần cải thiện.
+            Phân rã thang điểm 10 thành Nội dung (4đ), Kết cấu (3đ) và Diễn đạt (3đ) kèm giải thích rõ mức Giỏi / Khá / Đạt.
           </p>
+          <p class="tool-card__why"><strong>Lợi ích:</strong> Biết chính xác kỹ năng nào đang mạnh và kỹ năng nào cần cải thiện.</p>
           <div class="tool-card__foot">
-            <a class="tool-card__link" href="pages/teacher-grading.html">Xem bảng chấm Rubric mẫu →</a>
-            <span class="tool-card__access" data-tool-auth="teacher">Cần đăng nhập tài khoản Giáo viên</span>
+            <div class="tool-card__actions">
+              <a class="tool-card__link" href="pages/visitor-preview.html?workId=1#rubricPreviewSection">Trải nghiệm bảng Rubric mẫu →</a>
+              <a class="tool-card__sublink" href="pages/teacher-grading.html">Giáo viên chấm bài lớp học (cần tài khoản GV) ↗</a>
+            </div>
+            <span class="tool-card__access">Xem thử công khai · Chấm chính thức dành cho Giáo viên</span>
           </div>
         </article>
       </div>
@@ -249,12 +339,47 @@
 
     <div class="ink-divider" aria-hidden="true"></div>
 
+    <section aria-labelledby="homeHowTitle" class="mb-3">
+      <div class="flex-between mb-2">
+        <div>
+          <h2 id="homeHowTitle" style="margin-bottom:4px;">Bắt đầu học hiệu quả cùng VănFlow trong 3 bước</h2>
+          <p class="text-sm text-muted" style="margin:0;">Lộ trình gọn gàng dành cho học sinh tự ôn thi và giáo viên tổ chức lớp Ngữ văn.</p>
+        </div>
+      </div>
+      <div class="vf-how-grid">
+        <article class="vf-how-step">
+          <span class="vf-how-step__num">Bước 01 · Đọc &amp; Hiểu cấu trúc</span>
+          <h3 class="card__title" style="font-size:1.05rem;">Chọn tác phẩm trong 6 tập SGK</h3>
+          <p class="text-sm text-muted" style="margin:0;">
+            Đọc toàn văn kèm chú giải nghệ thuật sâu ở Chế độ tập trung, đồng thời nắm nhanh tuyến nhân vật và diễn biến qua Bản đồ SVG.
+          </p>
+        </article>
+        <article class="vf-how-step">
+          <span class="vf-how-step__num">Bước 02 · Ghi nhớ &amp; Lập dàn ý</span>
+          <h3 class="card__title" style="font-size:1.05rem;">Củng cố bằng Quiz, Flashcards &amp; Dàn ý</h3>
+          <p class="text-sm text-muted" style="margin:0;">
+            Ôn nhanh chi tiết đắt giá qua thẻ lật 3D và Quiz giải thích rõ, sau đó kéo-thả sắp xếp cây luận điểm — dẫn chứng cho bài nghị luận.
+          </p>
+        </article>
+        <article class="vf-how-step">
+          <span class="vf-how-step__num">Bước 03 · Thực hành &amp; Hoàn thiện</span>
+          <h3 class="card__title" style="font-size:1.05rem;">Luyện viết bấm giờ &amp; Đối chiếu Rubric</h3>
+          <p class="text-sm text-muted" style="margin:0;">
+            Viết bài trong phòng thi bấm giờ <span data-exam-label="presets">20/60/120 phút</span>, tự rà soát bố cục — từ vựng và nhận phản hồi theo từng tiêu chí Nội dung, Kết cấu, Diễn đạt.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <div class="ink-divider" aria-hidden="true"></div>
+
+    </details>
     <section id="studyToolkitSection" aria-labelledby="homeToolkitTitle" class="mb-3">
       <div class="flex-between mb-2">
         <div>
-          <h2 id="homeToolkitTitle" style="margin-bottom:4px;">Trung tâm Ôn thi Ngữ văn THPT (Chuẩn đề thi 2025–2026)</h2>
+          <h2 id="homeToolkitTitle" style="margin-bottom:4px;">Trung tâm Ôn thi Ngữ văn THPT · <span data-exam-label="short">Định dạng đề thi THPT (GDPT 2018)</span></h2>
           <p class="text-sm text-muted" style="margin:0;">
-            Tra cứu nhanh 12 biện pháp tu từ, kho nhận định lý luận &amp; dẫn chứng NLXH, công thức mở bài nâng cao và luyện đề Đọc hiểu 4,0đ ngữ liệu ngoài SGK.
+            Tra cứu nhanh 12 biện pháp tu từ, kho nhận định lý luận &amp; dẫn chứng NLXH, công thức mở bài nâng cao và luyện đề Đọc hiểu <span data-exam-label="reading-score">4,0đ</span> ngữ liệu ngoài SGK.
           </p>
         </div>
       </div>
@@ -272,18 +397,31 @@
       </div>
       <div id="homeGalleryGrid"></div>
     </section>
+
+    <section id="homeFinalCta" class="vf-final-cta" aria-labelledby="homeFinalCtaTitle">
+      <div class="vf-final-cta__copy">
+        <h2 id="homeFinalCtaTitle" style="font-size:1.38rem; margin-bottom:6px;">Sẵn sàng chinh phục Ngữ văn THPT theo lộ trình rõ ràng?</h2>
+        <p class="text-sm text-muted" style="margin:0;">
+          Trải nghiệm đọc phân tích sâu và Bản đồ SVG hoàn toàn miễn phí ngay hôm nay, hoặc tạo tài khoản Học sinh để lưu dàn ý, làm Quiz và luyện viết bài.
+        </p>
+      </div>
+      <div class="vf-final-cta__actions" id="homeFinalCtaActions">
+        <a class="btn btn--primary" href="pages/register.html">Tạo tài khoản Học sinh</a>
+        <a class="btn" href="pages/visitor-preview.html?workId=1">Đọc thử tác phẩm mẫu →</a>
+      </div>
+    </section>
   </main>
 
   <div id="guestFooter"></div>
 
-  <script src="assets/data/seed-data.js?v=2.9"></script>
-  <script src="assets/data/sgk-curriculum-pack.js"></script>
-  <script src="assets/data/literature-toolkit.js?v=2.12"></script>
-  <script src="js/api.js?v=2.9"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/ui.js?v=2.13"></script>
-  <script src="js/toolkit-ui.js?v=2.13"></script>
-  <script src="js/modules/home.js?v=2.11"></script>
-  <script src="js/ai-chatbot.js?v=2.14"></script>
+  <script src="assets/data/seed-data.js?v=3.1"></script>
+  <script src="assets/data/sgk-curriculum-pack.js?v=3.1"></script>
+  <script src="assets/data/literature-toolkit.js?v=3.1"></script>
+  <script src="js/api.js?v=3.1"></script>
+  <script src="js/auth.js?v=3.1"></script>
+  <script src="js/ui.js?v=3.1"></script>
+  <script src="js/toolkit-ui.js?v=3.1"></script>
+  <script src="js/modules/home.js?v=3.1"></script>
+  <script src="js/ai-chatbot.js?v=3.1"></script>
 </body>
 </html>

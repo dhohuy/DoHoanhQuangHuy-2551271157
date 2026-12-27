@@ -1,7 +1,7 @@
 /* ==========================================================================
    VĂNFLOW — BẢNG QUẢN TRỊ HỆ THỐNG (js/modules/admin-dashboard.js)
    Phụ trách chính: Nguyễn Tường Thành Nam (admin-dashboard.html · Route Guard: admin)
-   Thống kê hệ thống, cảnh báo duyệt GV, biểu đồ & nhật ký lọc theo khoảng ngày.
+   Thống kê hệ thống, cảnh báo duyệt GV, biểu đồ & dữ liệu cập nhật theo khoảng ngày.
    ========================================================================== */
 
 (function (window, document) {
@@ -12,7 +12,7 @@
       pageKey: 'admin-dashboard',
       allowedRoles: ['admin'],
       title: 'Quản trị hệ thống VănFlow',
-      subtitle: 'Giám sát người dùng theo vai trò, hồ sơ Giáo viên chờ duyệt, kho học liệu và nhật ký hoạt động.',
+      subtitle: 'Giám sát người dùng theo vai trò, hồ sơ Giáo viên chờ duyệt, kho học liệu và các cập nhật gần đây.',
     });
     if (!user) return;
 
@@ -48,14 +48,17 @@
       }
     }
 
-    function buildActivityLogs() {
+    const isSubmission = s => !['archived', 'draft'].includes(s.status);
+    const isQuiz = q => q.status !== 'archived';
+
+    function buildCurrentRecords() {
       const logs = [];
       const userMap = new Map(cache.users.map((u) => [Number(u.id), u]));
       cache.users.forEach((u) => {
         logs.push({
           date: u.updatedAt || u.createdAt,
           type: 'Tài khoản',
-          actor: u.name,
+          subject: u.name,
           desc: `Tài khoản ${window.VF.ROLE_LABELS[u.role] || u.role} (${u.email}) — trạng thái ${window.VF.statusLabel(u.status)}`,
           status: u.status,
         });
@@ -64,24 +67,32 @@
         logs.push({
           date: w.updatedAt || w.createdAt,
           type: 'Tác phẩm',
-          actor: w.author,
-          desc: `Tác phẩm "${w.title}" (Văn ${w.gradeLevel}) — ${window.VF.statusLabel(w.status)}`,
+          subject: w.title,
+          desc: `Ngữ văn ${w.gradeLevel} · Tác giả ${w.author || "chưa ghi"}`,
           status: w.status,
         });
       });
-      cache.submissions.forEach((s) => {
+      cache.submissions.filter(isSubmission).forEach((s) => {
         const stu = userMap.get(Number(s.studentId));
         logs.push({
           date: s.updatedAt || s.createdAt,
           type: 'Bài viết',
-          actor: stu ? stu.name : `Học sinh #${s.studentId}`,
-          desc: `Bài nộp đề #${s.taskId} (${s.wordCount || 0} từ${typeof s.score === 'number' ? ', điểm ' + s.score : ''})`,
+          subject: stu ? stu.name : `Học sinh #${s.studentId}`,
+          desc: `Lượt #${s.id} · Đề #${s.taskId} (${s.wordCount || 0} từ${typeof s.score === 'number' ? ', điểm ' + s.score : ''})`,
           status: s.status,
         });
       });
+      const workTitles = new Map(cache.works.map(w => [Number(w.id), w.title]));
+      cache.quizzes.filter(isQuiz).forEach(q => {
+        const student = userMap.get(Number(q.studentId));
+        const work = workTitles.get(Number(q.workId)) || 'Tổng hợp';
+        logs.push({
+          date: q.updatedAt || q.createdAt, type: 'Quiz', subject: student?.name || 'Học sinh',
+          desc: `${work} · ${q.score}/${q.total} câu đúng`, status: q.status || 'completed',
+        });
+      });
       return logs
-        .filter((l) => l.date)
-        .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     }
 
     function renderDashboard() {
@@ -119,27 +130,32 @@
 
         <section aria-labelledby="adKpiHeading" class="mb-3">
           <h2 id="adKpiHeading" class="sr-only">Chỉ số quản trị hệ thống</h2>
+          <p class="text-sm text-muted mb-2">Toàn hệ thống · Số liệu tích lũy từ dữ liệu mô phỏng hiện có.</p>
           <div class="grid-4">
-            <div class="kpi-card vf-reveal" style="--stagger-index:0">
-              <div class="kpi-card__label">Tổng người dùng</div>
-              <div class="kpi-card__value">${String(cache.users.length).padStart(2, '0')}</div>
-              <div class="kpi-card__hint">${pendingTeachers.length} GV chờ duyệt · ${cache.users.filter((u) => u.status === 'active').length} hoạt động</div>
-            </div>
-            <div class="kpi-card vf-reveal" style="--stagger-index:1">
-              <div class="kpi-card__label">Tác phẩm xuất bản</div>
-              <div class="kpi-card__value">${String(cache.works.filter((w) => w.status === 'published').length).padStart(2, '0')}</div>
-              <div class="kpi-card__hint">${cache.works.filter((w) => w.status === 'draft').length} bản nháp · ${cache.genres.filter((g) => g.status === 'visible').length} thể loại</div>
-            </div>
-            <div class="kpi-card vf-reveal" style="--stagger-index:2">
-              <div class="kpi-card__label">Bài nghị luận &amp; Đề mở</div>
-              <div class="kpi-card__value">${String(cache.submissions.length).padStart(2, '0')}</div>
-              <div class="kpi-card__hint">${cache.tasks.filter((t) => t.status === 'open').length} đề đang mở nộp</div>
-            </div>
-            <div class="kpi-card vf-reveal" style="--stagger-index:3">
-              <div class="kpi-card__label">Lượt ôn tập Quiz</div>
-              <div class="kpi-card__value">${String(cache.quizzes.length).padStart(2, '0')}</div>
-              <div class="kpi-card__hint">Hoạt động ổn định</div>
-            </div>
+            <button type="button" class="kpi-card vf-reveal" data-log-type="Tài khoản" style="--stagger-index:0">
+              <span class="kpi-card__label">Tổng người dùng</span>
+              <span class="kpi-card__value">${String(cache.users.length).padStart(2, '0')}</span>
+              <span class="kpi-card__hint">${pendingTeachers.length} GV chờ duyệt · ${cache.users.filter((u) => u.status === 'active').length} hoạt động</span>
+              <span class="vf-log-link">Xem danh sách →</span>
+            </button>
+            <button type="button" class="kpi-card vf-reveal" data-log-type="Tác phẩm" style="--stagger-index:1">
+              <span class="kpi-card__label">Tác phẩm xuất bản</span>
+              <span class="kpi-card__value">${String(cache.works.filter((w) => w.status === 'published').length).padStart(2, '0')}</span>
+              <span class="kpi-card__hint">${cache.works.filter((w) => w.status === 'draft').length} bản nháp · ${cache.genres.filter((g) => g.status === 'visible').length} thể loại</span>
+              <span class="vf-log-link">Xem danh sách →</span>
+            </button>
+            <button type="button" class="kpi-card vf-reveal" data-log-type="Bài viết" style="--stagger-index:2">
+              <span class="kpi-card__label">Lượt nộp bài viết</span>
+              <span class="kpi-card__value">${String(cache.submissions.filter(isSubmission).length).padStart(2, '0')}</span>
+              <span class="kpi-card__hint">${cache.tasks.filter((t) => t.status === 'open').length} đề đang mở nộp</span>
+              <span class="vf-log-link">Xem danh sách →</span>
+            </button>
+            <button type="button" class="kpi-card vf-reveal" data-log-type="Quiz" style="--stagger-index:3">
+              <span class="kpi-card__label">Lượt ôn tập Quiz</span>
+              <span class="kpi-card__value">${String(cache.quizzes.filter(isQuiz).length).padStart(2, '0')}</span>
+              <span class="kpi-card__hint">${new Set(cache.quizzes.filter(isQuiz).map(q => q.studentId)).size} học sinh đã làm</span>
+              <span class="vf-log-link">Xem danh sách →</span>
+            </button>
           </div>
         </section>
 
@@ -171,16 +187,25 @@
 
         <section class="card vf-reveal" style="--stagger-index:3" aria-labelledby="adLogsTitle">
           <div class="card__header">
-            <h2 id="adLogsTitle" class="card__title">Nhật ký hoạt động toàn hệ thống</h2>
+            <h2 id="adLogsTitle" class="card__title">Dữ liệu cập nhật gần đây</h2>
             <span class="badge badge--neutral">Lọc theo khoảng ngày</span>
           </div>
 
+          <p class="text-sm text-muted mb-2">Mỗi dòng cho biết trạng thái mới nhất của một bản ghi. Nhiều lần sửa cùng một bản ghi chỉ hiện một dòng.</p>
           <form id="logFilterForm" class="filter-bar" novalidate>
+            <label class="sr-only" for="logType">Chọn loại dữ liệu</label>
+            <select class="form-control" id="logType" name="logType">
+              <option value="">Tất cả dữ liệu</option>
+              <option value="Tài khoản">Tài khoản</option>
+              <option value="Tác phẩm">Tác phẩm đã xuất bản</option>
+              <option value="Bài viết">Bài viết đã nộp</option>
+              <option value="Quiz">Lượt làm quiz</option>
+            </select>
             <label class="form-label" for="logFromDate" style="margin:0;">Từ ngày:</label>
             <input id="logFromDate" name="fromDate" class="form-control" type="date" style="width:auto;">
             <label class="form-label" for="logToDate" style="margin:0;">Đến ngày:</label>
             <input id="logToDate" name="toDate" class="form-control" type="date" style="width:auto;">
-            <button type="submit" class="btn btn--primary btn--sm">Lọc nhật ký</button>
+            <button type="submit" class="btn btn--primary btn--sm">Lọc dữ liệu</button>
             <button type="button" id="btnResetLogs" class="btn btn--sm">Xem tất cả</button>
           </form>
           <div id="logFilterError" class="mb-2"></div>
@@ -188,35 +213,45 @@
         </section>
       `;
 
-      const allLogs = buildActivityLogs();
+      const allLogs = buildCurrentRecords();
 
-      function renderLogsTable(list) {
+      function renderLogsTable(list, page = 1) {
+        const pageSize = 12;
+        const pages = Math.ceil(list.length / pageSize);
+        const first = (page - 1) * pageSize;
         const tableHost = document.getElementById('adLogsTableHost');
         if (!list.length) {
-          window.VF.renderEmpty(tableHost, 'Không có nhật ký trong khoảng ngày này', 'Thử mở rộng khoảng ngày hoặc bấm "Xem tất cả".');
+          window.VF.renderEmpty(tableHost, 'Không có bản ghi phù hợp', 'Thử mở rộng khoảng ngày hoặc bấm "Xem tất cả".');
           return;
         }
         tableHost.innerHTML = `
+          <div class="vf-log-pager mb-2">
+            <span class="text-sm text-muted" role="status">${first + 1}–${Math.min(first + pageSize, list.length)} trong ${list.length} bản ghi</span>
+            ${pages > 1 ? `<div class="flex-gap">
+              <button type="button" id="adLogsPrev" class="btn btn--sm" ${page === 1 ? 'disabled' : ''}>← Trước</button>
+              <button type="button" id="adLogsNext" class="btn btn--sm" ${page === pages ? 'disabled' : ''}>Sau →</button>
+            </div>` : ''}
+          </div>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Thời gian</th>
-                  <th>Phân hệ</th>
-                  <th>Chủ thể</th>
-                  <th>Chi tiết hoạt động</th>
+                  <th>Cập nhật lần cuối</th>
+                  <th>Loại</th>
+                  <th>Đối tượng</th>
+                  <th>Chi tiết</th>
                   <th>Trạng thái</th>
                 </tr>
               </thead>
               <tbody>
                 ${list
-                  .slice(0, 12)
+                  .slice(first, first + pageSize)
                   .map(
                     (l) => `
                   <tr>
-                    <td>${window.VF.formatDate(l.date)}</td>
+                    <td>${window.VF.escapeHtml(l.date ? window.VF.formatDate(l.date) : "—")}</td>
                     <td><span class="badge badge--neutral">${window.VF.escapeHtml(l.type)}</span></td>
-                    <td><strong>${window.VF.escapeHtml(l.actor)}</strong></td>
+                    <td><strong>${window.VF.escapeHtml(l.subject)}</strong></td>
                     <td>${window.VF.escapeHtml(l.desc)}</td>
                     <td>${window.VF.statusBadge(l.status)}</td>
                   </tr>
@@ -227,12 +262,31 @@
             </table>
           </div>
         `;
+        tableHost.querySelectorAll('.vf-log-pager button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            renderLogsTable(list, page + (btn.id === 'adLogsNext' ? 1 : -1));
+            const next = document.getElementById(btn.id);
+            (next?.disabled ? tableHost.querySelector('button:enabled') : next)?.focus({ preventScroll: true });
+            tableHost.scrollIntoView({ block: 'start' });
+          });
+        });
       }
 
       renderLogsTable(allLogs);
 
       const form = document.getElementById('logFilterForm');
       const errBox = document.getElementById('logFilterError');
+      const typeSelect = document.getElementById('logType');
+      typeSelect.addEventListener('change', () => form.requestSubmit());
+      host.querySelectorAll('[data-log-type]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          form.reset();
+          typeSelect.value = btn.dataset.logType;
+          form.requestSubmit();
+          typeSelect.focus({ preventScroll: true });
+          document.getElementById('adLogsTitle').scrollIntoView({ block: 'start' });
+        });
+      });
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         errBox.innerHTML = '';
@@ -243,7 +297,10 @@
           return;
         }
         const filtered = allLogs.filter((l) => {
-          const d = String(l.date).slice(0, 10);
+          if (typeSelect.value && typeSelect.value !== l.type) return false;
+          if (typeSelect.value === 'Tác phẩm' && l.status !== 'published') return false;
+          const d = window.VF.extractDateKey(l.date);
+          if ((from || to) && !d) return false;
           if (from && d < from) return false;
           if (to && d > to) return false;
           return true;

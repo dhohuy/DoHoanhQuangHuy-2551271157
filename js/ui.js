@@ -7,10 +7,67 @@
 (function (window, document) {
   'use strict';
 
+  const APP_VERSION = '3.1';
   const THEME_KEY = 'vanflow_theme_v2';
   const READING_SIZE_KEY = 'vanflow_reading_size';
   const READING_FONT_KEY = 'vanflow_reading_font_mode';
   const REPO_URL = 'https://github.com/dhohuy/DoHoanhQuangHuy-2551271157';
+
+  /* 0A. NGUỒN CHÂN LÝ DUY NHẤT CHO THÔNG TIN KỲ THI NGỮ VĂN THPT (CẬP NHẬT 1 CHỖ CHO TOÀN HỆ THỐNG) */
+  const EXAM_CONFIG = Object.freeze({
+    programName: 'Chương trình GDPT 2018',
+    programShort: 'GDPT 2018',
+    effectiveFrom: '2025',
+    academicReference: 'Áp dụng từ kỳ thi tốt nghiệp THPT năm 2025',
+    programLabel: 'Chương trình GDPT 2018 (áp dụng từ năm 2025)',
+    shortLabel: 'Định dạng đề thi THPT (GDPT 2018)',
+    compactBadge: 'Định dạng đề thi THPT từ 2025',
+    durationMinutes: 120,
+    readingScore: '4,0',
+    readingQuestions: 5,
+    writingScore: '6,0',
+    writingShortWords: 200,
+    writingShortScore: '2,0',
+    writingLongWords: 600,
+    writingLongScore: '4,0',
+    readingLabel: 'Đọc hiểu ngoài SGK (4,0 điểm · 5 câu)',
+    writingLabel: 'Viết nghị luận (6,0 điểm · đoạn ~200 chữ [2,0đ] + bài ~600 chữ [4,0đ])',
+    writingFormats: Object.freeze([
+      'Đoạn văn nghị luận khoảng 200 chữ (2,0 điểm)',
+      'Bài văn nghị luận khoảng 600 chữ (4,0 điểm)',
+    ]),
+    timeAllocation: Object.freeze({
+      readingMinutes: 25,
+      shortWritingMinutes: 25,
+      longWritingMinutes: 65,
+      reviewMinutes: 5,
+    }),
+    timerPresets: Object.freeze([
+      { minutes: 20, label: 'Đoạn ~200 chữ (20 phút)' },
+      { minutes: 60, label: 'Bài ~600 chữ (60 phút)' },
+      { minutes: 120, label: 'Đề thi THPT (120 phút)' },
+    ]),
+    sourceNote: 'Theo định dạng đề thi tốt nghiệp THPT môn Ngữ văn của Bộ GD&ĐT (áp dụng từ 2025, Chương trình GDPT 2018).',
+  });
+
+  window.VANFLOW_EXAM_CONFIG = EXAM_CONFIG;
+  if (window.VANFLOW_TOOLKIT && typeof window.VANFLOW_TOOLKIT.applyExamConfig === 'function') {
+    window.VANFLOW_TOOLKIT.applyExamConfig(EXAM_CONFIG);
+  }
+
+  function syncExamLabels(root = document) {
+    root.querySelectorAll('[data-exam-label]').forEach((el) => {
+      const key = el.dataset.examLabel;
+      if (key === 'short') el.textContent = EXAM_CONFIG.shortLabel;
+      else if (key === 'compact') el.textContent = EXAM_CONFIG.compactBadge;
+      else if (key === 'program') el.textContent = EXAM_CONFIG.programLabel;
+      else if (key === 'source') el.textContent = EXAM_CONFIG.sourceNote;
+      else if (key === 'duration') el.textContent = `${EXAM_CONFIG.durationMinutes} phút`;
+      else if (key === 'reading-score') el.textContent = `${EXAM_CONFIG.readingScore}đ`;
+      else if (key === 'writing-score') el.textContent = `${EXAM_CONFIG.writingScore}đ`;
+      else if (key === 'presets') el.textContent = EXAM_CONFIG.timerPresets.map((p) => p.minutes).join('/') + ' phút';
+    });
+  }
 
   /* 0. BỘ BIỂU TƯỢNG SVG NỘI TUYẾN ĐỒNG BỘ (THAY THẾ EMOJI TRÊN TOÀN HỆ THỐNG) */
   const SVG_ICONS = {
@@ -112,7 +169,7 @@
   }
 
   function renderBrandMarkHtml() {
-    return `<img class="brand-logo__seal" src="${asset('assets/icons/heritage/vanflow-seal.svg?v=2.13')}?v=2.7" alt="" aria-hidden="true" width="34" height="34">`;
+    return `<img class="brand-logo__seal" src="${asset('assets/icons/heritage/vanflow-seal.svg?v=2.15')}" alt="" aria-hidden="true" width="34" height="34">`;
   }
 
   /* 1. XỬ LÝ ĐƯỜNG DẪN TRANG & TÀI NGUYÊN TĨNH */
@@ -129,7 +186,7 @@
     return isInsidePagesDir() ? `../${clean}` : clean;
   }
 
-  /* 2. CHỐNG XSS, ĐỊNH DẠNG NGÀY & ĐẾM TỪ */
+  /* 2. CHỐNG XSS, XỬ LÝ NGÀY ĐỊA PHƯƠNG KHÔNG LỆCH MÚI GIỜ, ĐẾM TỪ & CLIPBOARD */
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
       '&': '&amp;',
@@ -140,11 +197,175 @@
     }[ch]));
   }
 
-  function formatDate(iso) {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return String(iso);
+  /** Chuẩn hóa đối tượng Date sang khóa ngày lịch địa phương YYYY-MM-DD (không dùng UTC toISOString) */
+  function getLocalDateKey(dateInput = new Date()) {
+    const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+    if (Number.isNaN(d.getTime())) return '';
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  /** Tách và xác thực khóa ngày thuần YYYY-MM-DD (tránh ngày không hợp lệ như 2026-02-31) */
+  function parseDateKey(dateKey) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || '').trim());
+    if (!m) return null;
+    const year = Number(m[1]);
+    const month = Number(m[2]);
+    const day = Number(m[3]);
+    const probe = new Date(year, month - 1, day);
+    if (probe.getFullYear() !== year || probe.getMonth() !== month - 1 || probe.getDate() !== day) {
+      return null;
+    }
+    return { year, month, day };
+  }
+
+  /**
+   * Trích khóa ngày YYYY-MM-DD an toàn từ:
+   * - chuỗi date-only 'YYYY-MM-DD'
+   * - chuỗi hạn nộp cũ kiểu 'YYYY-MM-DDT23:59:00.000Z' hoặc 'YYYY-MM-DDT00:00:00.000Z' (giữ nguyên ngày lịch, không lệch +1 ngày tại Việt Nam)
+   * - dấu thời gian sự kiện thực tế (createdAt/updatedAt) hoặc đối tượng Date (quy đổi theo lịch địa phương).
+   */
+  function extractDateKey(raw) {
+    if (!raw) return '';
+    if (raw instanceof Date) return getLocalDateKey(raw);
+    const str = String(raw).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+      return parseDateKey(str) ? str : '';
+    }
+    const legacyDueMatch = /^(\d{4}-\d{2}-\d{2})T(?:23:59(?::\d{2}(?:\.\d+)?)?|00:00(?::00(?:\.000)?)?)(?:Z|[+-]\d{2}:\d{2})$/.exec(str);
+    if (legacyDueMatch && parseDateKey(legacyDueMatch[1])) {
+      return legacyDueMatch[1];
+    }
+    const d = new Date(str);
+    if (Number.isNaN(d.getTime())) return '';
+    return getLocalDateKey(d);
+  }
+
+  /** Cộng/trừ số ngày lịch địa phương và trả về YYYY-MM-DD */
+  function addLocalDays(base = new Date(), deltaDays = 0) {
+    const baseKey = extractDateKey(base) || getLocalDateKey(new Date());
+    const parts = parseDateKey(baseKey);
+    if (!parts) return getLocalDateKey(new Date());
+    const target = new Date(parts.year, parts.month - 1, parts.day + Number(deltaDays || 0));
+    return getLocalDateKey(target);
+  }
+
+  /** Tính hiệu số ngày lịch chính xác (không bị lệch bởi DST hay múi giờ) */
+  function diffCalendarDays(fromKey, toKey) {
+    const a = parseDateKey(extractDateKey(fromKey));
+    const b = parseDateKey(extractDateKey(toKey));
+    if (!a || !b) return null;
+    const utcA = Date.UTC(a.year, a.month - 1, a.day);
+    const utcB = Date.UTC(b.year, b.month - 1, b.day);
+    return Math.round((utcB - utcA) / 86400000);
+  }
+
+  /** So sánh hai hạn nộp dạng ngày lịch: trả về -1 | 0 | 1 (hoặc null nếu không hợp lệ) */
+  function compareDateKeys(a, b) {
+    const ka = extractDateKey(a);
+    const kb = extractDateKey(b);
+    if (!ka || !kb) return null;
+    if (ka < kb) return -1;
+    if (ka > kb) return 1;
+    return 0;
+  }
+
+  /**
+   * Kiểm tra đã quá hạn nộp hay chưa theo ngày lịch địa phương:
+   * Trong suốt ngày hạn nộp (tới 23:59:59 giờ địa phương) vẫn tính là Đúng hạn;
+   * Sang ngày lịch kế tiếp (todayKey > dueKey) mới tính là Trễ hạn.
+   */
+  function isDueDatePassed(dueDateStr, now = new Date()) {
+    const dueKey = extractDateKey(dueDateStr);
+    if (!dueKey) return false;
+    const todayKey = getLocalDateKey(now);
+    return Boolean(todayKey && todayKey > dueKey);
+  }
+
+  function formatDate(isoOrDateOnly) {
+    if (!isoOrDateOnly) return '—';
+    const str = String(isoOrDateOnly).trim();
+    const isDateOnlyOrLegacyDue =
+      /^\d{4}-\d{2}-\d{2}$/.test(str) ||
+      /^(\d{4}-\d{2}-\d{2})T(?:23:59(?::\d{2}(?:\.\d+)?)?|00:00(?::00(?:\.000)?)?)(?:Z|[+-]\d{2}:\d{2})$/.test(str);
+
+    if (isDateOnlyOrLegacyDue) {
+      const parts = parseDateKey(extractDateKey(str));
+      if (parts) {
+        return `${String(parts.day).padStart(2, '0')}/${String(parts.month).padStart(2, '0')}/${parts.year}`;
+      }
+    }
+
+    const d = new Date(isoOrDateOnly);
+    if (Number.isNaN(d.getTime())) return str;
     return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  function legacyCopyText(val) {
+    const previousFocus = document.activeElement;
+    const ta = document.createElement('textarea');
+    ta.value = val;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+    document.body.appendChild(ta);
+    ta.focus({ preventScroll: true });
+    ta.select();
+    try {
+      ta.setSelectionRange(0, val.length);
+    } catch (_) {}
+    let ok = false;
+    try {
+      ok = Boolean(document.execCommand && document.execCommand('copy'));
+    } catch (_) {
+      ok = false;
+    } finally {
+      ta.remove();
+      if (previousFocus && typeof previousFocus.focus === 'function' && previousFocus.isConnected) {
+        try {
+          previousFocus.focus({ preventScroll: true });
+        } catch (_) {}
+      }
+    }
+    return ok;
+  }
+
+  /**
+   * Tiện ích sao chép Clipboard dùng chung toàn hệ thống (Async Clipboard API + fallback execCommand).
+   * Chỉ thông báo thành công khi thao tác sao chép thực sự thành công; báo lỗi rõ nếu trình duyệt từ chối.
+   */
+  async function copyToClipboard(text, options = {}) {
+    const val = String(text ?? '');
+    const opts = typeof options === 'string' ? { successMessage: options } : (options || {});
+    if (!val) {
+      const msg = opts.errorMessage || 'Không có nội dung để sao chép.';
+      if (!opts.silent) toast(msg, 'error');
+      return { ok: false, method: 'none', error: new Error('Empty clipboard text') };
+    }
+
+    let lastErr = null;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(val);
+        if (!opts.silent) toast(opts.successMessage || 'Đã sao chép vào bộ nhớ tạm!', 'success');
+        return { ok: true, method: 'clipboard-api', error: null };
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+
+    const fallbackOk = legacyCopyText(val);
+    if (fallbackOk) {
+      if (!opts.silent) toast(opts.successMessage || 'Đã sao chép vào bộ nhớ tạm!', 'success');
+      return { ok: true, method: 'execCommand', error: null };
+    }
+
+    const failMsg =
+      opts.errorMessage ||
+      'Không thể sao chép tự động (trình duyệt không hỗ trợ hoặc đã chặn quyền Clipboard). Hãy bôi đen nội dung và nhấn Ctrl+C.';
+    if (!opts.silent) toast(failMsg, 'error');
+    return { ok: false, method: 'failed', error: lastErr || new Error('Clipboard copy failed') };
   }
 
   function countWords(text) {
@@ -153,6 +374,208 @@
       .split(/\s+/)
       .filter((w) => w.length > 0).length;
   }
+
+  /* 2B. CHUẨN HÓA BẢN GHI BÀI NỘP NGHỊ LUẬN (DÙNG CHUNG CHO HỌC SINH & GIÁO VIÊN) */
+  const COMPLETED_ESSAY_STATUSES = Object.freeze(['submitted', 'late', 'graded']);
+
+  function parseTimestampMs(raw) {
+    if (!raw) return 0;
+    const ms = Date.parse(String(raw));
+    return Number.isFinite(ms) ? ms : 0;
+  }
+
+  function isCompletedEssayStatus(status) {
+    return COMPLETED_ESSAY_STATUSES.includes(String(status || ''));
+  }
+
+  function isNonDraftSubmission(sub) {
+    return Boolean(sub && sub.status !== 'draft' && sub.status !== 'archived');
+  }
+
+  /**
+   * So sánh 2 bản ghi bài nộp theo thứ tự mới nhất trước (tất định 100%):
+   * 1) Dấu thời gian mới nhất trong (updatedAt, submittedAt, createdAt)
+   * 2) Lần lượt so sánh updatedAt -> submittedAt -> createdAt
+   * 3) Tie-breaker tất định khi mốc thời gian trùng nhau: id số lớn hơn, sau đó chuỗi id.
+   */
+  function compareSubmissionsDesc(a, b) {
+    if (a === b) return 0;
+    if (!a) return 1;
+    if (!b) return -1;
+
+    const aUpd = parseTimestampMs(a.updatedAt);
+    const aSub = parseTimestampMs(a.submittedAt);
+    const aCrt = parseTimestampMs(a.createdAt);
+    const aPrimary = Math.max(aUpd, aSub, aCrt);
+
+    const bUpd = parseTimestampMs(b.updatedAt);
+    const bSub = parseTimestampMs(b.submittedAt);
+    const bCrt = parseTimestampMs(b.createdAt);
+    const bPrimary = Math.max(bUpd, bSub, bCrt);
+
+    if (bPrimary !== aPrimary) return bPrimary - aPrimary;
+    if (bUpd !== aUpd) return bUpd - aUpd;
+    if (bSub !== aSub) return bSub - aSub;
+    if (bCrt !== aCrt) return bCrt - aCrt;
+
+    const aIdNum = Number(a.id);
+    const bIdNum = Number(b.id);
+    if (Number.isFinite(aIdNum) && Number.isFinite(bIdNum) && bIdNum !== aIdNum) {
+      return bIdNum - aIdNum;
+    }
+    return String(b.id ?? '').localeCompare(String(a.id ?? ''));
+  }
+
+  function pairKey(taskId, studentId) {
+    return `${Number(taskId)}:${Number(studentId)}`;
+  }
+
+  /**
+   * Nhóm bài nộp theo từng cặp (taskId, studentId), chọn đúng 1 bản ghi mới nhất
+   * và vẫn bảo toàn toàn bộ lịch sử các lần nộp trước trong attemptsByKey.
+   */
+  function normalizeSubmissions(submissions, options = {}) {
+    const includeDrafts = options.includeDrafts !== false;
+    const includeArchived = Boolean(options.includeArchived);
+    const list = Array.isArray(submissions) ? submissions : [];
+
+    const filtered = list.filter((s) => {
+      if (!s || s.taskId == null || s.studentId == null) return false;
+      if (!includeArchived && s.status === 'archived') return false;
+      if (!includeDrafts && s.status === 'draft') return false;
+      return true;
+    });
+
+    const attemptsByKey = new Map();
+    filtered.forEach((s) => {
+      const k = pairKey(s.taskId, s.studentId);
+      if (!attemptsByKey.has(k)) attemptsByKey.set(k, []);
+      attemptsByKey.get(k).push(s);
+    });
+
+    const latestByKey = new Map();
+    attemptsByKey.forEach((arr, k) => {
+      arr.sort(compareSubmissionsDesc);
+      latestByKey.set(k, arr[0]);
+    });
+
+    const latestList = Array.from(latestByKey.values()).sort(compareSubmissionsDesc);
+
+    return {
+      latestByKey,
+      latestList,
+      attemptsByKey,
+      totalAttempts: filtered.length,
+      getLatest(taskId, studentId) {
+        return latestByKey.get(pairKey(taskId, studentId)) || null;
+      },
+      getAttempts(taskId, studentId) {
+        return attemptsByKey.get(pairKey(taskId, studentId)) || [];
+      },
+    };
+  }
+
+  /** Thống kê chuẩn cho 1 đề viết: phân biệt rõ học sinh duy nhất, tổng lượt nộp và bài đã chấm */
+  function summarizeTaskSubmissions(submissions, taskId, classStudentIds = null) {
+    const allowedSet = classStudentIds
+      ? new Set(Array.from(classStudentIds).map((id) => Number(id)))
+      : null;
+
+    const relevant = (Array.isArray(submissions) ? submissions : []).filter((s) => {
+      if (!s || Number(s.taskId) !== Number(taskId)) return false;
+      if (!isNonDraftSubmission(s)) return false;
+      if (allowedSet && !allowedSet.has(Number(s.studentId))) return false;
+      return true;
+    });
+
+    const norm = normalizeSubmissions(relevant, { includeDrafts: false, includeArchived: false });
+    const latestByStudent = new Map();
+    const attemptsByStudent = new Map();
+
+    norm.attemptsByKey.forEach((arr) => {
+      const sid = Number(arr[0].studentId);
+      latestByStudent.set(sid, arr[0]);
+      attemptsByStudent.set(sid, arr);
+    });
+
+    const uniqueStudentsSubmitted = latestByStudent.size;
+    const totalSubmissionAttempts = norm.totalAttempts;
+    const uniqueStudentsGraded = Array.from(latestByStudent.values()).filter(
+      (s) => s.status === 'graded' || typeof s.score === 'number'
+    ).length;
+    const gradedAttempts = relevant.filter((s) => s.status === 'graded' || typeof s.score === 'number').length;
+
+    return {
+      uniqueStudentsSubmitted,
+      totalSubmissionAttempts,
+      uniqueStudentsGraded,
+      gradedAttempts,
+      latestByStudent,
+      attemptsByStudent,
+      latestList: norm.latestList,
+    };
+  }
+
+  // Tách trạng thái xử lý bài khỏi thời điểm nộp và phạm vi lớp.
+  function inGradingScope(task, student) {
+    return student?.role === 'student' && student.status === 'active' && task && ['open', 'closed'].includes(task.status)
+      && (task.class === 'Luyện chung' || Boolean(student.class && student.class === task.class));
+  }
+
+  function needsGrading(s) {
+    return ['submitted', 'late'].includes(s.status) && !Number.isFinite(s.score);
+  }
+
+  function wasLate(s, task) {
+    if (typeof s.wasLate === 'boolean') return s.wasLate;
+    return s.status === 'late' || !!(s.submittedAt && task?.dueDate && isDueDatePassed(task.dueDate, new Date(s.submittedAt)));
+  }
+
+  function submissionBadges(s, task) {
+    const status = s.status === 'late' ? (needsGrading(s) ? 'submitted' : 'graded') : s.status;
+    return statusBadge(status) + (wasLate(s, task) ? ' ' + statusBadge('late') : '');
+  }
+
+  function readEssayDraft(studentId, taskId) {
+    try {
+      const value = JSON.parse(localStorage.getItem(`vanflow_essay_autosave_v1_${studentId}_${taskId}`));
+      return typeof value?.content === 'string' ? value : null;
+    } catch (_) { return null; }
+  }
+
+  // Số câu riêng và đề đang mở được tính cùng cách ở kho tác phẩm và phòng đọc.
+  function studyAvailability(questions, tasks, viewer) {
+    const counts = new Map();
+    for (const q of questions) {
+      if (q.status !== 'active') continue;
+      const id = Number(q.workId);
+      counts.set(id, (counts.get(id) || 0) + 1);
+    }
+    const open = tasks.filter(t => t.status === 'open'
+      && (viewer?.role !== 'student' || window.VF.isAssignedTask(t, viewer)));
+    return workId => {
+      const count = counts.get(Number(workId)) || 0;
+      const group = open.filter(t => Number(t.workId) === Number(workId));
+      const shared = group.some(t => t.class === 'Luyện chung');
+      const task = shared ? 'Luyện chung' : group.length ? 'Đề lớp ' + group[0].class : 'Chưa có đề mở';
+      const quiz = count ? 'Quiz riêng · ' + count + ' câu' : 'Chưa có quiz riêng';
+      return { count, ready: count > 0 && group.length > 0, task, quiz };
+    };
+  }
+
+  const submissionsUtil = {
+    inGradingScope, needsGrading, wasLate, badges: submissionBadges,
+    COMPLETED_ESSAY_STATUSES,
+    parseTimestampMs,
+    isCompletedEssayStatus,
+    isNonDraftSubmission,
+    compareDesc: compareSubmissionsDesc,
+    normalize: normalizeSubmissions,
+    summarizeTask: summarizeTaskSubmissions,
+    getLatestForPair(list, taskId, studentId, options = {}) {
+      return normalizeSubmissions(list, options).getLatest(taskId, studentId);
+    },
+  };
 
   /* 3. BẢN ĐỒ 10+ TRẠNG THÁI NGHIỆP VỤ BẮT BUỘC */
   const STATUS_CONFIG = {
@@ -275,7 +698,7 @@
 
   // Cho phép nhấn phím Esc để thoát nhanh Chế độ Tập trung đọc hoặc ngăn kéo di động
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || document.querySelector('dialog[open], .vf-chat-panel.is-open')) return;
     if (document.body.classList.contains('is-reading-zen')) {
       toggleZenMode(false);
     }
@@ -285,17 +708,7 @@
       const menuBtn = document.getElementById('vfGuestMenuBtn');
       if (menuBtn) menuBtn.focus();
     }
-    const sidebar = document.getElementById('appSidebar');
-    if (sidebar && sidebar.classList.contains('is-open')) {
-      sidebar.classList.remove('is-open');
-      const mobileBtn = document.getElementById('vfMobileMenuBtn');
-      if (mobileBtn) {
-        mobileBtn.setAttribute('aria-expanded', 'false');
-        mobileBtn.focus();
-      }
-      const sbBackdrop = document.getElementById('vfSidebarBackdrop');
-      if (sbBackdrop) sbBackdrop.remove();
-    }
+    closeSidebar();
   });
 
   // Ẩn nhẹ nút nổi góc dưới khi đang nhập liệu trên màn hình nhỏ để không che phím gửi
@@ -437,7 +850,7 @@
               return `
           <article class="gallery-card">
             <div class="gallery-card__media">
-              <img src="${asset(g.image)}" alt="${escapeHtml(g.title)}" loading="lazy">
+              <img src="${asset(g.image)}" alt="${escapeHtml(g.title)}" loading="lazy" decoding="async">
             </div>
             <div class="gallery-card__body">
               <span class="gallery-card__cat text-sm">${escapeHtml(g.category || 'Minh họa')}</span>
@@ -540,6 +953,7 @@
             <label class="form-label" for="vfDemoState">Giả lập trạng thái dữ liệu</label>
             <select id="vfDemoState" class="form-control" title="Kiểm thử trạng thái Bình thường / Rỗng / Lỗi">
               <option value="normal">Bình thường</option>
+              <option value="slow">Giả lập: Mạng chậm</option>
               <option value="empty">Giả lập: Rỗng</option>
               <option value="error">Giả lập: Lỗi</option>
             </select>
@@ -565,6 +979,10 @@
             <span>Nguồn dữ liệu hiện tại:</span>
             <code id="vfDemoSourceCode"></code>
           </div>
+
+          <p class="vf-demo-disclaimer" style="margin-bottom:0;">
+            <strong>Lưu ý về bảo mật &amp; dữ liệu:</strong> Tài khoản, phân quyền vai trò và bài làm trong bản web tĩnh này được mô phỏng cục bộ trên trình duyệt (<code>localStorage</code>) phục vụ học tập và trình diễn, không thay thế hệ thống xác thực máy chủ thực tế.
+          </p>
         </div>
       `;
 
@@ -691,12 +1109,7 @@
       btn.addEventListener('click', () => {
         // Đóng ngăn kéo menu di động trước khi mở hộp thoại Công cụ demo
         closeGuestDrawer();
-        const sidebar = document.getElementById('appSidebar');
-        if (sidebar && sidebar.classList.contains('is-open')) {
-          sidebar.classList.remove('is-open');
-          const sbBackdrop = document.getElementById('vfSidebarBackdrop');
-          if (sbBackdrop) sbBackdrop.remove();
-        }
+        closeSidebar();
         openDemoPanel();
       });
     });
@@ -708,16 +1121,54 @@
     });
   }
 
+  // Tách lớp phủ ra khỏi thao tác đóng. Mở lại nhanh không gỡ nhầm lớp mới.
+  function fadeBackdrop(id) {
+    const layer = document.getElementById(id);
+    if (!layer) return;
+    layer.removeAttribute('id');
+    layer.classList.add('is-leaving');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) layer.remove();
+    else window.setTimeout(() => layer.remove(), 170);
+  }
+
+  function closeSidebar() {
+    const sidebar = document.getElementById('appSidebar');
+    if (!sidebar?.classList.contains('is-open')) return;
+    const trigger = document.getElementById('vfMobileMenuBtn');
+    sidebar.classList.remove('is-open');
+    trigger?.setAttribute('aria-expanded', 'false');
+    if (trigger?.offsetWidth) trigger.focus({ preventScroll: true });
+    fadeBackdrop('vfSidebarBackdrop');
+  }
+
+  const narrowScreen = window.matchMedia('(max-width: 960px)');
+  narrowScreen.addEventListener('change', () => {
+    if (!narrowScreen.matches) { closeSidebar(); closeGuestDrawer(); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || !narrowScreen.matches) return;
+    const drawer = document.querySelector('.guest-drawer.is-open, .sidebar.is-open');
+    if (!drawer) return;
+    const buttons = [...drawer.querySelectorAll('button:not(:disabled), a[href]')].filter(el => el.offsetWidth);
+    const first = buttons[0], last = buttons[buttons.length - 1];
+    if (first && (e.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  });
+
   function closeGuestDrawer() {
     const drawer = document.getElementById('vfGuestDrawer');
     const menuBtn = document.getElementById('vfGuestMenuBtn');
     const backdrop = document.getElementById('vfGuestBackdrop');
-    if (drawer) {
+    if (drawer?.classList.contains('is-open')) {
+      if (menuBtn?.offsetWidth) menuBtn.focus({ preventScroll: true });
       drawer.classList.remove('is-open');
       drawer.setAttribute('aria-hidden', 'true');
     }
     if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
-    if (backdrop) backdrop.remove();
+    if (backdrop) fadeBackdrop('vfGuestBackdrop');
   }
 
   function openGuestDrawer() {
@@ -742,10 +1193,15 @@
 
   function buildFooterInnerHtml() {
     return `
-      <span>
-        <strong>VănFlow</strong> — Ngữ văn THPT (CSE122) · Tác giả: <strong>Đỗ Hoành Quang Huy (2551271157)</strong> ·
-        <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-      </span>
+      <div class="footer-project">
+        <strong>VănFlow · CSE122</strong>
+        <a href="${REPO_URL}" target="_blank" rel="noopener noreferrer">Mã nguồn GitHub<span aria-hidden="true"> ↗</span></a>
+      </div>
+      <ul class="footer-team" aria-label="Nhóm thực hiện">
+        <li><strong>Đỗ Hoành Quang Huy</strong> <span>MSSV 2551271157</span></li>
+        <li><strong>Trương Quốc Nhật</strong> <span>MSSV 2551271194</span></li>
+        <li><strong>Nguyễn Tường Thành Nam</strong> <span>MSSV 2551271187</span></li>
+      </ul>
     `;
   }
 
@@ -788,8 +1244,9 @@
     `;
 
     if (headerHost) {
+      const needsSkipLink = !document.querySelector('body > .skip-link');
       headerHost.innerHTML = `
-        <a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>
+        ${needsSkipLink ? '<a href="#mainContent" class="skip-link">Chuyển thẳng tới nội dung chính</a>' : ''}
         <header class="guest-header">
           <div class="guest-header__inner">
             <a class="brand-logo" href="${url('index.html')}">
@@ -875,6 +1332,12 @@
     if (footerHost) {
       footerHost.innerHTML = `<footer class="app-footer">${buildFooterInnerHtml()}</footer>`;
     }
+
+    const mainEl = document.getElementById('mainContent');
+    if (mainEl && !mainEl.hasAttribute('tabindex')) {
+      mainEl.setAttribute('tabindex', '-1');
+    }
+    syncExamLabels(document);
   }
 
   /** Đồng bộ trạng thái nút lọc Khối lớp / Chuyên đề trên dải phân luồng mà không cần tải lại trang */
@@ -925,6 +1388,7 @@
     if (sidebarHost) {
       const initial = String(user.name || 'U').trim().charAt(0).toUpperCase();
       sidebarHost.innerHTML = `
+        <button type="button" class="btn btn--sm vf-close-side" aria-label="Đóng trình đơn">Đóng ×</button>
         <a class="brand-logo" href="${url('index.html')}">
           ${renderBrandMarkHtml()}
           <span>VănFlow<span class="brand-logo__sub">Ôn thi Ngữ văn THPT</span></span>
@@ -958,6 +1422,22 @@
     }
 
     if (topbarHost) {
+      const shortTitle = {
+        'student-dashboard': 'Tiến độ học tập',
+        'student-work-view': 'Đọc tác phẩm',
+        'student-quiz': 'Ôn tập',
+        'student-outline': 'Lập dàn ý',
+        'student-writing': 'Luyện viết',
+        'teacher-dashboard': 'Tổng quan lớp',
+        'teacher-work-manage': 'Kho tác phẩm',
+        'teacher-outline-build': 'Khung dàn ý',
+        'teacher-assignment': 'Giao đề',
+        'teacher-grading': 'Chấm bài',
+        'admin-dashboard': 'Quản trị',
+        'admin-user-management': 'Tài khoản',
+        'admin-config': 'Cấu hình',
+        profile: 'Hồ sơ',
+      }[pageKey] || title;
       const demoState = window.VanFlowAPI ? window.VanFlowAPI.getDemoState() : 'normal';
       const hasDemoAlert = demoState !== 'normal';
       topbarHost.innerHTML = `
@@ -966,7 +1446,7 @@
             ${icon('menu')} <span>Menu</span>${hasDemoAlert ? '<span class="vf-demo-dot" aria-hidden="true"></span>' : ''}
           </button>
           <div class="topbar__heading">
-            <h1 class="topbar__title">${escapeHtml(title)}</h1>
+            <h1 class="topbar__title"><span class="topbar__full">${escapeHtml(title)}</span><span class="topbar__short">${escapeHtml(shortTitle)}</span></h1>
             ${subtitle ? `<p class="topbar__subtitle">${escapeHtml(subtitle)}</p>` : ''}
           </div>
         </div>
@@ -981,47 +1461,335 @@
       footerHost.innerHTML = buildFooterInnerHtml();
     }
 
+    // Bảo đảm liên kết "Chuyển thẳng tới nội dung chính" nhận focus ổn định và hiển thị Breadcrumb định hướng
+    const mainEl = document.getElementById('mainContent');
+    if (mainEl) {
+      if (!mainEl.hasAttribute('tabindex')) mainEl.setAttribute('tabindex', '-1');
+      if (!mainEl.querySelector('.vf-breadcrumb')) {
+        const roleHomeFile = window.VanFlowAuth.ROLE_HOME[user.role] || 'index.html';
+        const roleLabel = `Không gian ${window.VanFlowAuth.ROLE_LABELS[user.role] || user.role}`;
+        const activeNav = navItems.find((i) => i.key === pageKey);
+        const currentLabel = activeNav ? activeNav.label : title;
+        const isRoleHome = roleHomeFile.startsWith(pageKey);
+        const bc = document.createElement('nav');
+        bc.className = 'vf-breadcrumb zen-hide';
+        bc.setAttribute('aria-label', 'Đường dẫn trang');
+        bc.innerHTML = `
+          <a href="${url('index.html')}">Trang chủ</a>
+          <span class="vf-breadcrumb__sep" aria-hidden="true">›</span>
+          ${
+            isRoleHome
+              ? `<span class="vf-breadcrumb__current" aria-current="page">${escapeHtml(roleLabel)}</span>`
+              : `<a href="${url(roleHomeFile)}">${escapeHtml(roleLabel)}</a>
+                 <span class="vf-breadcrumb__sep" aria-hidden="true">›</span>
+                 <span class="vf-breadcrumb__current" aria-current="page">${escapeHtml(currentLabel)}</span>`
+          }
+        `;
+        mainEl.prepend(bc);
+      }
+    }
+
     bindUtilityEvents();
 
     const logoutBtn = document.getElementById('vfLogoutBtn');
     if (logoutBtn) logoutBtn.addEventListener('click', window.VanFlowAuth.logout);
+    syncExamLabels(document);
 
     const mobileBtn = document.getElementById('vfMobileMenuBtn');
     if (mobileBtn && sidebarHost) {
+      mobileBtn.setAttribute('aria-controls', 'appSidebar');
+      const dismiss = sidebarHost.querySelector('.vf-close-side');
+      dismiss.addEventListener('click', closeSidebar);
       mobileBtn.addEventListener('click', () => {
-        const opened = sidebarHost.classList.toggle('is-open');
-        mobileBtn.setAttribute('aria-expanded', String(opened));
-        let backdrop = document.getElementById('vfSidebarBackdrop');
-        if (opened) {
-          if (!backdrop) {
-            backdrop = document.createElement('div');
-            backdrop.id = 'vfSidebarBackdrop';
-            backdrop.className = 'sidebar-backdrop';
-            backdrop.addEventListener('click', () => {
-              sidebarHost.classList.remove('is-open');
-              mobileBtn.setAttribute('aria-expanded', 'false');
-              backdrop.remove();
-            });
-            document.body.appendChild(backdrop);
-          }
-        } else if (backdrop) {
-          backdrop.remove();
-        }
+        if (sidebarHost.classList.contains('is-open')) return closeSidebar();
+        sidebarHost.classList.add('is-open');
+        mobileBtn.setAttribute('aria-expanded', 'true');
+        const backdrop = document.createElement('div');
+        backdrop.id = 'vfSidebarBackdrop';
+        backdrop.className = 'sidebar-backdrop';
+        backdrop.addEventListener('click', closeSidebar);
+        document.body.appendChild(backdrop);
+        dismiss.focus({ preventScroll: true });
       });
     }
 
     return user;
   }
 
-  /* 7. TRẠNG THÁI TẢI / RỖNG / LỖI, TOAST, BIỂU ĐỒ & FORM VALIDATION */
-  function renderLoading(container, message = 'Đang tải học liệu Ngữ văn...') {
+  /* 7. TRẠNG THÁI TẢI (SKELETON) / RỖNG / LỖI, HỘP THOẠI XÁC NHẬN, TOAST, BIỂU ĐỒ & VALIDATION */
+  function renderLoading(container, message = 'Đang tải học liệu Ngữ văn...', variant = 'panel') {
     if (!container) return;
+    if (variant === 'cards') {
+      const skelCard = `
+        <div class="vf-skeleton-card" aria-hidden="true">
+          <div class="vf-skeleton-box vf-skeleton-box--media"></div>
+          <div class="vf-skeleton-box vf-skeleton-box--short"></div>
+          <div class="vf-skeleton-box vf-skeleton-box--title"></div>
+          <div class="vf-skeleton-box vf-skeleton-box--line"></div>
+          <div class="vf-skeleton-box vf-skeleton-box--short"></div>
+        </div>
+      `;
+      container.innerHTML = `
+        <div role="status" aria-live="polite">
+          <div class="vf-skeleton-wrap vf-skeleton-wrap--cards">${skelCard}${skelCard}${skelCard}</div>
+          <p class="vf-skeleton-label">${escapeHtml(message)}</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (variant === 'panel' || variant === 'table') {
+      container.innerHTML = `
+        <div class="card" role="status" aria-live="polite" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="vf-skeleton-box vf-skeleton-box--title" aria-hidden="true"></div>
+          <div class="vf-skeleton-box vf-skeleton-box--line" aria-hidden="true"></div>
+          <div class="vf-skeleton-box vf-skeleton-box--line" aria-hidden="true"></div>
+          <div class="vf-skeleton-box vf-skeleton-box--short" aria-hidden="true"></div>
+          <p class="vf-skeleton-label" style="text-align:left;">${escapeHtml(message)}</p>
+        </div>
+      `;
+      return;
+    }
+
     container.innerHTML = `
       <div class="state-box" role="status" aria-live="polite">
         <div class="spinner" aria-hidden="true"></div>
         <p class="text-muted" style="margin:0;">${escapeHtml(message)}</p>
       </div>
     `;
+  }
+
+  /**
+   * Hộp thoại xác nhận dùng thẻ <dialog> chuẩn HTML5 cho các thao tác nhạy cảm (Lưu trữ, Xóa, Đặt lại).
+   * Đặt focus mặc định vào nút Hủy để tránh bấm nhầm phím Enter.
+   */
+  function confirmDialog({
+    title = 'Xác nhận thao tác',
+    message = 'Bạn có chắc chắn muốn tiếp tục thực hiện thao tác này?',
+    confirmLabel = 'Xác nhận',
+    cancelLabel = 'Hủy',
+    danger = true,
+  } = {}) {
+    return new Promise((resolve) => {
+      let dlg = document.getElementById('vfConfirmDialog');
+      if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.id = 'vfConfirmDialog';
+        dlg.className = 'vf-modal vf-confirm-dialog';
+        dlg.setAttribute('aria-labelledby', 'vfConfirmTitle');
+        dlg.setAttribute('aria-describedby', 'vfConfirmMsg');
+        dlg.innerHTML = `
+          <h2 id="vfConfirmTitle" class="card__title" style="margin:0 0 8px;"></h2>
+          <p id="vfConfirmMsg" class="text-sm text-muted" style="margin:0; line-height:1.6;"></p>
+          <div class="vf-confirm-dialog__actions">
+            <button type="button" class="btn btn--sm" data-vf-confirm="cancel"></button>
+            <button type="button" class="btn btn--sm" data-vf-confirm="ok"></button>
+          </div>
+        `;
+        document.body.appendChild(dlg);
+      }
+
+      const titleEl = dlg.querySelector('#vfConfirmTitle');
+      const msgEl = dlg.querySelector('#vfConfirmMsg');
+      const cancelBtn = dlg.querySelector('[data-vf-confirm="cancel"]');
+      const okBtn = dlg.querySelector('[data-vf-confirm="ok"]');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      cancelBtn.textContent = cancelLabel;
+      okBtn.textContent = confirmLabel;
+      okBtn.className = `btn btn--sm ${danger ? 'btn--danger' : 'btn--primary'}`;
+
+      let settled = false;
+      const finish = (val) => {
+        if (settled) return;
+        settled = true;
+        dlg.removeEventListener('close', onClose);
+        dlg.removeEventListener('click', onBackdrop);
+        cancelBtn.removeEventListener('click', onCancel);
+        okBtn.removeEventListener('click', onOk);
+        dlg.returnValue = '';
+        resolve(val);
+      };
+
+      const onCancel = () => {
+        if (dlg.open) dlg.close('cancel');
+        else finish(false);
+      };
+      const onOk = () => {
+        if (dlg.open) dlg.close('ok');
+        else finish(true);
+      };
+      const onClose = () => finish(dlg.returnValue === 'ok');
+      const onBackdrop = (e) => {
+        if (e.target === dlg) onCancel();
+      };
+
+      dlg.addEventListener('close', onClose);
+      dlg.addEventListener('click', onBackdrop);
+      cancelBtn.addEventListener('click', onCancel);
+      okBtn.addEventListener('click', onOk);
+
+      if (typeof dlg.showModal === 'function') {
+        dlg.returnValue = '';
+        dlg.showModal();
+        cancelBtn.focus();
+      } else {
+        finish(window.confirm(`${title}\n\n${message}`));
+      }
+    });
+  }
+
+  /**
+   * Bảo vệ chống gửi trùng lặp, hiển thị trạng thái đang xử lý trên nút bấm và báo lỗi rõ ràng
+   * mà không xóa mất giá trị người dùng đã nhập khi thao tác thất bại.
+   */
+  async function withSubmitGuard(triggerEl, taskFn, options = {}) {
+    const opts = options || {};
+    const btn = triggerEl && triggerEl.nodeType === 1 ? triggerEl : null;
+    if (btn && btn.dataset.vfBusy === '1') {
+      return { ok: false, skipped: true };
+    }
+    const prevHtml = btn ? btn.innerHTML : '';
+    const prevDisabled = btn ? btn.disabled : false;
+    const errHost = opts.errorContainer || null;
+    if (errHost) errHost.innerHTML = '';
+
+    if (btn) {
+      btn.dataset.vfBusy = '1';
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      if (opts.loadingText) {
+        btn.innerHTML = `<span class="vf-btn-spinner" aria-hidden="true"></span><span>${escapeHtml(opts.loadingText)}</span>`;
+      }
+    }
+
+    try {
+      const value = await taskFn();
+      return { ok: true, value };
+    } catch (err) {
+      const msg = (err && err.message) || opts.fallbackMessage || 'Không thể hoàn tất thao tác. Vui lòng thử lại.';
+      if (errHost) {
+        errHost.innerHTML = `<div class="vf-inline-alert vf-inline-alert--error" role="alert"><strong>Thao tác chưa thành công:</strong> ${escapeHtml(msg)}</div>`;
+      }
+      toast(msg, 'error');
+      return { ok: false, error: err, message: msg };
+    } finally {
+      if (btn && btn.isConnected) {
+        delete btn.dataset.vfBusy;
+        btn.disabled = prevDisabled;
+        btn.removeAttribute('aria-busy');
+        if (opts.loadingText) btn.innerHTML = prevHtml;
+      }
+    }
+  }
+
+  /**
+   * Chuẩn hóa điều hướng bàn phím cho mọi nhóm tab (WAI-ARIA Tabs Pattern):
+   * - Roving tabindex (chỉ tab đang chọn nhận tabindex="0", các tab khác "-1").
+   * - Phím ArrowLeft / ArrowRight / Home / End di chuyển và kích hoạt tab, tự cuộn vào vùng nhìn.
+   */
+  function syncTablistState(tablistEl) {
+    if (!tablistEl) return;
+    const tabs = Array.from(tablistEl.querySelectorAll('[role="tab"]'));
+    if (!tabs.length) return;
+    const activeTab = tabs.find((t) => t.getAttribute('aria-selected') === 'true') || tabs[0];
+    // Giữ tab chọn trong tầm nhìn, không dịch chuyển cả tài liệu.
+    if (tablistEl.scrollWidth > tablistEl.clientWidth) {
+      const box = tablistEl.getBoundingClientRect();
+      const tab = activeTab.getBoundingClientRect();
+      if (tab.left < box.left || tab.right > box.right) {
+        tablistEl.scrollLeft += tab.left - box.left - (box.width - tab.width) / 2;
+      }
+    }
+    const controlledIds = new Set();
+
+    tabs.forEach((t) => {
+      const isSelected = t === activeTab;
+      t.setAttribute('tabindex', isSelected ? '0' : '-1');
+      if (!t.hasAttribute('aria-selected')) t.setAttribute('aria-selected', String(isSelected));
+      const ctrl = t.getAttribute('aria-controls');
+      if (ctrl) controlledIds.add(ctrl);
+    });
+
+    // Nếu toàn bộ các tab dùng chung một vùng tabpanel dựng động, đồng bộ aria-labelledby theo tab đang chọn
+    if (controlledIds.size === 1 && activeTab && activeTab.id) {
+      const onlyPanelId = Array.from(controlledIds)[0];
+      const panelEl = document.getElementById(onlyPanelId);
+      if (panelEl && panelEl.getAttribute('role') === 'tabpanel') {
+        panelEl.setAttribute('aria-labelledby', activeTab.id);
+      }
+    }
+  }
+
+  function enhanceTablist(tablistEl) {
+    if (!tablistEl) return;
+    syncTablistState(tablistEl);
+    if (tablistEl.dataset.vfTabKeyBound === '1') return;
+    tablistEl.dataset.vfTabKeyBound = '1';
+
+    tablistEl.addEventListener('click', (e) => {
+      const clicked = e.target.closest('[role="tab"]');
+      if (!clicked || !tablistEl.contains(clicked)) return;
+      const clickedId = clicked.id;
+      window.requestAnimationFrame(() => {
+        const freshTab = clicked.isConnected ? clicked : clickedId ? document.getElementById(clickedId) : null;
+        const freshList = freshTab ? freshTab.closest('[role="tablist"]') : tablistEl;
+        if (freshList && freshList.isConnected) syncTablistState(freshList);
+        if (freshTab && typeof freshTab.scrollIntoView === 'function') {
+          if (!clicked.isConnected) freshTab.focus({ preventScroll: true });
+        }
+      });
+    });
+
+    tablistEl.addEventListener('keydown', (e) => {
+      const current = e.target.closest('[role="tab"]');
+      if (!current || !tablistEl.contains(current)) return;
+      const tabs = Array.from(tablistEl.querySelectorAll('[role="tab"]:not([disabled])'));
+      if (tabs.length < 2) return;
+      const idx = tabs.indexOf(current);
+      if (idx < 0) return;
+
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      else return;
+
+      e.preventDefault();
+      const targetTab = tabs[nextIdx];
+      const targetId = targetTab.id;
+      const listAriaLabel = tablistEl.getAttribute('aria-label') || '';
+      targetTab.focus();
+      targetTab.click();
+      // Nếu module dựng lại DOM khi đổi tab, tìm lại đúng nút tab vừa kích hoạt để giữ nguyên tiêu điểm bàn phím
+      window.requestAnimationFrame(() => {
+        let fresh = targetTab.isConnected ? targetTab : targetId ? document.getElementById(targetId) : null;
+        if (!fresh && listAriaLabel) {
+          const freshList = document.querySelector(`[role="tablist"][aria-label="${listAriaLabel.replace(/"/g, '\\"')}"]`);
+          if (freshList) {
+            const freshTabs = Array.from(freshList.querySelectorAll('[role="tab"]:not([disabled])'));
+            fresh = freshTabs[nextIdx] || freshTabs[0] || null;
+          }
+        }
+        if (fresh) {
+          const parentList = fresh.closest('[role="tablist"]');
+          if (parentList) {
+            enhanceTablist(parentList);
+            syncTablistState(parentList);
+          }
+          fresh.focus();
+          if (typeof fresh.scrollIntoView === 'function') {
+            fresh.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+        }
+      });
+    });
+  }
+
+  function enhanceAllTablists(root = document) {
+    root.querySelectorAll('[role="tablist"]').forEach((tl) => enhanceTablist(tl));
   }
 
   function renderEmpty(container, title, desc, actionLabel, onAction) {
@@ -1103,15 +1871,33 @@
 
   function clearFormErrors(formEl) {
     if (!formEl) return;
-    formEl.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+    formEl.querySelectorAll('.is-invalid').forEach((el) => {
+      el.classList.remove('is-invalid');
+      el.removeAttribute('aria-invalid');
+      const errId = el.dataset.vfErrorId;
+      if (errId) {
+        const cur = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errId);
+        if (cur.length) el.setAttribute('aria-describedby', cur.join(' '));
+        else el.removeAttribute('aria-describedby');
+        delete el.dataset.vfErrorId;
+      }
+    });
     formEl.querySelectorAll('.field-error').forEach((el) => el.remove());
   }
 
+  let fieldErrSeq = 0;
   function showFieldError(inputEl, message) {
     if (!inputEl) return;
     inputEl.classList.add('is-invalid');
+    inputEl.setAttribute('aria-invalid', 'true');
+    const errId = `vfErr-${inputEl.id || inputEl.name || 'field'}-${++fieldErrSeq}`;
+    inputEl.dataset.vfErrorId = errId;
+    const prevDesc = (inputEl.getAttribute('aria-describedby') || '').trim();
+    inputEl.setAttribute('aria-describedby', prevDesc ? `${prevDesc} ${errId}` : errId);
     const err = document.createElement('p');
+    err.id = errId;
     err.className = 'field-error';
+    err.setAttribute('role', 'alert');
     err.textContent = message;
     inputEl.insertAdjacentElement('afterend', err);
   }
@@ -1136,6 +1922,8 @@
         errMsg = `${rule.label} tối đa ${rule.maxLength} ký tự.`;
       } else if (val && rule.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
         errMsg = `${rule.label} chưa đúng định dạng email.`;
+      } else if (val && rule.integer && !Number.isInteger(Number(val))) {
+        errMsg = `${rule.label} phải là số nguyên.`;
       } else if (val && rule.min !== undefined && Number(val) < rule.min) {
         errMsg = `${rule.label} phải lớn hơn hoặc bằng ${rule.min}.`;
       } else if (val && rule.max !== undefined && Number(val) > rule.max) {
@@ -1231,11 +2019,26 @@
     }
 
     labelResponsiveTables(document);
+    enhanceAllTablists(document);
+
+    // Thông báo trạng thái ngoại tuyến / trực tuyến rõ ràng cho người dùng
+    if (!window._vfOfflineBound) {
+      window._vfOfflineBound = true;
+      window.addEventListener('offline', () => {
+        toast('Đang ngoại tuyến — đọc tác phẩm, lập dàn ý, viết bài và Quiz cục bộ vẫn hoạt động bình thường.', 'info');
+      });
+      window.addEventListener('online', () => {
+        toast('Đã kết nối lại Internet.', 'success');
+      });
+    }
     if ('MutationObserver' in window) {
       let tableTimer = 0;
       const tableMo = new MutationObserver(() => {
         if (tableTimer) window.clearTimeout(tableTimer);
-        tableTimer = window.setTimeout(() => labelResponsiveTables(document), 40);
+        tableTimer = window.setTimeout(() => {
+          labelResponsiveTables(document);
+          enhanceAllTablists(document);
+        }, 40);
       });
       tableMo.observe(document.body, { childList: true, subtree: true });
     }
@@ -1255,13 +2058,28 @@
   applyReadingPrefs();
 
   window.VF = {
+    VERSION: APP_VERSION,
+    EXAM_CONFIG,
+    syncExamLabels,
     url,
     asset,
     icon,
     renderBookCover,
     escapeHtml,
+    getLocalDateKey,
+    parseDateKey,
+    extractDateKey,
+    addLocalDays,
+    diffCalendarDays,
+    compareDateKeys,
+    isDueDatePassed,
     formatDate,
+    copyToClipboard,
     countWords,
+    studyAvailability, readEssayDraft,
+    submissions: submissionsUtil,
+    isAssignedTask: (task, student) => ['open', 'closed'].includes(task.status)
+      && (task.class === 'Luyện chung' || (!!student.class && task.class === student.class)),
     STATUS_CONFIG,
     statusLabel,
     statusBadge,
@@ -1286,6 +2104,10 @@
     syncCurriculumPills,
     initRoleLayout,
     renderLoading,
+    confirmDialog,
+    withSubmitGuard,
+    enhanceTablist,
+    enhanceAllTablists,
     renderEmpty,
     renderError,
     toast,

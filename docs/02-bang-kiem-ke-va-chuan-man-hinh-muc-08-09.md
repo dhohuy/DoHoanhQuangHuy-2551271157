@@ -83,7 +83,7 @@ Các tệp dùng chung cần xem xét đưa vào bảng kiểm kê chính thức
 | 11 | `teacher-outline-build.html` | Form cây nhiều cấp + list | Dựng khung gợi ý nhiều cấp, nhân bản khung | Đề bắt buộc, ≥ 1 luận điểm | Nháp · Đã công bố · Lưu trữ |
 | 12 | `teacher-assignment.html` | Table + form | Chọn lớp & khung dàn ý, chọn hạn nộp, thống kê đã nộp/chưa nộp | Hạn nộp > hiện tại, chọn ≥ 1 lớp | Đang mở · Đã đóng · Đã hủy |
 | 13 | `teacher-grading.html` | List bài nộp + panel chấm | Rubric tự cộng điểm, nhận xét theo đoạn, lọc "chờ chấm" | Điểm 0–10 (bước 0.25); bắt buộc nhận xét khi yêu cầu viết lại | Chờ chấm · Đã chấm · Yêu cầu viết lại |
-| 14 | `admin-dashboard.html` | Dashboard | Thống kê, biểu đồ CSS/SVG thuần, nhật ký hoạt động lọc theo ngày | Khoảng ngày hợp lệ | Tải · Rỗng · Lỗi |
+| 14 | `admin-dashboard.html` | Dashboard | Thống kê, biểu đồ CSS/SVG thuần, dữ liệu cập nhật gần đây lọc theo ngày | Khoảng ngày hợp lệ | Tải · Rỗng · Lỗi |
 | 15 | `admin-user-management.html` | Table + modal | Tìm/lọc theo vai trò-trạng thái, tạo/sửa, gán lớp, **duyệt / từ chối GV** (từ chối bắt buộc ghi lý do) | Email duy nhất, vai trò bắt buộc; không tự vô hiệu hóa chính mình | Hoạt động · Vô hiệu hóa · **Chờ duyệt · Bị từ chối** |
 | 16 | `admin-config.html` | List/table + form | Thêm/sửa **thể loại (`genres`) & chủ đề (`topics`)**, sắp xếp thứ tự; sửa **cấu hình (`settings`)**: năm học, danh sách lớp, số từ tối thiểu mặc định | Tên không trùng, không rỗng; số từ > 0 | Hiển thị · Ẩn |
 

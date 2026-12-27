@@ -22,6 +22,20 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  /** Loại bỏ trường mật khẩu trước khi trả danh sách người dùng về giao diện trình duyệt */
+  function stripSensitiveFields(resource, record) {
+    if (!record || typeof record !== 'object') return record;
+    if (resource === 'essaySubmissions' && typeof record.content === 'string' && window.VF?.countWords) {
+      return { ...record, wordCount: window.VF.countWords(record.content) };
+    }
+    if (resource === 'users') {
+      const clean = { ...record };
+      delete clean.password;
+      return clean;
+    }
+    return record;
+  }
+
   function isInsidePagesDir() {
     return window.location.pathname.replace(/\\/g, '/').includes('/pages/');
   }
@@ -30,13 +44,53 @@
   async function getLocalDB() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.works) && Array.isArray(parsed.galleryItems)) {
-          return parsed;
+      let parsed;
+      try { parsed = JSON.parse(raw); } catch (_) { parsed = null; }
+      if (parsed && Array.isArray(parsed.works) && Array.isArray(parsed.galleryItems)) {
+        // Gói mẫu cũ gắn nhầm đề Tây Tiến với khung của Vợ chồng A Phủ.
+        // Bỏ qua riêng liên kết sai này khi đọc, giữ nguyên khung do giáo viên đã đổi.
+        if (Array.isArray(parsed.writingTasks) && Array.isArray(parsed.outlines)) {
+          const task = parsed.writingTasks.find(t => t?.id === 4 && t.workId === 4 && t.outlineId === 1);
+          if (task && parsed.outlines.some(o => o?.id === 1 && o.workId === 1)) task.outlineId = null;
         }
+        const pack = window.VANFLOW_SGK_PACK;
+        // Cập nhật một lần cho kho cũ. Không đụng tới bản đồ giáo viên đã soạn.
+        if (!parsed.preview31Added && pack?.ADDED_NODES && Array.isArray(parsed.workNodes) && Array.isArray(parsed.quizQuestions)) {
+          const nodes = parsed.workNodes;
+          for (const id of [7, 8]) {
+            const extra = pack.ADDED_NODES.filter(n => n.workId === id);
+            if (!nodes.some(n => Number(n.workId) === id || extra.some(e => e.id === Number(n.id)))) {
+              nodes.push(...clone(extra));
+            }
+          }
+          for (const q of pack.ADDED_QUESTIONS) {
+            if (!parsed.quizQuestions.some(old => Number(old.id) === q.id || old.question === q.question)) {
+              parsed.quizQuestions.push(clone(q));
+            }
+          }
+          parsed.preview31Added = true;
+          // Khi bộ nhớ đầy, vẫn dùng dữ liệu đã đọc và không khởi tạo lại kho.
+          try { saveLocalDB(parsed); } catch (_) { /* Thử lại khi mở trang tiếp theo. */ }
+        }
+        // Bảo toàn cả câu hỏi đã sửa và câu giáo viên tự tạo trùng mã.
+        if (!parsed.practiceQuestionsAdded && pack?.PRACTICE_QUESTIONS && Array.isArray(parsed.quizQuestions)) {
+          const list = parsed.quizQuestions;
+          for (const question of pack.PRACTICE_QUESTIONS) {
+            if (list.some(q => q.question === question.question && Number(q.workId) === question.workId)) continue;
+            const copy = clone(question);
+            if (list.some(q => Number(q.id) === copy.id)) copy.id = Math.max(736, ...list.map(q => Number(q.id) || 0)) + 1;
+            list.push(copy);
+          }
+          parsed.practiceQuestionsAdded = true;
+          try { saveLocalDB(parsed); } catch (_) { /* Vẫn có thể ôn trong phiên này. */ }
+        }
+        return parsed;
+      }
+      // Nếu dữ liệu không đọc được, giữ một bản để có thể phục hồi trước khi tạo kho mẫu.
+      try {
+        localStorage.setItem(STORAGE_KEY + '_backup_' + Date.now(), raw);
       } catch (_) {
-        // Dữ liệu lỗi -> khởi tạo lại bản sạch
+        throw new Error('Không thể sao lưu kho cũ. Hãy giải phóng dung lượng rồi thử lại.');
       }
     }
 
@@ -72,6 +126,8 @@
       appendUnique('quizQuestions', pack.EXTRA_QUIZ_QUESTIONS);
       appendUnique('outlines', pack.EXTRA_OUTLINES);
       appendUnique('writingTasks', pack.EXTRA_WRITING_TASKS);
+      fresh.preview31Added = Boolean(pack.ADDED_NODES);
+      fresh.practiceQuestionsAdded = Boolean(pack.PRACTICE_QUESTIONS);
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
     return fresh;
@@ -147,6 +203,7 @@
 
     const demoState = getDemoState();
     if (!options.ignoreDemoState) {
+      if (demoState === 'slow' && options.delay !== 0) await sleep(1400);
       if (demoState === 'error') {
         throw new Error('Không thể kết nối nguồn dữ liệu (Chế độ giả lập Lỗi đang bật).');
       }
@@ -165,6 +222,12 @@
       list = clone(db[resource] || []);
     }
 
+    // Bốn đề luyện tập của gói SGK cũ chưa có lớp. Giữ nguyên các đề giáo viên đã sửa.
+    if (resource === 'writingTasks') {
+      list.forEach(t => {
+        if (!t.class && [101, 102, 103, 104].includes(Number(t.id))) t.class = 'Luyện chung';
+      });
+    }
     if (!options.includeArchived) {
       list = list.filter((item) => item.status !== 'archived');
     }
@@ -196,6 +259,10 @@
       });
     }
 
+    if (resource === 'essaySubmissions' || (resource === 'users' && !options._includeSensitive)) {
+      list = list.map((item) => stripSensitiveFields(resource, item));
+    }
+
     return list;
   }
 
@@ -205,11 +272,31 @@
     if (serverMode === 'json-server') {
       const res = await fetch(`${API_BASE_URL}/${resource}/${id}`);
       if (!res.ok) return null;
-      return await res.json();
+      return stripSensitiveFields(resource, await res.json());
     }
     const db = await getLocalDB();
     const found = (db[resource] || []).find((item) => Number(item.id) === Number(id));
-    return found ? clone(found) : null;
+    return found ? stripSensitiveFields(resource, clone(found)) : null;
+  }
+
+  /**
+   * Đối chiếu tài khoản đăng nhập cho chế độ mô phỏng cục bộ (demo).
+   * Lưu ý bảo mật: chỉ dùng cho bản trình diễn tĩnh LocalStorage/JSON Server;
+   * không trả về trường password ra ngoài lớp auth và không thay thế xác thực máy chủ thực tế.
+   */
+  async function verifyDemoCredentials(email, password) {
+    const rawUsers = await getAll('users', {
+      includeArchived: true,
+      ignoreDemoState: true,
+      delay: 0,
+      _includeSensitive: true,
+    });
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    const found = rawUsers.find((u) => String(u.email || '').toLowerCase() === normalizedEmail);
+    if (!found || String(found.password) !== String(password)) {
+      return { matched: false, user: null };
+    }
+    return { matched: true, user: stripSensitiveFields('users', found) };
   }
 
   /** Tạo mới bản ghi (POST) — tự sinh id tăng dần và timestamps */
@@ -238,7 +325,7 @@
     };
     db[resource].push(record);
     saveLocalDB(db);
-    return clone(record);
+    return stripSensitiveFields(resource, clone(record));
   }
 
   /** Cập nhật một phần bản ghi (PATCH) */
@@ -253,7 +340,7 @@
         body: JSON.stringify({ ...patch, updatedAt: now }),
       });
       if (!res.ok) throw new Error(`Không thể cập nhật ${resource}/${id}`);
-      return await res.json();
+      return stripSensitiveFields(resource, await res.json());
     }
 
     const db = await getLocalDB();
@@ -262,7 +349,7 @@
     if (idx === -1) throw new Error(`Không tìm thấy bản ghi #${id} trong ${resource}`);
     list[idx] = { ...list[idx], ...patch, id: list[idx].id, updatedAt: now };
     saveLocalDB(db);
-    return clone(list[idx]);
+    return stripSensitiveFields(resource, clone(list[idx]));
   }
 
   /** Lưu trữ mềm / Đóng / Hủy / Vô hiệu hóa (thay Xóa cứng theo Mục 09) */
@@ -284,12 +371,15 @@
     return true;
   }
 
-  /** Tính lại điểm viết trung bình của Học sinh sau khi Giáo viên chấm điểm */
+  /** Tính lại điểm viết trung bình của Học sinh theo đúng bản ghi MỚI NHẤT của mỗi đề (tránh tính trùng 1 đề) */
   async function recalcStudentEssayAvg(studentId) {
     const subs = await getAll('essaySubmissions', { includeArchived: false, ignoreDemoState: true, delay: 0 });
-    const scored = subs.filter(
-      (s) => Number(s.studentId) === Number(studentId) && typeof s.score === 'number'
-    );
+    const mine = subs.filter((s) => Number(s.studentId) === Number(studentId));
+    const latestPerTask =
+      window.VF && window.VF.submissions
+        ? window.VF.submissions.normalize(mine, { includeDrafts: false, includeArchived: false }).latestList
+        : mine.filter((s) => s.status !== 'draft');
+    const scored = latestPerTask.filter((s) => typeof s.score === 'number');
     const avg = scored.length
       ? Math.round((scored.reduce((sum, s) => sum + s.score, 0) / scored.length) * 100) / 100
       : 0;
@@ -316,6 +406,7 @@
     setDemoState,
     getAll,
     getById,
+    verifyDemoCredentials,
     create,
     update,
     archive,

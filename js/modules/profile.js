@@ -19,6 +19,13 @@
     const infoForm = document.getElementById('profileInfoForm');
     const passForm = document.getElementById('profilePasswordForm');
 
+    const isStudent = sessionUser.role === 'student';
+    const groupLabel = isStudent ? 'Lớp học' : sessionUser.role === 'teacher' ? 'Tổ bộ môn' : 'Đơn vị';
+    const groupInput = document.getElementById('profClass');
+    groupInput.labels[0].textContent = groupLabel;
+    groupInput.placeholder = isStudent ? 'Ví dụ 12A1' : 'Ví dụ Tổ Ngữ văn';
+    groupInput.required = isStudent;
+
     async function loadProfile() {
       try {
         const fresh = (await window.VF.api.getById('users', sessionUser.id)) || sessionUser;
@@ -27,12 +34,15 @@
           window.VF.api.getAll('quizResults', { ignoreDemoState: true, delay: 0 }),
         ]);
 
-        const mySubs = subs.filter((s) => Number(s.studentId) === Number(fresh.id));
+        const mySubs = window.VF.submissions.normalize(
+          subs.filter(s => Number(s.studentId) === Number(fresh.id)), { includeDrafts: false }
+        ).latestList;
+        const scored = mySubs.some(s => typeof s.score === 'number');
         const myQuizzes = quizzes.filter((q) => Number(q.studentId) === Number(fresh.id));
 
         if (summaryHost) {
           summaryHost.innerHTML = `
-            <div class="flex-between mb-2">
+            <div class="flex-between mb-2 vf-profile-name">
               <div>
                 <h2 style="font-size:1.45rem; margin-bottom:4px;">${window.VF.escapeHtml(fresh.name)}</h2>
                 <p class="text-muted text-sm" style="margin:0;">${window.VF.escapeHtml(fresh.email)}</p>
@@ -42,26 +52,16 @@
                 ${window.VF.statusBadge(fresh.status || 'active')}
               </div>
             </div>
-            <div class="grid-3 mt-2">
-              <div class="kpi-card">
-                <div class="kpi-card__label">Lớp / Đơn vị</div>
-                <div class="kpi-card__value" style="font-size:1.25rem;">${window.VF.escapeHtml(fresh.class || 'Quản trị')}</div>
-                <div class="kpi-card__hint">${window.VF.escapeHtml(fresh.school || 'Hệ thống VănFlow')}</div>
+            <div class="vf-profile-summary">
+              <div>
+                <strong>${window.VF.escapeHtml(fresh.class || groupLabel)}</strong>
+                <span>${window.VF.escapeHtml(fresh.school || 'Hệ thống VănFlow')}</span>
               </div>
-              <div class="kpi-card">
-                <div class="kpi-card__label">${fresh.role === 'student' ? 'Điểm viết trung bình' : 'Ngày tham gia'}</div>
-                <div class="kpi-card__value" style="font-size:1.25rem;">
-                  ${fresh.role === 'student' ? Number(fresh.essayAvg || 0).toFixed(2) : window.VF.formatDate(fresh.createdAt)}
-                </div>
-                <div class="kpi-card__hint">${fresh.role === 'student' ? `${mySubs.length} bài viết · ${myQuizzes.length} lượt Quiz` : 'Cập nhật: ' + window.VF.formatDate(fresh.updatedAt)}</div>
+              <div>
+                <strong>${isStudent ? (scored ? 'Điểm viết trung bình ' + Number(fresh.essayAvg || 0).toFixed(2) : 'Chưa có điểm viết') : 'Tham gia ngày ' + window.VF.formatDate(fresh.createdAt)}</strong>
+                <span>${isStudent ? `${mySubs.length} bài đã nộp · ${myQuizzes.length} lượt quiz` : 'Cập nhật ngày ' + window.VF.formatDate(fresh.updatedAt)}</span>
               </div>
-              <div class="kpi-card">
-                <div class="kpi-card__label">Trang chủ vai trò</div>
-                <div class="kpi-card__value" style="font-size:1.05rem;">
-                  <a href="${window.VF.url(window.VF.ROLE_HOME[fresh.role])}">Mở Bảng điều khiển →</a>
-                </div>
-                <div class="kpi-card__hint">Tự động đồng bộ phiên học tập</div>
-              </div>
+              <a href="${window.VF.url(window.VF.ROLE_HOME[fresh.role])}">Về trang tổng quan →</a>
             </div>
           `;
         }
@@ -82,6 +82,7 @@
         e.preventDefault();
         const check = window.VF.validateForm(infoForm, [
           { name: 'name', label: 'Họ và tên', required: true, minLength: 3 },
+          { name: 'className', label: groupLabel, required: isStudent },
           { name: 'school', label: 'Trường THPT / Đơn vị', required: true, minLength: 3 },
         ]);
         if (!check.valid) return;
@@ -89,7 +90,7 @@
         try {
           const updated = await window.VF.api.update('users', sessionUser.id, {
             name: check.data.name,
-            class: check.data.className,
+            class: isStudent ? check.data.className.toUpperCase() : check.data.className,
             school: check.data.school,
           });
           window.VF.auth.setCurrentUser(updated);
@@ -104,14 +105,12 @@
     if (passForm) {
       passForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const fresh = await window.VF.api.getById('users', sessionUser.id);
         const check = window.VF.validateForm(passForm, [
           {
             name: 'currentPassword',
             label: 'Mật khẩu hiện tại',
             required: true,
             noTrim: true,
-            custom: (val) => (fresh && val !== String(fresh.password) ? 'Mật khẩu hiện tại không chính xác.' : ''),
           },
           { name: 'newPassword', label: 'Mật khẩu mới', required: true, minLength: 6, noTrim: true },
           {
@@ -124,13 +123,18 @@
         ]);
         if (!check.valid) return;
 
-        try {
+        const submit = passForm.querySelector('button[type="submit"]');
+        await window.VF.withSubmitGuard(submit, async () => {
+          const current = await window.VF.api.verifyDemoCredentials(sessionUser.email, check.data.currentPassword);
+          if (!current.matched || Number(current.user.id) !== Number(sessionUser.id)) {
+            window.VF.showFieldError(passForm.elements.currentPassword, 'Mật khẩu hiện tại không chính xác.');
+            passForm.elements.currentPassword.focus();
+            return;
+          }
           await window.VF.api.update('users', sessionUser.id, { password: check.data.newPassword });
           passForm.reset();
-          window.VF.toast('Đổi mật khẩu thành công!', 'success');
-        } catch (err) {
-          window.VF.toast(err.message || 'Không thể đổi mật khẩu.', 'error');
-        }
+          window.VF.toast('Đã đổi mật khẩu cho tài khoản mô phỏng trên trình duyệt này.', 'success');
+        }, { loadingText: 'Đang lưu…', fallbackMessage: 'Không thể đổi mật khẩu. Hãy thử lại.' });
       });
     }
 

@@ -171,13 +171,26 @@
         </section>
       `;
 
-      // Phê duyệt Giáo viên -> active
+      // Phê duyệt Giáo viên -> active (có khóa chống bấm đúp & bắt lỗi)
       host.querySelectorAll('[data-approve-gv]').forEach((btn) =>
-        btn.addEventListener('click', async () => {
+        btn.addEventListener('click', () => {
           const id = Number(btn.dataset.approveGv);
-          await window.VF.api.update('users', id, { status: 'active', rejectReason: '' });
-          window.VF.toast('Đã phê duyệt tài khoản Giáo viên thành công!', 'success');
-          await loadUsers();
+          window.VF.withSubmitGuard(
+            btn,
+            async () => {
+              const target = users.find(u => Number(u.id) === id);
+              if (!target || !await window.VF.confirmDialog({
+                title: 'Phê duyệt giáo viên?',
+                message: [target.name, target.school, target.email].filter(Boolean).join(' · '),
+                confirmLabel: 'Phê duyệt', cancelLabel: 'Quay lại'
+              })) return;
+              await window.VF.api.update('users', id, { status: 'active', rejectReason: '' });
+              window.VF.toast('Đã phê duyệt tài khoản Giáo viên thành công!', 'success');
+              await loadUsers();
+              (host.querySelector('[data-approve-gv]') || document.querySelector('input[type="search"]'))?.focus();
+            },
+            { loadingText: 'Đang duyệt...', fallbackMessage: 'Không thể phê duyệt tài khoản Giáo viên. Vui lòng thử lại.' }
+          );
         })
       );
 
@@ -189,12 +202,14 @@
           rejectingUserId = target.id;
           rejectTargetLabel.textContent = `Từ chối hồ sơ Giáo viên: ${target.name} (${target.email})`;
           rejectForm.reset();
+          const errBox = document.getElementById('rejectFormError');
+          if (errBox) errBox.innerHTML = '';
           window.VF.clearFormErrors(rejectForm);
           if (typeof rejectModal.showModal === 'function') rejectModal.showModal();
         })
       );
 
-      // Vô hiệu hóa (có chặn tự vô hiệu hóa chính mình)
+      // Vô hiệu hóa (có chặn tự vô hiệu hóa chính mình, hộp thoại xác nhận & chống bấm đúp)
       host.querySelectorAll('[data-toggle-disable]').forEach((btn) =>
         btn.addEventListener('click', async () => {
           const id = Number(btn.dataset.toggleDisable);
@@ -202,18 +217,39 @@
             window.VF.toast('Không thể tự vô hiệu hóa tài khoản Quản trị viên đang đăng nhập!', 'error');
             return;
           }
-          await window.VF.api.archive('users', id, 'disabled');
-          window.VF.toast('Đã vô hiệu hóa tài khoản (lịch sử học tập vẫn được giữ nguyên).', 'success');
-          await loadUsers();
+          const target = users.find((u) => Number(u.id) === id);
+          const ok = await window.VF.confirmDialog({
+            title: 'Vô hiệu hóa tài khoản người dùng?',
+            message: `Tài khoản "${target ? target.name : '#' + id}" sẽ không thể đăng nhập cho đến khi được kích hoạt lại. Lịch sử học tập và bài nộp vẫn được giữ nguyên.`,
+            confirmLabel: 'Vô hiệu hóa',
+            cancelLabel: 'Hủy',
+            danger: true,
+          });
+          if (!ok) return;
+          await window.VF.withSubmitGuard(
+            btn,
+            async () => {
+              await window.VF.api.archive('users', id, 'disabled');
+              window.VF.toast('Đã vô hiệu hóa tài khoản (lịch sử học tập vẫn được giữ nguyên).', 'success');
+              await loadUsers();
+            },
+            { loadingText: 'Đang khóa...', fallbackMessage: 'Không thể vô hiệu hóa tài khoản. Vui lòng thử lại.' }
+          );
         })
       );
 
       // Kích hoạt lại tài khoản
       host.querySelectorAll('[data-activate-user]').forEach((btn) =>
-        btn.addEventListener('click', async () => {
-          await window.VF.api.update('users', Number(btn.dataset.activateUser), { status: 'active' });
-          window.VF.toast('Đã kích hoạt lại tài khoản sang trạng thái Hoạt động!', 'success');
-          await loadUsers();
+        btn.addEventListener('click', () => {
+          window.VF.withSubmitGuard(
+            btn,
+            async () => {
+              await window.VF.api.update('users', Number(btn.dataset.activateUser), { status: 'active' });
+              window.VF.toast('Đã kích hoạt lại tài khoản sang trạng thái Hoạt động!', 'success');
+              await loadUsers();
+            },
+            { loadingText: 'Đang mở...', fallbackMessage: 'Không thể kích hoạt lại tài khoản.' }
+          );
         })
       );
 
@@ -224,6 +260,8 @@
           if (!target) return;
           editingUserId = target.id;
           userModalTitle.textContent = `Chỉnh sửa tài khoản #${target.id}`;
+          const errBox = document.getElementById('adminUserFormError');
+          if (errBox) errBox.innerHTML = '';
           window.VF.clearFormErrors(userForm);
           userForm.elements.name.value = target.name || '';
           userForm.elements.email.value = target.email || '';
@@ -242,6 +280,8 @@
       userModalTitle.textContent = 'Tạo tài khoản người dùng mới';
       userForm.reset();
       userForm.elements.school.value = 'THPT Chu Văn An';
+      const errBox = document.getElementById('adminUserFormError');
+      if (errBox) errBox.innerHTML = '';
       window.VF.clearFormErrors(userForm);
       if (typeof userModal.showModal === 'function') userModal.showModal();
     });
@@ -254,9 +294,11 @@
       });
     });
 
-    // Lưu tạo/sửa tài khoản
+    // Lưu tạo/sửa tài khoản (giữ nguyên dữ liệu đã nhập nếu có lỗi)
     userForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const errBox = document.getElementById('adminUserFormError');
+      if (errBox) errBox.innerHTML = '';
       const check = window.VF.validateForm(userForm, [
         { name: 'name', label: 'Họ và tên', required: true, minLength: 3 },
         {
@@ -290,38 +332,64 @@
         name: check.data.name,
         email: check.data.email.toLowerCase(),
         role: check.data.role,
-        class: userForm.elements.className.value.trim(),
+        class: check.data.role === 'student'
+          ? userForm.elements.className.value.trim().toUpperCase() : userForm.elements.className.value.trim(),
         school: check.data.school,
       };
       if (check.data.password) payload.password = check.data.password;
 
-      if (editingUserId) {
-        await window.VF.api.update('users', editingUserId, payload);
-        window.VF.toast('Đã cập nhật tài khoản thành công!', 'success');
-      } else {
-        await window.VF.api.create('users', { ...payload, essayAvg: 0, status: 'active' });
-        window.VF.toast('Đã tạo tài khoản mới thành công!', 'success');
-      }
-      if (userModal.open) userModal.close();
-      await loadUsers();
+      const submitBtn = userForm.querySelector('button[type="submit"]');
+      await window.VF.withSubmitGuard(
+        submitBtn,
+        async () => {
+          if (editingUserId) {
+            await window.VF.api.update('users', editingUserId, payload);
+            window.VF.toast('Đã cập nhật tài khoản thành công!', 'success');
+          } else {
+            await window.VF.api.create('users', { ...payload, essayAvg: 0, status: 'active' });
+            window.VF.toast('Đã tạo tài khoản mới thành công!', 'success');
+          }
+          if (userModal.open) userModal.close();
+          await loadUsers();
+        },
+        {
+          loadingText: editingUserId ? 'Đang cập nhật...' : 'Đang tạo tài khoản...',
+          errorContainer: errBox,
+          fallbackMessage: 'Không thể lưu tài khoản. Các thông tin bạn nhập vẫn được giữ nguyên để thử lại.',
+        }
+      );
     });
 
-    // Lưu Từ chối Giáo viên (bắt buộc nhập lý do >= 8 ký tự)
+    // Lưu Từ chối Giáo viên (bắt buộc nhập lý do >= 8 ký tự, giữ nguyên nội dung khi lỗi)
     rejectForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const errBox = document.getElementById('rejectFormError');
+      if (errBox) errBox.innerHTML = '';
       const check = window.VF.validateForm(rejectForm, [
         { name: 'rejectReason', label: 'Lý do từ chối', required: true, minLength: 8 },
       ]);
       if (!check.valid || !rejectingUserId) return;
 
-      await window.VF.api.update('users', rejectingUserId, {
-        status: 'rejected',
-        rejectReason: check.data.rejectReason,
-      });
-      if (rejectModal.open) rejectModal.close();
-      window.VF.toast('Đã từ chối hồ sơ Giáo viên và lưu lý do phản hồi!', 'success');
-      rejectingUserId = null;
-      await loadUsers();
+      const submitBtn = rejectForm.querySelector('button[type="submit"]');
+      await window.VF.withSubmitGuard(
+        submitBtn,
+        async () => {
+          await window.VF.api.update('users', rejectingUserId, {
+            status: 'rejected',
+            rejectReason: check.data.rejectReason,
+          });
+          if (rejectModal.open) rejectModal.close();
+          window.VF.toast('Đã từ chối hồ sơ Giáo viên và lưu lý do phản hồi!', 'success');
+          rejectingUserId = null;
+          await loadUsers();
+          (host.querySelector('[data-approve-gv]') || document.querySelector('input[type="search"]'))?.focus();
+        },
+        {
+          loadingText: 'Đang lưu phản hồi...',
+          errorContainer: errBox,
+          fallbackMessage: 'Không thể lưu trạng thái từ chối. Lý do bạn nhập vẫn được giữ nguyên.',
+        }
+      );
     });
 
     searchInp.addEventListener('input', renderUsers);

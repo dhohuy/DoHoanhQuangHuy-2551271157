@@ -40,7 +40,7 @@
         ]);
 
         cache = {
-          tasks: tasks.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))),
+          tasks: tasks.sort((a, b) => Number(b.status === 'open') - Number(a.status === 'open') || String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))),
           works,
           outlines,
           users,
@@ -75,18 +75,24 @@
       listHost.innerHTML = visible
         .map((t) => {
           const w = workMap.get(Number(t.workId));
-          const classStudents = cache.users.filter((u) => u.role === 'student' && u.status === 'active' && u.class === t.class);
-          const taskSubs = cache.submissions.filter((s) => Number(s.taskId) === Number(t.id) && s.status !== 'draft');
-          const gradedCnt = taskSubs.filter((s) => s.status === 'graded').length;
+          const classStudents = cache.users.filter((u) => u.role === 'student' && u.status === 'active' && (t.class === 'Luyện chung' || u.class === t.class));
+          const classStudentIds = classStudents.map((u) => Number(u.id));
+          // Thống kê theo học sinh duy nhất của lớp, tách bạch rõ số HS nộp vs tổng lượt nộp & số HS đã chấm
+          const classStats = window.VF.submissions.summarizeTask(cache.submissions, t.id, classStudentIds);
+          const group = t.class === 'Luyện chung' ? 'Luyện chung' : 'Lớp ' + (t.class || 'chưa xác định');
           const totalStu = Math.max(1, classStudents.length);
-          const pct = Math.min(100, Math.round((taskSubs.length / totalStu) * 100));
+          const pct = Math.min(100, Math.round((classStats.uniqueStudentsSubmitted / totalStu) * 100));
+          const extraAttemptsNote =
+            classStats.totalSubmissionAttempts > classStats.uniqueStudentsSubmitted
+              ? ` (${classStats.totalSubmissionAttempts} lượt nộp)`
+              : '';
 
           return `
             <article class="outline-item">
               <div class="flex-between mb-2">
                 <strong>${window.VF.escapeHtml(t.title)}</strong>
                 <div class="flex-gap">
-                  <span class="badge badge--neutral">Lớp ${window.VF.escapeHtml(t.class)}</span>
+                  <span class="badge badge--neutral">${window.VF.escapeHtml(group)}</span>
                   ${window.VF.statusBadge(t.status)}
                 </div>
               </div>
@@ -96,14 +102,14 @@
               </p>
               <div class="bar-row">
                 <div class="bar-row__meta">
-                  <span>Tiến độ nộp bài lớp ${window.VF.escapeHtml(t.class)}</span>
-                  <strong>${taskSubs.length}/${classStudents.length} HS nộp · ${gradedCnt} đã chấm</strong>
+                  <span>Tiến độ · ${window.VF.escapeHtml(group)}</span>
+                  <strong>${classStats.uniqueStudentsSubmitted}/${classStudents.length} HS nộp${extraAttemptsNote} · ${classStats.uniqueStudentsGraded} đã chấm</strong>
                 </div>
                 <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
               </div>
               <div class="flex-gap mt-2">
                 <button type="button" class="btn btn--sm" data-edit-task="${t.id}">Chỉnh sửa</button>
-                <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-grading.html')}?taskId=${t.id}">Chấm bài (${taskSubs.length})</a>
+                <a class="btn btn--primary btn--sm" href="${window.VF.url('teacher-grading.html')}?taskId=${t.id}&amp;assigned=1">Chấm bài (${classStats.uniqueStudentsSubmitted} HS)</a>
                 ${
                   t.status === 'open'
                     ? `<button type="button" class="btn btn--secondary btn--sm" data-task-status="${t.id}" data-next="closed">Đóng đề</button>
@@ -123,6 +129,7 @@
         b.addEventListener('click', () => {
           editingId = Number(b.dataset.editTask);
           renderForm();
+          document.getElementById('afTitle').focus();
         })
       );
 
@@ -130,15 +137,34 @@
         b.addEventListener('click', async () => {
           const id = Number(b.dataset.taskStatus);
           const next = b.dataset.next;
-          await window.VF.api.archive('writingTasks', id, next);
-          const msgMap = {
-            closed: 'Đã đóng đề viết (ngừng nhận bài mới).',
-            cancelled: 'Đã chuyển đề viết sang trạng thái Hủy.',
-            archived: 'Đã lưu trữ mềm đề viết.',
-            open: 'Đã mở lại đề viết cho học sinh nộp bài.',
-          };
-          window.VF.toast(msgMap[next] || 'Đã cập nhật trạng thái đề viết.', 'success');
-          await loadAll();
+          if (next === 'cancelled' || next === 'archived') {
+            const ok = await window.VF.confirmDialog({
+              title: next === 'cancelled' ? 'Hủy đề nghị luận này?' : 'Lưu trữ đề viết?',
+              message:
+                next === 'cancelled'
+                  ? 'Đề viết sẽ ngừng hiển thị với học sinh (các bài đã nộp vẫn được giữ lại để tra cứu).'
+                  : 'Đề viết sẽ chuyển vào danh sách lưu trữ mềm và có thể khôi phục khi cần.',
+              confirmLabel: next === 'cancelled' ? 'Xác nhận hủy đề' : 'Lưu trữ',
+              cancelLabel: 'Quay lại',
+              danger: true,
+            });
+            if (!ok) return;
+          }
+          await window.VF.withSubmitGuard(
+            b,
+            async () => {
+              await window.VF.api.archive('writingTasks', id, next);
+              const msgMap = {
+                closed: 'Đã đóng đề viết (ngừng nhận bài mới).',
+                cancelled: 'Đã chuyển đề viết sang trạng thái Hủy.',
+                archived: 'Đã lưu trữ mềm đề viết.',
+                open: 'Đã mở lại đề viết cho học sinh nộp bài.',
+              };
+              window.VF.toast(msgMap[next] || 'Đã cập nhật trạng thái đề viết.', 'success');
+              await loadAll();
+            },
+            { loadingText: 'Đang xử lý...' }
+          );
         })
       );
     }
@@ -149,11 +175,14 @@
         .split(',')
         .map((c) => c.trim())
         .filter(Boolean);
+      if (editing?.class && editing.class !== 'Luyện chung' && !classesList.includes(editing.class)) {
+        classesList.push(editing.class);
+      }
       const defaultMinWords = Number(getSetting('defaultMinWords', '200')) || 200;
 
-      // Mặc định hạn nộp +10 ngày từ hôm nay
-      const defaultDue = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
-      const dueVal = editing && editing.dueDate ? String(editing.dueDate).slice(0, 10) : defaultDue;
+      // Mặc định hạn nộp +10 ngày theo lịch địa phương (không dùng UTC toISOString tránh lệch ngày sau 0h)
+      const defaultDue = window.VF.addLocalDays(new Date(), 10);
+      const dueVal = editing && editing.dueDate ? (window.VF.extractDateKey(editing.dueDate) || defaultDue) : defaultDue;
 
       formHost.innerHTML = `
         <div class="flex-between mb-2">
@@ -192,10 +221,11 @@
             </div>
           </div>
 
-          <div class="grid-3">
+          <div class="grid-2 vf-assignment-fields">
             <div class="form-group">
               <label class="form-label" for="afClass">Giao cho lớp</label>
               <select id="afClass" name="className" class="form-control">
+                <option value="Luyện chung" ${editing?.class === 'Luyện chung' ? 'selected' : ''}>Luyện chung</option>
                 ${classesList
                   .map(
                     (c) =>
@@ -228,13 +258,22 @@
         </form>
       `;
 
+      const workSelect = document.getElementById('afWork');
+      const outlineSelect = document.getElementById('afOutline');
+      function syncOutlines() {
+        outlineSelect.replaceChildren(new Option('Không dùng khung mẫu', ''));
+        cache.outlines.filter(o => o.status !== 'archived' && Number(o.workId) === Number(workSelect.value))
+          .forEach(o => outlineSelect.add(new Option(o.title, o.id, false, Number(editing?.outlineId) === Number(o.id))));
+      }
+      workSelect.addEventListener('change', syncOutlines);
+      syncOutlines();
       const cancelBtn = document.getElementById('btnCancelTaskEdit');
       if (cancelBtn) cancelBtn.addEventListener('click', () => { editingId = null; renderForm(); });
 
       document.getElementById('assignmentForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const form = e.target;
-        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayLocal = window.VF.getLocalDateKey(new Date());
         const check = window.VF.validateForm(form, [
           { name: 'title', label: 'Tiêu đề đề viết', required: true, minLength: 5 },
           { name: 'className', label: 'Lớp được giao', required: true },
@@ -242,21 +281,25 @@
             name: 'dueDate',
             label: 'Hạn nộp bài',
             required: true,
-            custom: (val) => (!editing && val < todayIso ? 'Hạn nộp đề mới phải lớn hơn hoặc bằng ngày hôm nay.' : ''),
+            custom: (val) => {
+              if (!window.VF.parseDateKey(val)) return 'Ngày hạn nộp không hợp lệ (định dạng YYYY-MM-DD).';
+              if (!editing && val < todayLocal) return 'Hạn nộp đề mới phải lớn hơn hoặc bằng ngày hôm nay.';
+              return '';
+            },
           },
-          { name: 'minWords', label: 'Số từ tối thiểu', required: true, min: 50, max: 2000 },
+          { name: 'minWords', label: 'Số từ tối thiểu', required: true, integer: true, min: 50, max: 2000 },
           { name: 'prompt', label: 'Yêu cầu đề bài', required: true, minLength: 15 },
         ]);
         if (!check.valid) return;
 
         const payload = {
           workId: Number(form.elements.workId.value),
-          outlineId: Number(form.elements.outlineId.value) || 1,
+          outlineId: Number(form.elements.outlineId.value) || null,
           createdBy: user.id,
           class: check.data.className,
           title: check.data.title,
           prompt: check.data.prompt,
-          dueDate: `${check.data.dueDate}T23:59:00.000Z`,
+          dueDate: check.data.dueDate,
           minWords: Number(check.data.minWords),
           rubric: editing && editing.rubric
             ? editing.rubric
@@ -268,19 +311,30 @@
           status: editing ? editing.status : 'open',
         };
 
-        if (editingId) {
-          await window.VF.api.update('writingTasks', editingId, payload);
-          window.VF.toast('Đã cập nhật đề viết thành công!', 'success');
-        } else {
-          await window.VF.api.create('writingTasks', payload);
-          window.VF.toast(`Đã phát hành đề viết mới cho lớp ${payload.class}!`, 'success');
-        }
-        editingId = null;
-        await loadAll();
+        const submitBtn = form.querySelector('button[type="submit"]');
+        await window.VF.withSubmitGuard(
+          submitBtn,
+          async () => {
+            if (editingId) {
+              await window.VF.api.update('writingTasks', editingId, payload);
+              window.VF.toast('Đã cập nhật đề viết thành công!', 'success');
+            } else {
+              await window.VF.api.create('writingTasks', payload);
+              window.VF.toast(`Đã phát hành đề viết mới cho lớp ${payload.class}!`, 'success');
+            }
+            editingId = null;
+            await loadAll();
+          },
+          { loadingText: 'Đang lưu đề...', fallbackMessage: 'Không thể lưu đề viết. Dữ liệu đã nhập vẫn được giữ nguyên.' }
+        );
       });
     }
 
     filterSel.addEventListener('change', renderList);
+    document.getElementById('taJump').addEventListener('click', () => {
+      if (editingId) { editingId = null; renderForm(); }
+      document.getElementById('afTitle')?.focus();
+    });
     await loadAll();
   });
 })(window, document);

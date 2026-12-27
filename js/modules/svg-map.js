@@ -170,7 +170,16 @@
   /**
    * Gắn bản đồ SVG tương tác vào vùng chứa.
    */
-  function mountInteractiveMap({ stageEl, detailEl, filterEl, nodes, characters = [], workTitle = '' }) {
+  function mountInteractiveMap({
+    stageEl,
+    detailEl,
+    filterEl,
+    nodes,
+    characters = [],
+    workTitle = '',
+    onExplore = null,
+    onSaveInsight = null,
+  }) {
     if (!stageEl) return;
 
     // Gỡ lắng nghe media query cũ nếu đang chuyển sang tác phẩm khác trong cùng vùng chứa
@@ -199,6 +208,27 @@
 
     let activeFilter = 'all';
     let selectedId = Number(list[0].id);
+    let zoomPct = 100;
+    const ZOOM_MIN = 75;
+    const ZOOM_MAX = 160;
+    const ZOOM_STEP = 15;
+    const hasCharacters = list.some((n) => n.type === 'character');
+    const exploredSessionIds = new Set();
+
+    function emitExplore(node) {
+      if (!node) return;
+      exploredSessionIds.add(Number(node.id));
+      if (typeof onExplore === 'function') {
+        onExplore({
+          kind: node.type || 'event',
+          id: Number(node.id),
+          label: node.label || '',
+          detail: node.detail || '',
+          totalNodes: list.length,
+          hasCharacters,
+        });
+      }
+    }
 
     const mqMobile = window.matchMedia ? window.matchMedia('(max-width: 639px)') : null;
     const isMobileLayout = () => (mqMobile ? mqMobile.matches : window.innerWidth < 640);
@@ -225,12 +255,12 @@
       // 1. Đặt các nút chính theo đúng tọa độ x/y đã lưu (giới hạn an toàn trong khung viewBox)
       boxNodes.forEach((n) => {
         const isStandaloneRel = n.type === 'relation';
-        const fontSize = isStandaloneRel ? 12 : 12.5;
-        const lineHeight = isStandaloneRel ? 15.5 : 16;
-        const lines = wrapLabel(n.label, isStandaloneRel ? 22 : 20, 3);
+        const fontSize = isStandaloneRel ? 13 : 13.5;
+        const lineHeight = isStandaloneRel ? 16.5 : 17.5;
+        const lines = wrapLabel(n.label, isStandaloneRel ? 20 : 19, 3);
         const longest = Math.max(...lines.map((l) => l.length));
-        const w = clamp(Math.round(longest * 7.5 + 46), 130, 224);
-        const h = Math.max(46, Math.round(lines.length * lineHeight + 22));
+        const w = clamp(Math.round(longest * 8.1 + 48), 136, 232);
+        const h = Math.max(48, Math.round(lines.length * lineHeight + 22));
         const cx = clamp(Number(n.x) || W / 2, w / 2 + 12, W - w / 2 - 12);
         const cy = clamp(Number(n.y) || H / 2, h / 2 + 14, H - h / 2 - 14);
         nodeRects.set(Number(n.id), { node: n, cx, cy, x: cx - w / 2, y: cy - h / 2, w, h, lines, fontSize, lineHeight });
@@ -247,12 +277,12 @@
 
         if (e.kind === 'relation' && e.relationNode) {
           const rel = e.relationNode;
-          const lines = wrapLabel(rel.label, 20, 2);
+          const lines = wrapLabel(rel.label, 19, 2);
           const longest = Math.max(...lines.map((l) => l.length));
-          const fontSize = 11.5;
-          const lineHeight = 14.5;
-          const w = clamp(Math.round(longest * 6.5 + 28), 116, 178);
-          const h = Math.max(30, Math.round(lines.length * lineHeight + 14));
+          const fontSize = 12.8;
+          const lineHeight = 16;
+          const w = clamp(Math.round(longest * 7.2 + 30), 124, 188);
+          const h = Math.max(32, Math.round(lines.length * lineHeight + 14));
 
           // Tọa độ điểm giữa đường cong lấy từ tọa độ đã lưu của relation hoặc trung điểm 2 nút
           let lx = Number.isFinite(Number(rel.x)) ? Number(rel.x) : (ra.cx + rb.cx) / 2;
@@ -304,15 +334,15 @@
       return { W, H, nodeRects, renderedEdges, edgeLabels, compact: false };
     }
 
-    /** Dựng bố cục DỌC cho điện thoại (< 640 px): tỉ lệ ~1:1, chữ hiển thị >= 12 px, không chồng chéo */
+    /** Dựng bố cục DỌC cho điện thoại (< 640 px): tỉ lệ ~1:1, chữ hiển thị >= 12 px kể cả mốc 360 px */
     function computeMobileLayout() {
       const W = 320;
       const spineX = 172; // Chừa 42 px bên trái làm đường ray nối các nút không kề nhau
       const boxW = 250;   // 172 - 125 = 47 (trái) ... 297 (phải) -> lề phải 23 px
-      const nodeFontSize = 14;
-      const nodeLineHeight = 19;
-      const relFontSize = 13.2;
-      const relLineHeight = 17.5;
+      const nodeFontSize = 15;
+      const nodeLineHeight = 20;
+      const relFontSize = 14.5;
+      const relLineHeight = 19;
 
       // Xác định cặp nút chính liền kề có nhãn mối liên hệ để chừa khoảng trống hợp lý giữa 2 nút
       const nodeIndexMap = new Map(boxNodes.map((n, idx) => [Number(n.id), idx]));
@@ -339,8 +369,8 @@
 
       let cursorY = 18;
       boxNodes.forEach((n, idx) => {
-        const lines = wrapLabel(n.label, 28, 3);
-        const h = Math.max(48, Math.round(lines.length * nodeLineHeight + 22));
+        const lines = wrapLabel(n.label, 25, 3);
+        const h = Math.max(50, Math.round(lines.length * nodeLineHeight + 22));
         const cx = spineX;
         const cy = cursorY + h / 2;
         nodeRects.set(Number(n.id), {
@@ -362,10 +392,10 @@
         if (inlineRels.length) {
           inlineRels.forEach((relEdge) => {
             const rel = relEdge.relationNode;
-            const rLines = wrapLabel(rel.label, 24, 2);
+            const rLines = wrapLabel(rel.label, 21, 2);
             const rLongest = Math.max(...rLines.map((l) => l.length));
-            const rw = clamp(Math.round(rLongest * 7.2 + 28), 146, 228);
-            const rh = Math.max(36, Math.round(rLines.length * relLineHeight + 14));
+            const rw = clamp(Math.round(rLongest * 7.8 + 30), 154, 238);
+            const rh = Math.max(38, Math.round(rLines.length * relLineHeight + 14));
             cursorY += 20;
             const rcy = cursorY + rh / 2;
             edgeLabels.push({
@@ -396,10 +426,10 @@
         if (!ra || !rb) return;
 
         const rel = relEdge.relationNode;
-        const rLines = wrapLabel(rel.label, 24, 2);
+        const rLines = wrapLabel(rel.label, 21, 2);
         const rLongest = Math.max(...rLines.map((l) => l.length));
-        const rw = clamp(Math.round(rLongest * 7.2 + 28), 152, 232);
-        const rh = Math.max(36, Math.round(rLines.length * relLineHeight + 14));
+        const rw = clamp(Math.round(rLongest * 7.8 + 30), 158, 240);
+        const rh = Math.max(38, Math.round(rLines.length * relLineHeight + 14));
 
         cursorY += 22;
         const rcy = cursorY + rh / 2;
@@ -675,36 +705,76 @@
         })
         .join('');
 
+      const eventTimelineNodes = list
+        .filter((n) => n.type === 'event')
+        .sort((a, b) => (a.order || 0) - (b.order || 0));
+
       stageEl.innerHTML = `
         <div class="svg-map-stage ${compact ? 'is-vertical' : 'is-desktop'}">
-          <div class="svg-map-stage__title">
-            Sơ đồ cấu trúc: <strong>${window.VF.escapeHtml(workTitle)}</strong>
+          <div class="svg-map-stage__head">
+            <div class="svg-map-stage__title">
+              Sơ đồ cấu trúc: <strong>${window.VF.escapeHtml(workTitle)}</strong>
+            </div>
+            ${
+              compact
+                ? `
+              <button type="button" class="btn btn--sm" data-map-overview="1" aria-label="Quay về toàn cảnh bản đồ">↻ Toàn cảnh</button>
+            `
+                : `
+              <div class="svg-map-zoom" role="group" aria-label="Phóng to thu nhỏ và quay về toàn cảnh bản đồ SVG">
+                <button type="button" class="svg-map-zoom__btn" data-map-zoom="out" aria-label="Thu nhỏ bản đồ" ${zoomPct <= ZOOM_MIN ? 'disabled' : ''}>−</button>
+                <span class="svg-map-zoom__pct" id="vfMapZoomPct">${zoomPct}%</span>
+                <button type="button" class="svg-map-zoom__btn" data-map-zoom="in" aria-label="Phóng to bản đồ" ${zoomPct >= ZOOM_MAX ? 'disabled' : ''}>+</button>
+                <button type="button" class="svg-map-zoom__btn" data-map-zoom="reset" aria-label="Đặt lại tỉ lệ 100%" ${zoomPct === 100 ? 'disabled' : ''}>Vừa</button>
+                <button type="button" class="svg-map-zoom__btn" data-map-overview="1" aria-label="Quay về toàn cảnh bản đồ">Toàn cảnh</button>
+              </div>
+            `
+            }
           </div>
-          <svg
-            viewBox="0 0 ${W} ${H}"
-            class="svg-map-canvas"
-            role="img"
-            aria-label="Bản đồ tương tác tác phẩm ${window.VF.escapeHtml(workTitle)}"
-          >
-            <defs>
-              <pattern id="vfMapGrid-${W}" width="32" height="32" patternUnits="userSpaceOnUse">
-                <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--border-strong)" stroke-opacity="0.28" stroke-width="1"/>
-              </pattern>
-            </defs>
-            <rect width="${W}" height="${H}" rx="6" fill="url(#vfMapGrid-${W})" />
-            <g class="map-edges-layer">${edgeSvg}</g>
-            <g class="map-nodes-layer">${nodeSvg}</g>
-            <g class="map-edge-labels-layer">${edgeLabelSvg}</g>
-          </svg>
+          <div class="svg-map-viewport">
+            <svg
+              viewBox="0 0 ${W} ${H}"
+              class="svg-map-canvas"
+              style="${compact ? '' : `width:${zoomPct}%; max-width:none;`}"
+              role="img"
+              aria-label="Bản đồ tương tác tác phẩm ${window.VF.escapeHtml(workTitle)}"
+            >
+              <title>Bản đồ tương tác tác phẩm ${window.VF.escapeHtml(workTitle)}</title>
+              <defs>
+                <pattern id="vfMapGrid-${W}" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--border-strong)" stroke-opacity="0.28" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="${W}" height="${H}" rx="6" fill="url(#vfMapGrid-${W})" />
+              <g class="map-edges-layer">${edgeSvg}</g>
+              <g class="map-nodes-layer">${nodeSvg}</g>
+              <g class="map-edge-labels-layer">${edgeLabelSvg}</g>
+            </svg>
+          </div>
           <div class="map-tooltip" id="vfMapTooltip" hidden></div>
         </div>
+        ${
+          eventTimelineNodes.length >= 2
+            ? `
+          <div class="svg-map-timeline" role="region" aria-label="Mạch sự kiện chính theo trình tự">
+            <span class="svg-map-timeline__label">Mạch sự kiện:</span>
+            ${eventTimelineNodes
+              .map(
+                (ev, idx) =>
+                  `<button type="button" class="chip-btn ${Number(ev.id) === Number(selectedId) ? 'is-active' : ''}" data-timeline-node="${ev.id}">${idx + 1}. ${window.VF.escapeHtml(truncate(ev.label, 24))}</button>`
+              )
+              .join('')}
+          </div>
+        `
+            : ''
+        }
         <div class="svg-map-meta">
           <div class="svg-map-legend" aria-label="Chú giải ký hiệu bản đồ">
             <span><strong style="color:var(--color-primary);">●</strong> Nhân vật</span>
             <span><strong style="color:var(--color-gold-text);">■</strong> Sự kiện then chốt</span>
             <span><strong style="color:var(--color-olive-text);">◆</strong> Mối liên hệ trên đường nối</span>
           </div>
-          <p class="svg-map-hint svg-map-hint--pointer">Di chuột xem nhanh, nhấp hoặc nhấn Enter vào nút hoặc nhãn liên hệ để mở phân tích chi tiết.</p>
+          <p class="svg-map-hint svg-map-hint--pointer">Di chuột xem nhanh, nhấp hoặc dùng phím mũi tên / Enter vào nút hoặc nhãn liên hệ để mở phân tích chi tiết.</p>
           <p class="svg-map-hint svg-map-hint--touch">Chạm vào từng nút hoặc nhãn mối liên hệ để xem phân tích chi tiết và các kết nối liên quan.</p>
         </div>
       `;
@@ -790,7 +860,41 @@
           `
             : ''
         }
+        ${
+          typeof onSaveInsight === 'function'
+            ? `
+            <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border-strong);">
+              <form id="vfMapInsightForm" style="display:grid; gap:8px;" novalidate>
+                <label class="text-sm" for="vfMapInsightInput" style="font-weight:600; color:var(--text-heading);">
+                  ${window.VF.icon('bookmark')} Lưu nhận xét về mắt xích này sang Bước 3 (Phân tích):
+                </label>
+                <input id="vfMapInsightInput" type="text" class="form-control" placeholder="Thêm ghi chú nhanh của bạn (tùy chọn)..." />
+                <button type="submit" class="btn btn--primary btn--sm" data-save-map-insight="${node.id}">
+                  + Lưu điểm nhấn vào học liệu Phân tích
+                </button>
+              </form>
+            </div>
+          `
+            : ''
+        }
       `;
+
+      const insightForm = detailEl.querySelector('#vfMapInsightForm');
+      if (insightForm && typeof onSaveInsight === 'function') {
+        insightForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = detailEl.querySelector('#vfMapInsightInput');
+          const noteVal = inp ? inp.value.trim() : '';
+          onSaveInsight({
+            nodeId: Number(node.id),
+            kind: node.type || 'event',
+            label: node.label || '',
+            detail: node.detail || '',
+            note: noteVal,
+          });
+          if (inp) inp.value = '';
+        });
+      }
 
       detailEl.querySelectorAll('[data-jump-node]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -798,16 +902,83 @@
           if (!targetNode) return;
           selectedId = Number(targetNode.id);
           updateVisualStates();
+          syncTimelineChips();
           renderDetail(targetNode);
+          emitExplore(targetNode);
         });
+      });
+    }
+
+    function syncTimelineChips() {
+      stageEl.querySelectorAll('[data-timeline-node]').forEach((btn) => {
+        const active = Number(btn.dataset.timelineNode) === Number(selectedId);
+        btn.classList.toggle('is-active', active);
+        btn.style.background = active ? 'var(--color-primary-btn-bg)' : '';
+        btn.style.color = active ? 'var(--color-primary-btn-text)' : '';
+        btn.style.borderColor = active ? 'var(--color-primary-btn-bg)' : '';
       });
     }
 
     function bindSvgEvents() {
       const tooltip = stageEl.querySelector('#vfMapTooltip');
       const stageBox = stageEl.querySelector('.svg-map-stage');
+      const canvasSvg = stageEl.querySelector('.svg-map-canvas');
+      const pctEl = stageEl.querySelector('#vfMapZoomPct');
+      const zoomOutBtn = stageEl.querySelector('[data-map-zoom="out"]');
+      const zoomInBtn = stageEl.querySelector('[data-map-zoom="in"]');
+      const zoomResetBtn = stageEl.querySelector('[data-map-zoom="reset"]');
 
-      stageEl.querySelectorAll('.map-node').forEach((g) => {
+      function applyZoom(nextPct) {
+        zoomPct = clamp(nextPct, ZOOM_MIN, ZOOM_MAX);
+        if (canvasSvg) canvasSvg.style.width = `${zoomPct}%`;
+        if (pctEl) pctEl.textContent = `${zoomPct}%`;
+        if (zoomOutBtn) zoomOutBtn.disabled = zoomPct <= ZOOM_MIN;
+        if (zoomInBtn) zoomInBtn.disabled = zoomPct >= ZOOM_MAX;
+        if (zoomResetBtn) zoomResetBtn.disabled = zoomPct === 100;
+      }
+
+      if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => applyZoom(zoomPct - ZOOM_STEP));
+      if (zoomInBtn) zoomInBtn.addEventListener('click', () => applyZoom(zoomPct + ZOOM_STEP));
+      if (zoomResetBtn) zoomResetBtn.addEventListener('click', () => applyZoom(100));
+
+      const overviewBtn = stageEl.querySelector('[data-map-overview]');
+      if (overviewBtn) {
+        overviewBtn.addEventListener('click', () => {
+          activeFilter = 'all';
+          applyZoom(100);
+          selectedId = Number(list[0].id);
+          if (filterEl) {
+            filterEl.querySelectorAll('[data-map-filter]').forEach((b) => {
+              const active = b.dataset.mapFilter === 'all';
+              b.classList.toggle('is-active', active);
+              b.style.background = active ? 'var(--color-primary-btn-bg)' : '';
+              b.style.color = active ? 'var(--color-primary-btn-text)' : '';
+              b.style.borderColor = active ? 'var(--color-primary-btn-bg)' : '';
+            });
+          }
+          updateVisualStates();
+          syncTimelineChips();
+          renderDetail(list[0]);
+          if (window.VF) window.VF.toast('Đã quay về toàn cảnh bản đồ tác phẩm.', 'info');
+        });
+      }
+
+      stageEl.querySelectorAll('[data-timeline-node]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = nodeById.get(Number(btn.dataset.timelineNode));
+          if (!target) return;
+          selectedId = Number(target.id);
+          updateVisualStates();
+          syncTimelineChips();
+          renderDetail(target);
+          emitExplore(target);
+        });
+      });
+      syncTimelineChips();
+
+      const allNodeEls = Array.from(stageEl.querySelectorAll('.map-node'));
+
+      allNodeEls.forEach((g, idx) => {
         const node = nodeById.get(Number(g.dataset.nodeId));
         if (!node) return;
 
@@ -832,7 +1003,9 @@
           selectedId = Number(node.id);
           if (tooltip) tooltip.hidden = true;
           updateVisualStates();
+          syncTimelineChips();
           renderDetail(node);
+          emitExplore(node);
         };
 
         g.addEventListener('click', selectNode);
@@ -840,6 +1013,34 @@
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             selectNode();
+          } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            const nextEl = allNodeEls[(idx + 1) % allNodeEls.length];
+            if (nextEl) {
+              nextEl.focus();
+              const nextNode = nodeById.get(Number(nextEl.dataset.nodeId));
+              if (nextNode) {
+                selectedId = Number(nextNode.id);
+                updateVisualStates();
+                syncTimelineChips();
+                renderDetail(nextNode);
+                emitExplore(nextNode);
+              }
+            }
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const prevEl = allNodeEls[(idx - 1 + allNodeEls.length) % allNodeEls.length];
+            if (prevEl) {
+              prevEl.focus();
+              const prevNode = nodeById.get(Number(prevEl.dataset.nodeId));
+              if (prevNode) {
+                selectedId = Number(prevNode.id);
+                updateVisualStates();
+                syncTimelineChips();
+                renderDetail(prevNode);
+                emitExplore(prevNode);
+              }
+            }
           }
         });
       });
