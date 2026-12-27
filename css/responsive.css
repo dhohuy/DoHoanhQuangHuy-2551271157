@@ -682,3 +682,19 @@
   #grReader .work-reader { max-height:48dvh; padding:12px; }
   #grMarks :is(input,textarea,button,select) { scroll-margin-top:182px; }
 }
+
+@media (max-width:768px) {
+  #swOverview:not([open]) { padding-block:6px; }
+  .vf-reading-index { top:60px; gap:8px; }
+  .vf-reading-index select { font-size:1rem; min-height:42px; }
+  .vf-reading-index span { font-size:.8rem; }
+  .vf-fold > summary, .vf-ready-filter, .vf-confirm-dialog__actions .btn,
+  .reading-toolbar .btn, .cr-theme-chip, form .flex-gap .btn, .table-actions .btn,
+  .gr-switch .btn, #swOverview .btn, .vf-next-row .btn, .vf-grading-jump .btn { min-height:44px; }
+  .reading-toolbar .btn { min-width:44px; }
+  .reading-toolbar__group { flex-wrap:wrap; }
+  .vf-ready-filter input { width:20px; height:20px; }
+  .vf-confirm-dialog__actions { gap:10px; }
+  form .flex-gap:has([id^="btnCancel"]) { gap:10px; flex-wrap:wrap; }
+  .badge { overflow-wrap:anywhere; max-width:100%; }
+}

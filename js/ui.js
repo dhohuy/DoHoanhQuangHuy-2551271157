@@ -1,3 +1,5 @@
+/* Tra cứu khi vấn đáp · Tìm theo tên hàm trong docs/bao-ve.md
+   normalizeSubmissions → studyAvailability → mountReadingToolbar → initRoleLayout → confirmDialog */
 /* ==========================================================================
    VĂNFLOW — THÀNH PHẦN GIAO DIỆN CHUNG, READING MODE & VALIDATION (js/ui.js)
    Phụ trách chính: Nguyễn Tường Thành Nam (Hệ thống thiết kế, Điều hướng phân luồng, a11y)
@@ -7,7 +9,7 @@
 (function (window, document) {
   'use strict';
 
-  const APP_VERSION = '3.1';
+  const APP_VERSION = '3.2';
   const THEME_KEY = 'vanflow_theme_v2';
   const READING_SIZE_KEY = 'vanflow_reading_size';
   const READING_FONT_KEY = 'vanflow_reading_font_mode';
@@ -1591,6 +1593,7 @@
 
       const titleEl = dlg.querySelector('#vfConfirmTitle');
       const msgEl = dlg.querySelector('#vfConfirmMsg');
+      const previousFocus = document.activeElement;
       const cancelBtn = dlg.querySelector('[data-vf-confirm="cancel"]');
       const okBtn = dlg.querySelector('[data-vf-confirm="ok"]');
 
@@ -1609,6 +1612,9 @@
         cancelBtn.removeEventListener('click', onCancel);
         okBtn.removeEventListener('click', onOk);
         dlg.returnValue = '';
+        if (previousFocus?.isConnected && document.activeElement === document.body) {
+          previousFocus.focus({ preventScroll: true });
+        }
         resolve(val);
       };
 

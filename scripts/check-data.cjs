@@ -48,12 +48,18 @@ for (const node of nodes) {
     if (id != null) assert(nodes.some(n => n.id === id && n.workId === node.workId), 'Sai liên kết bản đồ #' + node.id);
   }
 }
-for (const task of tasks.filter(t => t.status === 'open')) {
-  const active = quizzes.filter(q => q.workId === task.workId && q.status === 'active');
-  assert(active.length >= 3, 'Thiếu câu hỏi cho đề #' + task.id);
-  assert(active.every(q => q.explanation && q.hint), 'Cần giải thích và gợi ý ở đề #' + task.id);
+require('../assets/data/sgk-full-texts.js');
+assert.equal(works.length, 50);
+assert.equal(quizzes.length, 150);
+for (const work of works) {
+  assert(window.VANFLOW_FULL_TEXTS[work.id]?.trim(), 'Thiếu văn bản #' + work.id);
+  const active = quizzes.filter(q => q.workId === work.id && q.status === 'active');
+  assert.equal(new Set(active.map(q => q.question.trim())).size, 3, 'Câu hỏi trùng hoặc thiếu #' + work.id);
+  assert(active.every(q => q.explanation?.trim() && q.hint?.trim()), 'Thiếu lời giải hoặc gợi ý #' + work.id);
 }
 for (const question of quizzes) {
+  assert.equal(question.options.length, 4);
+  assert.equal(new Set(question.options.map(s => s.trim().toLowerCase())).size, 4);
   const i = question.correctIndex;
   assert(Number.isInteger(i) && i >= 0 && i < question.options.length, 'Kiểm tra đáp án #' + question.id);
 }

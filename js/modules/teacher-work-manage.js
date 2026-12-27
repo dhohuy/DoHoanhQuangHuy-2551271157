@@ -315,8 +315,8 @@
                 <textarea id="wfContent" name="content" class="form-control" style="min-height:110px;" required>${window.VF.escapeHtml(editing ? (!editing.isCustomContent && window.VANFLOW_FULL_TEXTS && window.VANFLOW_FULL_TEXTS[String(editing.id)] ? window.VANFLOW_FULL_TEXTS[String(editing.id)] : editing.content) : '')}</textarea>
               </div>
               <div class="flex-gap">
-                <button type="submit" class="btn btn--primary">${editing ? 'Lưu cập nhật tác phẩm' : 'Tạo tác phẩm mới'}</button>
                 ${editing ? '<button type="button" id="btnCancelWorkEdit" class="btn btn--sm">Hủy sửa</button>' : ''}
+                <button type="submit" class="btn btn--primary">${editing ? 'Lưu cập nhật tác phẩm' : 'Tạo tác phẩm mới'}</button>
               </div>
             </form>
           </section>
@@ -513,8 +513,8 @@
                 </div>
               </div>
               <div class="flex-gap">
-                <button type="submit" class="btn btn--primary btn--sm">${editNode ? 'Lưu mắt xích' : '+ Thêm vào bản đồ'}</button>
                 ${editNode ? '<button type="button" id="btnCancelNodeEdit" class="btn btn--sm">Hủy</button>' : ''}
+                <button type="submit" class="btn btn--primary btn--sm">${editNode ? 'Lưu mắt xích' : '+ Thêm vào bản đồ'}</button>
               </div>
             </form>
           </section>
@@ -892,8 +892,8 @@
                 <textarea id="qfExpl" name="explanation" class="form-control" style="min-height:70px;" required>${window.VF.escapeHtml(editQ ? editQ.explanation : '')}</textarea>
               </div>
               <div class="flex-gap">
-                <button type="submit" class="btn btn--primary btn--sm">${editQ ? 'Lưu câu hỏi' : '+ Thêm câu hỏi Quiz'}</button>
                 ${editQ ? '<button type="button" id="btnCancelQuizEdit" class="btn btn--sm">Hủy</button>' : ''}
+                <button type="submit" class="btn btn--primary btn--sm">${editQ ? 'Lưu câu hỏi' : '+ Thêm câu hỏi Quiz'}</button>
               </div>
             </form>
           </section>

@@ -146,8 +146,8 @@
                 <textarea id="gfDesc" name="description" class="form-control" style="min-height:80px;" required>${window.VF.escapeHtml(edit ? edit.description || '' : '')}</textarea>
               </div>
               <div class="flex-gap">
-                <button type="submit" class="btn btn--primary btn--sm">${edit ? 'Lưu cập nhật' : '+ Thêm thể loại'}</button>
                 ${edit ? '<button type="button" id="btnCancelGenre" class="btn btn--sm">Hủy</button>' : ''}
+                <button type="submit" class="btn btn--primary btn--sm">${edit ? 'Lưu cập nhật' : '+ Thêm thể loại'}</button>
               </div>
             </form>
           </section>
@@ -294,8 +294,8 @@
                 </div>
               </div>
               <div class="flex-gap">
-                <button type="submit" class="btn btn--primary btn--sm">${edit ? 'Lưu chủ đề' : '+ Thêm chủ đề'}</button>
                 ${edit ? '<button type="button" id="btnCancelTopic" class="btn btn--sm">Hủy</button>' : ''}
+                <button type="submit" class="btn btn--primary btn--sm">${edit ? 'Lưu chủ đề' : '+ Thêm chủ đề'}</button>
               </div>
             </form>
           </section>

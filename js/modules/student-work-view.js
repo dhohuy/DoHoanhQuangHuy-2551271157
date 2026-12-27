@@ -1,3 +1,5 @@
+/* Tra cứu khi vấn đáp · Tìm theo tên hàm trong docs/bao-ve.md
+   getFilteredWorks → selectWorkById → refreshStudyPath → switchWorkTab */
 /* ==========================================================================
    VĂNFLOW — ĐỌC TÁC PHẨM, BẢN ĐỒ SVG & GALLERY HỌC SINH (student-work-view.js)
    Phụ trách chính: Đỗ Hoành Quang Huy (Cách truyền đạt 1 — Mục 11 + Reading Mode + Gallery)
@@ -14,6 +16,12 @@
       subtitle: 'Khám phá toàn văn tác phẩm trong Chế độ Tập trung đọc, tương tác sơ đồ SVG và xem bộ sưu tập minh họa.',
     });
     if (!user) return;
+
+    const narrowReader = window.matchMedia('(max-width: 768px)');
+    narrowReader.addEventListener('change', event => {
+      if (!event.matches) return;
+      document.querySelectorAll('#swOverview, #swCloseReadHost .vf-read-guide').forEach(el => el.open = false);
+    });
 
     const readyFilter = document.getElementById('swReady');
     const gradeFilter = document.getElementById('swGradeFilter');
@@ -352,7 +360,8 @@
         : 0;
 
       host.innerHTML = `
-        <details class="card card--heritage mb-3 zen-hide vf-fold" id="swOverview" ${activeTab === 'read' ? 'open' : ''}>
+        <div id="swStudyPathHost" class="zen-hide"></div>
+        <details class="card card--heritage mb-3 zen-hide vf-fold" id="swOverview" ${activeTab === 'read' && !narrowReader.matches ? 'open' : ''}>
           <summary>Thông tin tác phẩm · ${window.VF.escapeHtml(work.title)}</summary>
           <div class="split-7-5" style="align-items:center;">
             <div>
@@ -387,7 +396,6 @@
           ${window.VF.renderBlockquote(work.featuredQuote)}
         </details>
 
-        <div id="swStudyPathHost" class="zen-hide"></div>
 
         <div class="tabs zen-hide" role="tablist" aria-label="Chế độ học tác phẩm">
           <button type="button" id="swTab-read" class="tab-btn ${activeTab === 'read' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'read'}" aria-controls="panelRead" tabindex="${activeTab === 'read' ? '0' : '-1'}" data-sw-tab="read">

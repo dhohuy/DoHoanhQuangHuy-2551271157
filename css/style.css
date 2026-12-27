@@ -3297,3 +3297,19 @@ body:has(dialog[open]) { overflow: hidden; }
   #grLiveScore { font-size:1.1rem; }
   .is-comparing #grMarks .flex-between { flex-wrap:wrap; gap:8px; }
 }
+
+/* Vị trí trên trang và trạng thái hoàn thành là hai thông tin riêng. */
+.vf-reading-index {
+  display:flex; align-items:center; gap:12px; position:sticky; top:74px; z-index:6;
+  margin-bottom:10px; padding:6px 12px 6px 6px; background:var(--bg-surface);
+  border:1px solid var(--border-color); border-radius:var(--radius-md);
+}
+.vf-reading-index select { flex:1; min-width:0; text-overflow:ellipsis; }
+.vf-reading-index span { color:var(--color-primary); font-weight:700; font-size:.85rem; font-variant-numeric:tabular-nums; }
+body.is-reading-zen .vf-reading-index { top:4px; }
+.vf-reading-index + div .cr-note-panel { top:145px; }
+.vf-fold > summary, .vf-ready-filter { min-height:40px; align-content:center; }
+.vf-confirm-dialog__actions .btn, form .flex-gap:has([id^="btnCancel"]) .btn { min-height:40px; }
+.vf-fold > summary:focus-visible, .vf-reading-index select:focus-visible, .vf-ready-filter:focus-within {
+  outline:2px solid var(--color-primary); outline-offset:3px;
+}

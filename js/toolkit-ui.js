@@ -1,3 +1,5 @@
+/* Tra cứu khi vấn đáp · Tìm theo tên hàm trong docs/bao-ve.md
+   loadState → saveArtifact → saveSelfAssessment → getWorkProgress → syncDerivedProgress → renderWorkStudyPath → renderJourneyHub */
 /* ==========================================================================
    VĂNFLOW — ĐỘNG CƠ GIAO DIỆN CÔNG CỤ ÔN THI NGỮ VĂN (js/toolkit-ui.js)
    --------------------------------------------------------------------------
@@ -1002,7 +1004,7 @@
           </div>
         </div>
 
-        <details class="vf-read-guide zen-hide" open>
+        <details class="vf-read-guide zen-hide" ${window.matchMedia('(max-width: 768px)').matches ? '' : 'open'}>
           <summary class="vf-read-guide__summary">
             <span>${window.VF ? window.VF.icon('bulb') : ''} <strong>Gợi ý định hướng khi đọc tác phẩm</strong> (giúp thu thập học liệu cho Bước 3 Phân tích)</span>
             <span class="text-sm text-muted">Thu gọn / Mở</span>
@@ -1043,7 +1045,7 @@
         }
 
         <div class="${closeModeOn && notes.length ? 'split-7-5' : ''}" style="align-items:start;">
-          <article class="work-reader" id="vfWorkReaderBody" aria-label="Nội dung tác phẩm ${esc(work.title)}">${buildAnnotatedHtml(fullRawText)}</article>
+          <article class="work-reader" tabindex="-1" id="vfWorkReaderBody" aria-label="Nội dung tác phẩm ${esc(work.title)}">${buildAnnotatedHtml(fullRawText)}</article>
 
           ${
             closeModeOn && currentNote
@@ -1195,6 +1197,51 @@
 
       window.VF.reading.mountReadingToolbar(hostEl.querySelector('#vfCrReadingToolbar'));
 
+      // Dùng Range để tìm đầu đoạn mà không sửa văn bản hay phá chú giải.
+      const reader = hostEl.querySelector('#vfWorkReaderBody');
+      let positionLabel = null;
+      if (totalWords >= 450) {
+        const bar = document.createElement('div');
+        bar.className = 'vf-reading-index';
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', 'Mục lục theo đoạn văn');
+        select.className = 'form-control';
+        select.add(new Option('Mục lục theo đoạn', ''));
+        const source = reader.textContent;
+        let after = 0, paragraph = 0;
+        for (const line of source.matchAll(/[^\n]+/g)) {
+          const title = line[0].trim();
+          if (!title) continue;
+          paragraph++;
+          if (line.index < after || source.length - line.index < 260) continue;
+          const label = title.length > 45 ? title.slice(0, 44) + '…' : title;
+          select.add(new Option('Đoạn ' + paragraph + ' · ' + label, String(line.index)));
+          after = line.index + Math.max(800, Math.floor(source.length / 16));
+        }
+        positionLabel = document.createElement('span');
+        positionLabel.textContent = 'Vị trí 0%';
+        bar.append(select, positionLabel);
+        if (select.options.length > 2) reader.parentElement.before(bar);
+        select.addEventListener('change', () => {
+          if (!select.value) return;
+          let offset = Number(select.value);
+          select.selectedIndex = 0;
+          const walk = document.createTreeWalker(reader, NodeFilter.SHOW_TEXT);
+          while (walk.nextNode()) {
+            const node = walk.currentNode;
+            if (offset >= node.length) { offset -= node.length; continue; }
+            const range = document.createRange();
+            range.setStart(node, offset);
+            range.setEnd(node, offset + 1);
+            const head = document.querySelector('.topbar, .guest-header');
+            const inset = (head?.offsetHeight || 0) + bar.offsetHeight + 28;
+            const top = window.scrollY + range.getBoundingClientRect().top - inset;
+            window.scrollTo({ top, behavior:'instant' });
+            break;
+          }
+        });
+      }
+
       const quoteField = hostEl.querySelector('#vfQuoteSaveInput');
       const noteField = hostEl.querySelector('#vfPersonalNoteInput');
       if (quoteField) quoteField.value = unsavedQuote;
@@ -1225,15 +1272,16 @@
         savePosition = null;
         if (write) write();
       }
-      const onScrollTrack = () => {
+      const onScrollTrack = (event) => {
         const readerEl = hostEl.querySelector('#vfWorkReaderBody');
         if (!readerEl || hostEl.offsetParent === null) return;
         const rect = readerEl.getBoundingClientRect();
         const totalSpan = Math.max(1, readerEl.offsetHeight - window.innerHeight * 0.45);
         const passed = Math.max(0, window.innerHeight * 0.55 - rect.top);
         const pct = Math.max(0, Math.min(100, Math.round((passed / totalSpan) * 100)));
+        if (positionLabel) positionLabel.textContent = 'Vị trí ' + pct + '%';
         // Không ghi đè mốc đọc bằng cuộn của thanh điều hướng hoặc lúc mở trang.
-        if (!passed || rect.bottom < 0) return;
+        if (!event || !passed || rect.bottom < 0) return;
         const fill = hostEl.querySelector('#vfReadProgressFill');
         const badge = hostEl.querySelector('#vfReadProgressBadge');
         if (fill && !isReadDone) {
@@ -1260,6 +1308,7 @@
       const disposeSelection = bindQuoteSelection(
         hostEl.querySelector('#vfWorkReaderBody'), hostEl.querySelector('#vfQuoteTray'), saveQuote
       );
+      if (positionLabel) requestAnimationFrame(() => onScrollTrack());
       window.addEventListener('scroll', onScrollTrack, { passive: true });
       window.addEventListener('pagehide', flushPosition);
       hostEl._vfReadCleanup = () => {

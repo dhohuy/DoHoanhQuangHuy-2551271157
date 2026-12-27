@@ -5,6 +5,18 @@
 
 ---
 
+## Phụ lục cho các đợt 3.1 và 3.2
+
+**ChatGPT / Codex** đã hỗ trợ rà soát giao diện, viết và sửa mã, tạo học liệu, tài liệu, bộ kiểm thử Edge và bản thiết kế phục vụ báo cáo. Yêu cầu chính của nhóm là giữ kiến trúc tĩnh, sửa luồng nộp lại, cô lập dữ liệu, tăng độ phủ câu hỏi và tối ưu đọc trên di động. Mã và nội dung do AI hỗ trợ cần được nhóm đọc, kiểm chứng và giải thích trước khi nộp.
+
+| Người phụ trách | Việc cần tự kiểm chứng | Minh chứng cá nhân |
+| --- | --- | --- |
+| Đỗ Hoành Quang Huy | Mở bài, so sánh câu hỏi với văn bản, thử tiến độ và khôi phục nháp | Chờ ghi phần tự làm và video |
+| Trương Quốc Nhật | Đối chiếu dữ liệu đề, thay tiêu chí và thử chấm lại | Chờ ghi phần tự làm và video |
+| Nguyễn Tường Thành Nam | Thử quyền, bàn phím, thiết lập chung và kiểm tra bản triển khai | Chờ ghi phần tự làm và video |
+
+Đối chiếu bằng mã nguồn và kết quả thực tế. Chỉ bổ sung tên người thực hiện, ngày, liên kết commit và video sau khi có bằng chứng. Kiểm thử tự động trong hồ sơ trình duyệt tạm không thay thế buổi vấn đáp.
+
 ## 1. Công cụ hỗ trợ & nguồn tư liệu minh họa đã sử dụng
 - **Google Antigravity (Gemini Agent):** Hỗ trợ phân tích yêu cầu 25 mục bài tập, thiết kế cấu trúc dữ liệu `db.json`, sinh khung mã HTML5/CSS3/Vanilla JS, viết kịch bản kiểm thử tự động trên Microsoft Edge Headless và tổng hợp tài liệu giải thích từng bước.
 - **Bộ 50 bìa tác phẩm (`assets/images/covers/work-01.jpg`–`work-50.jpg`) kèm cơ chế bìa CSS/SVG dự phòng (`VF.renderBookCover()` trong `js/ui.js`):**

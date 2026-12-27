@@ -1,3 +1,5 @@
+/* Tra cứu khi vấn đáp · Tìm theo tên hàm trong docs/bao-ve.md
+   loadAll → renderEditor → saveOrSubmit → renderSelfAssessmentWorkspace */
 /* ==========================================================================
    VĂNFLOW — KHÔNG GIAN LUYỆN VIẾT 3 CỘT (BƯỚC 6) & TỰ ĐÁNH GIÁ (BƯỚC 7)
    (js/modules/student-writing.js -> pages/student-writing.html)

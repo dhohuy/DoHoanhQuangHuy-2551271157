@@ -1,3 +1,5 @@
+/* Tra cứu khi vấn đáp · Tìm theo tên hàm trong docs/bao-ve.md
+   checkGeminiCompliance → callGeminiStream → buildLocalSmartReply → initChatbotWidget → sendMessage */
 /* ==========================================================================
    VĂNFLOW — TRỢ LÝ NGỮ VĂN & KIẾN TRÚC NHÀ CUNG CẤP AI (js/ai-chatbot.js)
    --------------------------------------------------------------------------

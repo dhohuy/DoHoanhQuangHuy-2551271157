@@ -84,6 +84,20 @@
           parsed.practiceQuestionsAdded = true;
           try { saveLocalDB(parsed); } catch (_) { /* Vẫn có thể ôn trong phiên này. */ }
         }
+        // Bổ sung một lần, không sửa câu tự soạn, mã cũ hay lịch sử của học sinh.
+        if (!parsed.review32Added && pack?.REVIEW_QUESTIONS && Array.isArray(parsed.quizQuestions)) {
+          const list = parsed.quizQuestions;
+          const ids = new Set(list.map(q => Number(q.id)));
+          let freeId = Math.max(...ids, ...pack.REVIEW_QUESTIONS.map(q => q.id)) + 1;
+          for (const q of pack.REVIEW_QUESTIONS) {
+            if (list.some(old => Number(old.workId) === q.workId && old.question === q.question)) continue;
+            const id = ids.has(q.id) ? freeId++ : q.id;
+            list.push({ ...clone(q), id });
+            ids.add(id);
+          }
+          parsed.review32Added = true;
+          try { saveLocalDB(parsed); } catch (_) { /* Kho cũ còn nguyên nếu hết dung lượng. */ }
+        }
         return parsed;
       }
       // Nếu dữ liệu không đọc được, giữ một bản để có thể phục hồi trước khi tạo kho mẫu.
@@ -126,6 +140,7 @@
       appendUnique('quizQuestions', pack.EXTRA_QUIZ_QUESTIONS);
       appendUnique('outlines', pack.EXTRA_OUTLINES);
       appendUnique('writingTasks', pack.EXTRA_WRITING_TASKS);
+      fresh.review32Added = Boolean(pack.REVIEW_QUESTIONS);
       fresh.preview31Added = Boolean(pack.ADDED_NODES);
       fresh.practiceQuestionsAdded = Boolean(pack.PRACTICE_QUESTIONS);
     }
