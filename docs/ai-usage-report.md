@@ -88,3 +88,9 @@
 ## 7. Điều học được qua dự án
 - Hiểu rõ vai trò của kiến trúc tách lớp (Design Tokens → Layout → Isolated Animations → Responsive; Data API → Auth Guard → Shared UI → Page Modules).
 - Rút kinh nghiệm quan trọng về kiểm thử trực quan bằng ảnh chụp PNG và đo tương phản tự động (giúp phát hiện lỗi specificity, lỗi tràn ngang `390px`, lỗi đối tượng `featuredQuote` trước khi nộp bài).
+
+## 8. VănFlow 3.2.1
+
+Codex hỗ trợ tìm và sửa lỗi quản lý câu hỏi, thống nhất thống kê bài nộp, điều chỉnh giao diện nhỏ và kiểm thử nâng cấp kho cục bộ. Sau khi nhóm cung cấp ảnh từ điện thoại, Codex điều chỉnh bộ lọc, ảnh bìa, các mục ôn thi và vị trí nút trợ lý trên trang chủ. Codex cũng soạn ba đề luyện, bổ sung bốn nút bản đồ, phân mức 36 câu cũ và biên tập phương án nhiễu ở 35 câu vận dụng. Nhóm cần tự đọc, so với bản in và giải thích các thay đổi khi bảo vệ.
+
+Xem [phạm vi kiểm thử](nghiem-thu-321.md) và [bảng học liệu](hoc-lieu-32.md). Các lượt thử trợ lý dùng phản hồi cục bộ hoặc giả lập, không gửi khóa Gemini thật. Khách và học sinh chỉ dùng trợ lý cục bộ.

@@ -40,6 +40,49 @@
     return window.location.pathname.replace(/\\/g, '/').includes('/pages/');
   }
 
+  // Bổ sung học liệu 3.2.1 một lần, giữ mã của dữ liệu đã có và không ghi đè nội dung giáo viên.
+  function upgrade321(db, pack) {
+    if (db.materials321 && db.quizOptions321) return false;
+    if (!pack?.TASKS_321 || !Array.isArray(db.quizQuestions)
+        || !Array.isArray(db.workNodes) || !Array.isArray(db.writingTasks)) return false;
+    const append = (list, row) => {
+      const copy = clone(row);
+      if (list.some(old => Number(old.id) === row.id)) {
+        copy.id = Math.max(...list.map(old => Number(old.id) || 0), 3213) + 1;
+      }
+      list.push(copy);
+    };
+    const hasWork = id => db.works.some(work => Number(work.id) === id);
+    for (const node of db.materials321 ? [] : pack.PATHS_321) {
+      const group = db.workNodes.filter(n => Number(n.workId) === node.workId);
+      if (!hasWork(node.workId) || group.some(n => n.label === node.label)) continue;
+      const previous = group.find(n => n.order === node.order - 1 && n.status !== 'archived');
+      if (previous) append(db.workNodes, { ...node, fromNodeId: previous.id });
+    }
+    for (const task of db.materials321 ? [] : pack.TASKS_321) {
+      if (!hasWork(task.workId) || db.writingTasks.some(t => t.workId === task.workId && t.title === task.title)) continue;
+      const template = db.outlines?.find(o => o.id === task.outlineId && o.workId === task.workId && o.status === 'published');
+      if (template) append(db.writingTasks, task);
+    }
+    const original = [...(window.VANFLOW_SEED_DB?.quizQuestions || []), ...pack.EXTRA_QUIZ_QUESTIONS];
+    for (const question of db.quizQuestions) {
+      if (question.status !== 'active') continue;
+      const model = original.find(q => q.workId === question.workId && q.question === question.question);
+      if (!model || model.correctIndex !== question.correctIndex || model.updatedAt !== question.updatedAt
+          || question.hint !== model.hint || question.explanation !== model.explanation) continue;
+      const old = pack.OLD_OPTIONS_320[model.id];
+      if (old && JSON.stringify(question.options) === JSON.stringify(old)) {
+        question.options = model.options.slice();
+      }
+      if (!question.level && pack.LEVELS_321[model.id] && JSON.stringify(question.options) === JSON.stringify(model.options)) {
+        question.level = pack.LEVELS_321[model.id];
+      }
+    }
+    db.materials321 = true;
+    db.quizOptions321 = true;
+    return true;
+  }
+
   /** Đọc CSDL từ LocalStorage; nếu chưa có thì nạp từ seed-data.js hoặc db.json */
   async function getLocalDB() {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -98,6 +141,9 @@
           parsed.review32Added = true;
           try { saveLocalDB(parsed); } catch (_) { /* Kho cũ còn nguyên nếu hết dung lượng. */ }
         }
+        if (upgrade321(parsed, pack)) {
+          try { saveLocalDB(parsed); } catch (_) { /* Không mất kho gốc khi đầy bộ nhớ. */ }
+        }
         return parsed;
       }
       // Nếu dữ liệu không đọc được, giữ một bản để có thể phục hồi trước khi tạo kho mẫu.
@@ -143,6 +189,7 @@
       fresh.review32Added = Boolean(pack.REVIEW_QUESTIONS);
       fresh.preview31Added = Boolean(pack.ADDED_NODES);
       fresh.practiceQuestionsAdded = Boolean(pack.PRACTICE_QUESTIONS);
+      upgrade321(fresh, pack);
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
     return fresh;

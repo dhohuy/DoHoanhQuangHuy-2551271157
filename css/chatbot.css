@@ -690,9 +690,23 @@ body:has(.vf-chat-panel.is-open) .vf-back-to-top {
   }
   .vf-chat-fab:not(.is-open) .vf-chat-fab__dot { right: 2px; bottom: 2px; }
   main.container, main.app-content { padding-right: calc(30px + env(safe-area-inset-right, 0px)); }
+  /* Trang chủ dùng lề cân hai bên, nút trợ lý nằm trọn trong vùng nhìn. */
+  .home-page main.container { padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)); }
+  .home-page .vf-chat-fab:not(.is-open) {
+    right: var(--chat-right);
+    width: var(--chat-size);
+    height: var(--chat-size);
+    border-radius: 50%;
+    border: 1px solid var(--bg-surface);
+  }
   body.vf-input-focused .vf-chat-fab:not(.is-open):not(:focus-visible) {
     opacity: 0;
     pointer-events: none;
+  }
+  /* Sau khi chọn bộ lọc, Android có thể vẫn giữ tiêu điểm ở ô vừa chọn. */
+  body.home-page:has(#homeCatalogSection :is(select, input[type="checkbox"]):focus) #vfChatFab {
+    opacity: 1;
+    pointer-events: auto;
   }
   .vf-chat-input { font-size: 1rem; min-height: 42px; }
 }

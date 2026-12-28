@@ -35,8 +35,11 @@
         ]);
 
         const mySubs = window.VF.submissions.normalize(
-          subs.filter(s => Number(s.studentId) === Number(fresh.id)), { includeDrafts: false }
+          subs.filter(s => Number(s.studentId) === Number(fresh.id)), { includeDrafts: true }
         ).latestList;
+        // Cùng quy tắc với trang Tiến độ, mỗi đề chỉ lấy lượt mới nhất.
+        const submittedCount = mySubs.filter(s => window.VF.submissions.isCompletedEssayStatus(s.status)).length;
+        const revisionCount = mySubs.filter(s => s.status === 'revision').length;
         const scored = mySubs.some(s => typeof s.score === 'number');
         const myQuizzes = quizzes.filter((q) => Number(q.studentId) === Number(fresh.id));
 
@@ -59,7 +62,7 @@
               </div>
               <div>
                 <strong>${isStudent ? (scored ? 'Điểm viết trung bình ' + Number(fresh.essayAvg || 0).toFixed(2) : 'Chưa có điểm viết') : 'Tham gia ngày ' + window.VF.formatDate(fresh.createdAt)}</strong>
-                <span>${isStudent ? `${mySubs.length} bài đã nộp · ${myQuizzes.length} lượt quiz` : 'Cập nhật ngày ' + window.VF.formatDate(fresh.updatedAt)}</span>
+                <span>${isStudent ? `${submittedCount} bài đã nộp · ${revisionCount} cần sửa · ${myQuizzes.length} lượt quiz` : 'Cập nhật ngày ' + window.VF.formatDate(fresh.updatedAt)}</span>
               </div>
               <a href="${window.VF.url(window.VF.ROLE_HOME[fresh.role])}">Về trang tổng quan →</a>
             </div>

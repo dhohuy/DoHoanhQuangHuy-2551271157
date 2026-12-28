@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* ==========================================================================
    VĂNFLOW — TẬP TRUNG ĐỒNG BỘ PHIÊN BẢN CACHE-BUSTING (scripts/sync-version.js)
-   Đọc phiên bản duy nhất từ package.json (vd: 2.18.0 -> ?v=2.18) và đồng bộ
+   Đọc phiên bản đầy đủ từ package.json (vd: 3.2.1 -> ?v=3.2.1) và đồng bộ
    đều cho toàn bộ CSS/JS/SVG tĩnh trên index.html và pages/*.html.
    Giữ nguyên toàn bộ đường dẫn tương đối tương thích GitHub Pages & file://.
    ========================================================================== */
@@ -11,7 +11,7 @@ const path = require('path');
 
 const repoRoot = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
-const versionTag = String(pkg.version || '2.18.0').split('.').slice(0, 2).join('.');
+const versionTag = pkg.version;
 
 const htmlFiles = [path.join(repoRoot, 'index.html')].concat(
   fs

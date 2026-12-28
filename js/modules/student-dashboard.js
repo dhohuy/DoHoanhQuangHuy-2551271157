@@ -191,7 +191,7 @@
               <div class="kpi-card vf-reveal" style="--stagger-index:1">
                 <div class="kpi-card__label">Bài viết đã nộp</div>
                 <div class="kpi-card__value">${String(completedSubs.length).padStart(2, '0')}</div>
-                <div class="kpi-card__hint">${openTasks.length} đề đang mở · ${inProgressSubs.length} nháp/cần sửa</div>
+                <div class="kpi-card__hint">${openTasks.length} đề đang mở · ${inProgressSubs.filter(s => s.status === 'draft').length} nháp · ${inProgressSubs.filter(s => s.status === 'revision').length} cần sửa</div>
               </div>
               <div class="kpi-card vf-reveal" style="--stagger-index:2">
                 <div class="kpi-card__label">Dàn ý hoàn thành</div>

@@ -361,6 +361,12 @@
 
       host.innerHTML = `
         <div id="swStudyPathHost" class="zen-hide"></div>
+        ${cache.availability(work.id).hasOpenTask ? '' : `
+          <aside class="card mb-3 zen-hide vf-writing-notice">
+            <strong>Chưa có đề viết đang mở cho bạn</strong>
+            <p class="text-sm">Bạn vẫn có thể đọc, làm quiz và lập dàn ý. Bài đã nộp và yêu cầu sửa vẫn xem được trong mục Luyện viết.</p>
+            <a class="btn btn--sm" href="${window.VF.url('index.html')}?ready=1">Tìm tác phẩm có quiz và đề mở</a>
+          </aside>`}
         <details class="card card--heritage mb-3 zen-hide vf-fold" id="swOverview" ${activeTab === 'read' && !narrowReader.matches ? 'open' : ''}>
           <summary>Thông tin tác phẩm · ${window.VF.escapeHtml(work.title)}</summary>
           <div class="split-7-5" style="align-items:center;">

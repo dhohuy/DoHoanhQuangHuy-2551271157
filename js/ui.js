@@ -9,7 +9,7 @@
 (function (window, document) {
   'use strict';
 
-  const APP_VERSION = '3.2';
+  const APP_VERSION = '3.2.1';
   const THEME_KEY = 'vanflow_theme_v2';
   const READING_SIZE_KEY = 'vanflow_reading_size';
   const READING_FONT_KEY = 'vanflow_reading_font_mode';
@@ -561,7 +561,7 @@
       const shared = group.some(t => t.class === 'Luyện chung');
       const task = shared ? 'Luyện chung' : group.length ? 'Đề lớp ' + group[0].class : 'Chưa có đề mở';
       const quiz = count ? 'Quiz riêng · ' + count + ' câu' : 'Chưa có quiz riêng';
-      return { count, ready: count > 0 && group.length > 0, task, quiz };
+      return { count, ready: count > 0 && group.length > 0, hasOpenTask: group.length > 0, task, quiz };
     };
   }
 

@@ -698,3 +698,127 @@
   form .flex-gap:has([id^="btnCancel"]) { gap:10px; flex-wrap:wrap; }
   .badge { overflow-wrap:anywhere; max-width:100%; }
 }
+
+/* Trên màn hình hẹp, hiện tất cả các mục quản lý thay vì giấu sau thanh cuộn. */
+@media (max-width: 680px) {
+  .tabs:has(#wmTabQuiz), .tabs:has(#acTabSettings) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    overflow: visible;
+  }
+  .tabs:has(#wmTabQuiz) .tab-btn, .tabs:has(#acTabSettings) .tab-btn {
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 8px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.4;
+    justify-content: center;
+    overflow-wrap: anywhere;
+  }
+  #acTabSettings { grid-column: 1 / -1; }
+  .vf-writing-notice .btn { min-height: 44px; white-space: normal; }
+  /* Chỉ thu nút khi nhập vào trang. Khi đóng chat bằng Esc, nút cần nhận lại tiêu điểm. */
+  body:has(main :is(textarea, input[type="text"], input[type="search"]):focus) #vfChatFab:not(.is-open) {
+    visibility: hidden;
+  }
+  textarea, input, select { scroll-margin-block: 86px; }
+}
+.vf-writing-notice { border-inline-start: 4px solid var(--color-primary); }
+.vf-writing-notice p { margin: 5px 0 10px; }
+
+/* Trang chủ trên điện thoại. Giữ đủ tên bộ lọc và các lối vào ôn thi. */
+@media (max-width: 768px) {
+  .home-page .curriculum-ribbon__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-block: 8px;
+  }
+  .home-page .curriculum-ribbon__sep { display: none; }
+  .home-page .curriculum-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-page .curriculum-pill {
+    padding: 5px 3px;
+    justify-content: center;
+    text-align: center;
+    min-height: 42px;
+    white-space: normal;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .home-page :is(.vf-hero__title, h2) { text-wrap: balance; }
+  .home-page .vf-hero__title { font-size: clamp(1.45rem, 7vw, 2.1rem); line-height: 1.24; }
+  .home-page .vf-hero__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: min(22rem, 100% - 54px);
+    gap: 6px;
+  }
+  .home-page .vf-hero__actions .btn { min-height: 44px; white-space: normal; }
+  .home-page .vf-hero__text-link { justify-self: center; align-items: center; min-height: 44px; }
+  .home-page .vf-folio__top, .home-page .vf-folio__footer { flex-wrap: wrap; }
+  #homeCatalogSection .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #homeWorksGrid .work-card__cover { object-fit: contain; }
+  #homeCatalogSection .filter-bar :is(.btn, select, input[type="search"]) { min-height: 44px; }
+  #homeCatalogSection :is(#filterSort, .vf-ready-filter) { grid-column: 1 / -1; }
+  #homeCatalogSection .vf-ready-filter { display: flex; align-items: center; }
+  #homeToolkitHub > .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    overflow: visible;
+  }
+  #homeToolkitHub > .tabs .tab-btn {
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    padding: 9px 5px;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .home-page .vf-final-cta__actions { display: grid; width: 100%; }
+  .home-page :is(.vf-final-cta__actions, #homeWorksGrid > .flex-gap) .btn {
+    white-space: normal;
+    min-height: 44px;
+    width: 100%;
+    justify-content: center;
+  }
+  #homeGalleryGrid .gallery-card__footer > span { display: none; }
+  #homeGalleryGrid .gallery-card__footer .btn { width: 100%; min-height: 44px; }
+}
+@media (max-width: 640px) {
+  #homeCatalogSection .filter-bar { grid-template-columns: minmax(0, 1fr); }
+  #homeCatalogSection .filter-bar select { padding-inline: 10px; }
+  /* Bìa chỉ đi cùng tên sách. Mô tả và thao tác dùng trọn chiều rộng thẻ. */
+  #homeWorksGrid .work-card {
+    grid-template-columns: clamp(88px, 30vw, 136px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 5px 13px;
+    padding: 14px !important;
+  }
+  #homeWorksGrid .work-card__body { display: contents; }
+  #homeWorksGrid .work-card__media {
+    grid-row: 1 / 4;
+    width: 100%;
+    align-self: center;
+    aspect-ratio: 16 / 10;
+    border: none;
+    border-radius: var(--radius-sm);
+  }
+  #homeWorksGrid .work-card__cover { min-height: 0; }
+  #homeWorksGrid .work-card__media .vf-cover { min-height: 0; }
+  #homeWorksGrid .work-card__meta-row { flex-wrap: wrap; gap: 1px 10px; margin-bottom: 0; }
+  #homeWorksGrid .work-card__body .card__title { font-size: 1.08rem; align-self: center; }
+  #homeWorksGrid :is(.work-card__clamp, .work-card__tools, .work-card__footer) { grid-column: 1 / -1; }
+  #homeWorksGrid .work-card__clamp { margin: 6px 0 2px !important; font-size: .9rem; }
+  #homeWorksGrid .work-card__tools { margin-bottom: 4px; font-size: .84rem; }
+  #homeWorksGrid .work-card__footer a { min-height: 44px; display: flex; justify-content: center; align-items: center; }
+  #homeWorksGrid .work-card__footer .btn { font-size: .88rem; }
+  #homeWorksGrid .work-card__footer--single .btn { width: min(100% - 44px, 16rem); white-space: normal; }
+  #homeToolkitHub > .tabs .tab-btn svg { display: none; }
+}

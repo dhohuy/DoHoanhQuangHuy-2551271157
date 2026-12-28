@@ -5,6 +5,8 @@
 > - **Sản phẩm:** **VănFlow** — Web Frontend nhiều trang, nhiều vai trò, CRUD, Responsive, tương tác JavaScript; dữ liệu qua **Mock API** (JSON Server / MockAPI / LocalStorage).
 > - **Nguyên tắc cốt lõi:** Mỗi giao diện được duyệt = 1 video OBS giảng giải (**sinh viên giải mã và tự làm lại được**).
 
+Lộ trình bên dưới ghi các bước chuẩn bị ban đầu. Dấu tích cho biết đã soạn phương án hoặc tài liệu, chưa xác nhận đã nộp minh chứng. Xem [kết quả 3.2.1](nghiem-thu-321.md) và [bảng kiểm 20 màn hình](screen-list.md).
+
 ## Giai đoạn 1: Định hình đề tài & Nghiệp vụ cốt lõi
 - [x] **1.** Lĩnh vực — *Giáo dục THPT / Giảng dạy Ngữ văn*
 - [x] **2.** Tóm tắt sản phẩm — *VănFlow: Hệ thống học liệu trực quan & ôn tập Ngữ văn (Frontend nhiều trang, nhiều vai trò, Mock API)*
@@ -21,14 +23,14 @@
 - [x] **10.** Ma trận thực thể & CRUD gợi ý — *13 thực thể chính thức (9 theo đề + `studentOutlines`, `quizQuestions`, `topics`, `settings`); GV đăng ký → Chờ duyệt, Admin duyệt/từ chối — xem `ma-tran-thuc-the.md`*
 - [x] **11.** KĨ NĂNG TRUYỀN ĐẠT KIẾN THỨC — *4 cách: Bản đồ NV tương tác (`student-work-view`), Dàn ý từng bước (`student-outline`), Quiz kèm gợi ý phân tích (`student-quiz`), Phản hồi theo tiêu chí (`teacher-grading`); đã dựng bản mẫu tương tác `ban-mau-muc-11.html` (Chí Phèo)*
 - [-] **12.** (TÙY CHỌN NÂNG CAO) Ý TƯỞNG AI — *Tạm bỏ qua để tập trung phần cốt lõi trước (đã lưu sẵn bản nháp tham khảo `ban-mau-muc-12.html` nếu cần mở rộng sau)*
-- [x] **13.** Dữ liệu giả lập / API — *Đã tạo `data/db.json` (13 thực thể × 5–8 bản ghi = 78 bản ghi, đủ `id` & `timestamps`, khớp đúng tên trường mẫu Mục 13) + đặc tả tầng `api.js` kép (`JSON Server` + `LocalStorage` fallback) tại `docs/05-du-lieu-gia-lap-api-muc-13.md`*
+- [x] **13.** [Dữ liệu giả lập](05-du-lieu-gia-lap-api-muc-13.md) · 104 bản ghi gốc thuộc 14 nhóm trong `db.json`, bổ sung học liệu ở chế độ cục bộ.
 - [x] **14.** GỢI Ý PROMPT CHO SINH VIÊN — *Đã thực thi & kiểm chứng prompt tạo `db.json` hợp lệ*
 
 ## Giai đoạn 3: Tổ chức nhóm, Quản lý dự án & Minh chứng (Kết hợp phần bạn tự thực hiện)
 - [x] **15.** [Phân công nhóm](06-prompt-va-phan-cong-nhom-muc-14-15.md) — Đỗ Hoành Quang Huy phụ trách khách, học sinh và giao diện đáp ứng. Trương Quốc Nhật phụ trách giáo viên và Mock API. Nguyễn Tường Thành Nam phụ trách quản trị, điều hướng và các trang dùng chung.
 - [x] **16.** Kho mã nguồn GitHub — *Đã chuẩn hóa nhánh `main` & `dev`, tạo `.github/pull_request_template.md`, áp dụng Conventional Commits (`feat:`, `fix:`, `style:`, `refactor:`, `docs:`)*
 - [x] **17.** Bảng công việc Trello / Jira / Notion — *Đã lập sẵn bảng 24 Task (`TASK-01`–`TASK-24`) đủ 5 cột, 7 trường cho Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam tại `docs/07-github-trello-obs-muc-16-18.md`*
-- [x] **18.** Video OBS giảng giải – Minh chứng chính — *Đã lập kịch bản khung 7 bước bắt buộc (có sửa nhỏ tại chỗ + commit trực tiếp + làm lại thao tác) và chuẩn hóa tên file `.mp4`*
+- [ ] **18.** Đã có kịch bản. Cần video OBS giảng giải, sửa tại chỗ và làm lại cho từng màn hình.
 - [x] **19.** Figma / Canva — *Đã lập Sitemap, User Flow, Mini Component Guide, chuẩn Responsive & 3 trạng thái Tải/Rỗng/Lỗi tại `design/design-system-and-sitemap.md` + khung `design/figma-link.txt`*
 - [x] **20.** Cấu trúc kho mã nguồn gợi ý — *Đã dựng đúng 100% cây thư mục chuẩn (`docs/`, `design/`, `pages/`, `assets/`, `css/`, `js/modules/`, `db.json` tại gốc dự án)*
 - [x] **21.** Khai báo công cụ hỗ trợ (AI Usage Disclosure) — *Đã hoàn thiện đầy đủ 8 mục bắt buộc tại `docs/ai-usage-report.md`*

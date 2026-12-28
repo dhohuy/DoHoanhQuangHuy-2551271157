@@ -1,6 +1,8 @@
 # Bảng Kiểm Kê Chính Thức 20 Màn Hình — VănFlow (`CSE122`)
 
-> VănFlow 3.1.0 có 20 màn hình. Tệp `404.html` ở gốc chỉ chuyển đến `pages/404.html`. [Xem phạm vi kiểm thử](preview-3.1.md).
+> VănFlow 3.2.1 có 20 màn hình. Tệp `404.html` ở gốc chỉ chuyển đến `pages/404.html`. [Xem phạm vi kiểm thử](nghiem-thu-321.md).
+
+Cột trạng thái phản ánh phần triển khai giao diện. [README](../README.md) theo dõi riêng các liên kết video OBS.
 
 [Nhóm thực hiện](team-assignment.md) gồm Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam.
 

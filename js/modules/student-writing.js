@@ -552,16 +552,17 @@
 
           <div class="exam-timer-bar" role="region" aria-label="Đồng hồ bấm giờ luyện viết phòng thi">
             <div class="flex-gap">
-              <span class="text-sm" style="font-weight:700;">Bấm giờ:</span>
+              <span class="text-sm" style="font-weight:700;">Bấm giờ tự luyện</span>
               <span id="examClockDisplay" class="exam-timer-clock">${formatClock(examRemainingSec)}</span>
-              <select id="examPresetSel" class="util-select" aria-label="Chọn chế độ thời gian thi">
+              <select id="examPresetSel" class="util-select" aria-label="Chọn thời lượng tự luyện, không thay đổi số từ tối thiểu">
                 ${examPresets
                   .map(
                     (p) =>
-                      `<option value="${p.minutes}" ${Number(p.minutes) === Number(examPresetMin) ? 'selected' : ''}>${window.VF.escapeHtml(p.label)}</option>`
+                      `<option value="${p.minutes}" ${Number(p.minutes) === Number(examPresetMin) ? 'selected' : ''}>${Number(p.minutes)} phút</option>`
                   )
                   .join('')}
               </select>
+              <span class="text-sm">Đề yêu cầu ít nhất ${Number(task.minWords) || 150} từ</span>
             </div>
             <div class="flex-gap">
               <button type="button" id="btnExamTimerToggle" class="btn btn--sm btn--primary">${examRunning ? '⏸ Tạm dừng' : '▶ Bắt đầu bấm giờ'}</button>
