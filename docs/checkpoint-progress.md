@@ -12,7 +12,7 @@
 | **Mục 01–07:** Ngữ cảnh, vấn đề, mục tiêu, 4 vai trò (`Khách / HS / GV / Admin`) | Đáp ứng 100%, khóa đặc tả tại `docs/01` → `docs/09` | Xong (Bước 1) |
 | **Mục 08:** 16 màn hình bắt buộc + 4 trang dùng chung (`login`, `profile`, `403`, `404`) | Đủ 20/20 trang đúng tên tệp chuẩn | **12/20** xong (Bước 3–4); **8/20** ở Bước 5 |
 | **Mục 09:** 9 chuẩn mỗi trang, 10+ trạng thái, Xóa mềm (`Archive/Close/Cancel/Disable`) | Đủ 17 trạng thái, Loading/Empty/Error, Validation, Xóa mềm | Đạt 100% trên 12/12 trang đã dựng |
-| **Mục 10 & 13:** `db.json` (JSON Server + LocalStorage offline 100%) | 14 thực thể (104 bản ghi mẫu), đồng bộ `seed-data.js` | Xong (Bước 1–2) |
+| **Mục 10 & 13:** `db.json` (JSON Server + LocalStorage offline 100%) | 14 thực thể (106 bản ghi gốc ở bản cuối), đồng bộ `seed-data.js` và `seed-db.json` | Xong (Bước 1–2) |
 | **Mục 11:** Điểm nhấn truyền đạt trực quan (tối thiểu 3/4 cách — **25% điểm**) | Đạt trọn **4/4 cách** (SVG Map, Dàn ý kéo-thả, Quiz gợi ý, Rubric) | **3/4** xong (Bước 4); Cách 4 ở Bước 5 |
 | **Theme Hoài Cổ & Truyền Thống:** Giấy dó, Dark Mode, WCAG AA, tách riêng `animations.css` | Đạt 11/11 chỉ số WCAG AA (`>= 4.5:1`), tách `css/animations.css` | Xong (Bước 2) |
 | **Mục 15–21 & 24:** Tài liệu CSE122, chia việc cho Đỗ Hoành Quang Huy, Trương Quốc Nhật và Nguyễn Tường Thành Nam, Cẩm nang Vấn đáp | Tổng hợp, rà lỗi toàn bộ 20 màn hình & chụp ảnh PNG | Kế hoạch Bước 6 |

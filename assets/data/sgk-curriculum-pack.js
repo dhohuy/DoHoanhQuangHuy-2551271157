@@ -41,7 +41,7 @@
     /* ===================== NGỮ VĂN 10 — TẬP 1 ===================== */
     {
       id: 9, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 3 · Trang 30',
-      genreId: 5, topicId: 5, curriculumTrack: 'Đọc hiểu', era: 'Văn học dân gian (Sử thi Tây Nguyên)',
+      genreId: 5, topicId: 14, curriculumTrack: 'Đọc hiểu', era: 'Văn học dân gian (Sử thi Tây Nguyên)',
       title: 'Chiến thắng Mtao Mxây (trích Đăm Săn)', author: 'Sử thi dân tộc Ê-đê',
       coverImage: IMG.fire,
       theme: 'Vẻ đẹp anh hùng cộng đồng và khát vọng hòa hợp, lớn mạnh của bộ tộc Tây Nguyên',
@@ -58,7 +58,7 @@
     },
     {
       id: 10, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 4 · Trang 39',
-      genreId: 5, topicId: 5, curriculumTrack: 'Soạn bài', era: 'Văn học dân gian (Truyền thuyết)',
+      genreId: 5, topicId: 14, curriculumTrack: 'Soạn bài', era: 'Văn học dân gian (Truyền thuyết)',
       title: 'Truyện An Dương Vương và Mị Châu – Trọng Thủy', author: 'Văn học dân gian Việt Nam',
       coverImage: IMG.wave,
       theme: 'Bài học cảnh giác giữ nước và bi kịch tình yêu gắn với vận mệnh dân tộc',
@@ -74,7 +74,7 @@
     },
     {
       id: 11, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 5 · Trang 47',
-      genreId: 5, topicId: 5, curriculumTrack: 'Đọc hiểu', era: 'Văn học phương Tây cổ đại (Sử thi Hi Lạp)',
+      genreId: 5, topicId: 14, curriculumTrack: 'Đọc hiểu', era: 'Văn học phương Tây cổ đại (Sử thi Hi Lạp)',
       title: 'Uy-lít-xơ trở về (trích Ô-đi-xê)', author: 'Hô-me-rơ',
       coverImage: IMG.wave,
       theme: 'Trí tuệ sắc sảo, lòng thủy chung và sức mạnh đoàn tụ gia đình',
@@ -89,7 +89,7 @@
     },
     {
       id: 12, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 9 · Trang 82',
-      genreId: 5, topicId: 5, curriculumTrack: 'Đọc hiểu', era: 'Văn học dân gian Việt Nam',
+      genreId: 5, topicId: 14, curriculumTrack: 'Đọc hiểu', era: 'Văn học dân gian Việt Nam',
       title: 'Ca dao than thân, yêu thương tình nghĩa', author: 'Ca dao dân gian Việt Nam',
       coverImage: IMG.lotus,
       theme: 'Tiếng nói xót xa cho thân phận người phụ nữ và vẻ đẹp thủy chung nghĩa tình của nhân dân',
@@ -104,7 +104,7 @@
     },
     {
       id: 13, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 13 · Trang 115',
-      genreId: 2, topicId: 4, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thời Trần)',
+      genreId: 2, topicId: 9, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thời Trần)',
       title: 'Tỏ lòng (Thuật hoài)', author: 'Phạm Ngũ Lão',
       coverImage: IMG.scroll,
       theme: 'Hào khí Đông A ngút trời và chí làm trai đền nợ nước thời Trần',
@@ -119,7 +119,7 @@
     },
     {
       id: 14, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 13 · Trang 117',
-      genreId: 2, topicId: 4, curriculumTrack: 'Soạn bài', era: 'Văn học trung đại (Thế kỉ XV)',
+      genreId: 2, topicId: 9, curriculumTrack: 'Soạn bài', era: 'Văn học trung đại (Thế kỉ XV)',
       title: 'Cảnh ngày hè (Bảo kính cảnh giới — bài 43)', author: 'Nguyễn Trãi',
       coverImage: IMG.lotus,
       theme: 'Tâm hồn yêu thiên nhiên tha thiết và tấm lòng ưu ái vì dân giàu đẹp của Nguyễn Trãi',
@@ -134,7 +134,7 @@
     },
     {
       id: 15, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 14 · Trang 128',
-      genreId: 2, topicId: 4, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thế kỉ XVI)',
+      genreId: 2, topicId: 9, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thế kỉ XVI)',
       title: 'Nhàn', author: 'Nguyễn Bỉnh Khiêm',
       coverImage: IMG.lotus,
       theme: 'Triết lý sống thanh cao, hòa hợp tự nhiên và giữ cốt cách trong sạch của nhà Nho ẩn dật',
@@ -149,7 +149,7 @@
     },
     {
       id: 16, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 14 · Trang 131',
-      genreId: 2, topicId: 4, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thế kỉ XVIII–XIX)',
+      genreId: 2, topicId: 9, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thế kỉ XVIII–XIX)',
       title: 'Đọc Tiểu Thanh kí (Độc Tiểu Thanh kí)', author: 'Nguyễn Du',
       coverImage: IMG.window,
       theme: 'Nỗi xót thương cho tài hoa bạc mệnh và niềm khao khát tri âm vượt thời gian',
@@ -164,7 +164,7 @@
     },
     {
       id: 17, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 15 · Trang 143',
-      genreId: 2, topicId: 3, curriculumTrack: 'Đọc hiểu', era: 'Thơ Đường (Trung Quốc)',
+      genreId: 2, topicId: 10, curriculumTrack: 'Đọc hiểu', era: 'Thơ Đường (Trung Quốc)',
       title: 'Tại lầu Hoàng Hạc tiễn Mạnh Hạo Nhiên đi Quảng Lăng', author: 'Lý Bạch',
       coverImage: IMG.river,
       theme: 'Tình bạn tri kỉ sâu nặng, thanh cao giữa không gian sông nước mênh mông',
@@ -178,7 +178,7 @@
     },
     {
       id: 18, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 1', weekInfo: 'Tuần 16 · Trang 145',
-      genreId: 2, topicId: 3, curriculumTrack: 'Đọc hiểu', era: 'Thơ Đường (Trung Quốc)',
+      genreId: 2, topicId: 10, curriculumTrack: 'Đọc hiểu', era: 'Thơ Đường (Trung Quốc)',
       title: 'Cảm xúc mùa thu (Thu hứng — bài 1)', author: 'Đỗ Phủ',
       coverImage: IMG.window,
       theme: 'Cảnh thu tiêu điều hùng vĩ và nỗi lòng nhớ quê, ưu thời mẫn thế của Thi thánh Đỗ Phủ',
@@ -209,7 +209,7 @@
     },
     {
       id: 20, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 2', weekInfo: 'Tuần 24 · Trang 55',
-      genreId: 1, topicId: 4, curriculumTrack: 'Soạn bài', era: 'Văn học trung đại (Thế kỉ XVI)',
+      genreId: 1, topicId: 11, curriculumTrack: 'Soạn bài', era: 'Văn học trung đại (Thế kỉ XVI)',
       title: 'Chuyện chức phán sự đền Tản Viên', author: 'Nguyễn Dữ (Truyền kì mạn lục)',
       coverImage: IMG.chess,
       theme: 'Khí phách cương trực diệt trừ gian tà của kẻ sĩ Việt Nam',
@@ -224,7 +224,7 @@
     },
     {
       id: 21, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 2', weekInfo: 'Tuần 27 · Trang 86',
-      genreId: 2, topicId: 1, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thế kỉ XVIII)',
+      genreId: 2, topicId: 7, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thế kỉ XVIII)',
       title: 'Tình cảnh lẻ loi của người chinh phụ (trích Chinh phụ ngâm)', author: 'Đặng Trần Côn — Bản dịch Đoàn Thị Điểm',
       coverImage: IMG.window,
       theme: 'Nỗi cô đơn khắc khoải và khát vọng hạnh phúc lứa đôi giữa thời chiến tranh phong kiến',
@@ -239,7 +239,7 @@
     },
     {
       id: 22, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 2', weekInfo: 'Tuần 29 · Trang 103',
-      genreId: 2, topicId: 1, curriculumTrack: 'Nghị luận văn học', era: 'Văn học trung đại (Đầu thế kỉ XIX)',
+      genreId: 2, topicId: 7, curriculumTrack: 'Nghị luận văn học', era: 'Văn học trung đại (Đầu thế kỉ XIX)',
       title: 'Trao duyên (trích Truyện Kiều)', author: 'Nguyễn Du',
       coverImage: IMG.scroll,
       theme: 'Bi kịch tình yêu tan vỡ và đức hy sinh cao đẹp, đầy giằng xé của Thúy Kiều',
@@ -256,7 +256,7 @@
     },
     {
       id: 23, gradeLevel: 10, textbookVolume: 'SGK Ngữ văn 10 — Tập 2', weekInfo: 'Tuần 30 · Trang 112',
-      genreId: 2, topicId: 4, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Đầu thế kỉ XIX)',
+      genreId: 2, topicId: 9, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Đầu thế kỉ XIX)',
       title: 'Chí khí anh hùng (trích Truyện Kiều)', author: 'Nguyễn Du',
       coverImage: IMG.fire,
       theme: 'Lý tưởng anh hùng tung hoành tự do và ước mơ công lý của Nguyễn Du qua Từ Hải',
@@ -273,7 +273,7 @@
     /* ===================== NGỮ VĂN 11 — TẬP 1 ===================== */
     {
       id: 24, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 1', weekInfo: 'Tuần 1 · Trang 3',
-      genreId: 6, topicId: 2, curriculumTrack: 'Soạn bài', era: 'Văn học trung đại (Cuối thế kỉ XVIII)',
+      genreId: 6, topicId: 13, curriculumTrack: 'Soạn bài', era: 'Văn học trung đại (Cuối thế kỉ XVIII)',
       title: 'Vào phủ chúa Trịnh (trích Thượng kinh kí sự)', author: 'Lê Hữu Trác',
       coverImage: IMG.dawn,
       theme: 'Bức tranh xa hoa mà thiếu sinh khí nơi phủ chúa Trịnh và nhân cách thanh cao của Hải Thượng Lãn Ông',
@@ -288,7 +288,7 @@
     },
     {
       id: 25, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 1', weekInfo: 'Tuần 2 · Trang 18',
-      genreId: 2, topicId: 1, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Cuối thế kỉ XVIII)',
+      genreId: 2, topicId: 7, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Cuối thế kỉ XVIII)',
       title: 'Tự tình (bài II)', author: 'Hồ Xuân Hương',
       coverImage: IMG.window,
       theme: 'Nỗi bi phẫn trước duyên phận hẩm hiu và khát vọng hạnh phúc mạnh mẽ của người phụ nữ',
@@ -303,7 +303,7 @@
     },
     {
       id: 26, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 1', weekInfo: 'Tuần 2 · Trang 21',
-      genreId: 2, topicId: 3, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Cuối thế kỉ XIX)',
+      genreId: 2, topicId: 10, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Cuối thế kỉ XIX)',
       title: 'Câu cá mùa thu (Thu điếu)', author: 'Nguyễn Khuyến',
       coverImage: IMG.lotus,
       theme: 'Vẻ đẹp điển hình của mùa thu làng cảnh đồng bằng Bắc Bộ và tâm sự yêu nước thầm kín',
@@ -318,7 +318,7 @@
     },
     {
       id: 27, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 1', weekInfo: 'Tuần 3 · Trang 29',
-      genreId: 2, topicId: 1, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Cuối thế kỉ XIX)',
+      genreId: 2, topicId: 7, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Cuối thế kỉ XIX)',
       title: 'Thương vợ', author: 'Trần Tế Xương',
       coverImage: IMG.kiln,
       theme: 'Hình ảnh người vợ tảo tần đức hạnh và tình thương vợ chân thành, giàu tự trào của Tú Xương',
@@ -333,7 +333,7 @@
     },
     {
       id: 28, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 1', weekInfo: 'Tuần 4 · Trang 37',
-      genreId: 2, topicId: 4, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thế kỉ XIX)',
+      genreId: 2, topicId: 9, curriculumTrack: 'Đọc hiểu', era: 'Văn học trung đại (Thế kỉ XIX)',
       title: 'Bài ca ngất ngưởng', author: 'Nguyễn Công Trứ',
       coverImage: IMG.scroll,
       theme: 'Bản lĩnh cá tính tự do, ý thức về tài năng và phong thái sống ung dung của Nguyễn Công Trứ',
@@ -379,7 +379,7 @@
     },
     {
       id: 31, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 1', weekInfo: 'Tuần 11 · Trang 107',
-      genreId: 1, topicId: 4, curriculumTrack: 'Nghị luận văn học', era: 'Văn học lãng mạn 1930–1945',
+      genreId: 1, topicId: 11, curriculumTrack: 'Nghị luận văn học', era: 'Văn học lãng mạn 1930–1945',
       title: 'Chữ người tử tù', author: 'Nguyễn Tuân (Vang bóng một thời)',
       coverImage: IMG.scroll,
       theme: 'Sự chiến thắng của cái Đẹp, cái Thiện và thiên lương trong sáng ngay giữa chốn ngục tù tăm tối',
@@ -411,7 +411,7 @@
     },
     {
       id: 33, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 1', weekInfo: 'Tuần 16 · Trang 184',
-      genreId: 3, topicId: 6, curriculumTrack: 'Đọc hiểu', era: 'Kịch lịch sử hiện đại (1941)',
+      genreId: 3, topicId: 8, curriculumTrack: 'Đọc hiểu', era: 'Kịch lịch sử hiện đại (1941)',
       title: 'Vĩnh biệt Cửu Trùng Đài (trích Vũ Như Tô)', author: 'Nguyễn Huy Tưởng',
       coverImage: IMG.chess,
       theme: 'Bi kịch giữa khát vọng nghệ thuật thuần túy cao siêu và lợi ích thiết thực của nhân dân',
@@ -428,7 +428,7 @@
     /* ===================== NGỮ VĂN 11 — TẬP 2 ===================== */
     {
       id: 34, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 2', weekInfo: 'Tuần 21 · Trang 21',
-      genreId: 2, topicId: 3, curriculumTrack: 'Nghị luận văn học', era: 'Phong trào Thơ mới 1932–1945',
+      genreId: 2, topicId: 10, curriculumTrack: 'Nghị luận văn học', era: 'Phong trào Thơ mới 1932–1945',
       title: 'Vội vàng', author: 'Xuân Diệu',
       coverImage: IMG.lotus,
       theme: 'Tình yêu cuộc sống trần thế cuồng nhiệt và quan niệm sống hết mình trước bước đi nghiệt ngã của thời gian',
@@ -444,7 +444,7 @@
     },
     {
       id: 35, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 2', weekInfo: 'Tuần 22 · Trang 28',
-      genreId: 2, topicId: 3, curriculumTrack: 'Nghị luận văn học', era: 'Phong trào Thơ mới 1932–1945',
+      genreId: 2, topicId: 10, curriculumTrack: 'Nghị luận văn học', era: 'Phong trào Thơ mới 1932–1945',
       title: 'Tràng giang', author: 'Huy Cận',
       coverImage: IMG.river,
       theme: 'Nỗi sầu vũ trụ mênh mang và tình yêu quê hương đất nước thầm kín của cái tôi Thơ mới',
@@ -459,7 +459,7 @@
     },
     {
       id: 36, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 2', weekInfo: 'Tuần 23 · Trang 38',
-      genreId: 2, topicId: 3, curriculumTrack: 'Nghị luận văn học', era: 'Phong trào Thơ mới 1932–1945',
+      genreId: 2, topicId: 10, curriculumTrack: 'Nghị luận văn học', era: 'Phong trào Thơ mới 1932–1945',
       title: 'Đây thôn Vĩ Dạ', author: 'Hàn Mặc Tử',
       coverImage: IMG.lotus,
       theme: 'Bức tranh xứ Huế tinh khôi mộng ảo và niềm thiết tha yêu đời, khao khát giao cảm trong tuyệt vọng',
@@ -503,7 +503,7 @@
     },
     {
       id: 39, gradeLevel: 11, textbookVolume: 'SGK Ngữ văn 11 — Tập 2', weekInfo: 'Tuần 26 · Trang 59',
-      genreId: 2, topicId: 3, curriculumTrack: 'Đọc hiểu', era: 'Thơ lãng mạn Nga (Thế kỉ XIX)',
+      genreId: 2, topicId: 7, curriculumTrack: 'Đọc hiểu', era: 'Thơ lãng mạn Nga (Thế kỉ XIX)',
       title: 'Tôi yêu em', author: 'A. X. Pu-skin',
       coverImage: IMG.window,
       theme: 'Vẻ đẹp chân thành, cao thượng và vị tha trong tình yêu đơn phương',
@@ -566,7 +566,7 @@
     },
     {
       id: 43, gradeLevel: 12, textbookVolume: 'SGK Ngữ văn 12 — Tập 1', weekInfo: 'Tuần 15 · Tập 1',
-      genreId: 2, topicId: 3, curriculumTrack: 'Đọc hiểu', era: 'Thơ Việt Nam sau 1975',
+      genreId: 2, topicId: 9, curriculumTrack: 'Đọc hiểu', era: 'Thơ Việt Nam sau 1975',
       title: 'Đàn ghi ta của Lor-ca', author: 'Thanh Thảo',
       coverImage: IMG.kiln,
       theme: 'Khúc tưởng niệm đầy ngưỡng mộ dành cho thiên tài thơ ca tự do Tây Ban Nha Phê-đê-ri-cô Gác-xi-a Lor-ca',
@@ -581,7 +581,7 @@
     },
     {
       id: 44, gradeLevel: 12, textbookVolume: 'SGK Ngữ văn 12 — Tập 1', weekInfo: 'Tuần 16 · Tập 1',
-      genreId: 6, topicId: 3, curriculumTrack: 'Nghị luận văn học', era: 'Văn học hiện đại 1945–1975 (1960)',
+      genreId: 6, topicId: 13, curriculumTrack: 'Nghị luận văn học', era: 'Văn học hiện đại 1945–1975 (1960)',
       title: 'Người lái đò Sông Đà', author: 'Nguyễn Tuân',
       coverImage: IMG.river,
       theme: 'Ca ngợi thiên nhiên Tây Bắc hùng vĩ thơ mộng và "chất vàng mười" của người lao động bình dị',
@@ -598,7 +598,7 @@
     },
     {
       id: 45, gradeLevel: 12, textbookVolume: 'SGK Ngữ văn 12 — Tập 1', weekInfo: 'Tuần 17 · Tập 1',
-      genreId: 6, topicId: 3, curriculumTrack: 'Nghị luận văn học', era: 'Văn học sau 1975 (1981)',
+      genreId: 6, topicId: 13, curriculumTrack: 'Nghị luận văn học', era: 'Văn học sau 1975 (1981)',
       title: 'Ai đã đặt tên cho dòng sông?', author: 'Hoàng Phủ Ngọc Tường',
       coverImage: IMG.river,
       theme: 'Bản tình ca văn hóa – lịch sử say đắm về dòng sông Hương và tâm hồn xứ Huế',
@@ -616,7 +616,7 @@
     /* ===================== NGỮ VĂN 12 — TẬP 2 ===================== */
     {
       id: 46, gradeLevel: 12, textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 23 · Tập 2',
-      genreId: 1, topicId: 3, curriculumTrack: 'Nghị luận văn học', era: 'Văn học chống Mỹ (1965)',
+      genreId: 1, topicId: 12, curriculumTrack: 'Nghị luận văn học', era: 'Văn học chống Mỹ (1965)',
       title: 'Rừng xà nu', author: 'Nguyễn Trung Thành',
       coverImage: IMG.fire,
       theme: 'Bản anh hùng ca về sức sống bất diệt và tinh thần đồng khởi của đồng bào Tây Nguyên',
@@ -632,7 +632,7 @@
     },
     {
       id: 47, gradeLevel: 12, textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 24 · Tập 2',
-      genreId: 1, topicId: 3, curriculumTrack: 'Đọc hiểu', era: 'Văn học chống Mỹ (1966)',
+      genreId: 1, topicId: 12, curriculumTrack: 'Đọc hiểu', era: 'Văn học chống Mỹ (1966)',
       title: 'Những đứa con trong gia đình', author: 'Nguyễn Thi',
       coverImage: IMG.fire,
       theme: 'Truyền thống yêu nước căm thù giặc chảy mãi như "khúc sông" nối tiếp giữa các thế hệ Nam Bộ',
@@ -647,7 +647,7 @@
     },
     {
       id: 48, gradeLevel: 12, textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 25 · Tập 2',
-      genreId: 1, topicId: 1, curriculumTrack: 'Nghị luận văn học', era: 'Văn học đổi mới sau 1975 (1983)',
+      genreId: 1, topicId: 11, curriculumTrack: 'Nghị luận văn học', era: 'Văn học đổi mới sau 1975 (1983)',
       title: 'Chiếc thuyền ngoài xa', author: 'Nguyễn Minh Châu',
       coverImage: IMG.wave,
       theme: 'Mối quan hệ giữa Nghệ thuật và Đời sống — cần nhìn con người và cuộc đời bằng cái nhìn đa diện, sâu sắc',
@@ -679,7 +679,7 @@
     },
     {
       id: 50, gradeLevel: 12, textbookVolume: 'SGK Ngữ văn 12 — Tập 2', weekInfo: 'Tuần 26 · Tập 2',
-      genreId: 1, topicId: 1, curriculumTrack: 'Đọc hiểu', era: 'Văn học đổi mới sau 1975',
+      genreId: 1, topicId: 11, curriculumTrack: 'Đọc hiểu', era: 'Văn học đổi mới sau 1975',
       title: 'Một người Hà Nội', author: 'Nguyễn Khải',
       coverImage: IMG.porridge,
       theme: 'Cốt cách thanh lịch, tự trọng và bản lĩnh gìn giữ văn hóa truyền thống của người Hà Nội',
@@ -1283,7 +1283,54 @@
   for (const id of [4, 6, 8, 102, 103, 105, 106, 107, 108, 109, 110, 113, 114, 115,
     701, 702, 712, 721, 722, 731, 732, 734, 735, 736]) LEVELS_321[id] = 'Phân tích';
 
+  // Mã chủ đề trước khi sửa giúp nhận diện tác phẩm mẫu trong kho cũ.
+  const CATALOG_DATE = '2026-12-30T08:50:00.000Z';
+  const EXTRA_TOPICS = [
+    { id: 9, genreId: 2, name: 'Chí hướng, nhân cách và tâm sự của thi nhân' },
+    { id: 10, genreId: 2, name: 'Thiên nhiên, tình người và cái tôi trữ tình' },
+    { id: 11, genreId: 1, name: 'Lựa chọn của con người trước cái đẹp, cái thiện và nghịch cảnh' },
+    { id: 12, genreId: 1, name: 'Gia đình và cộng đồng trong chiến tranh' },
+    { id: 13, genreId: 6, name: 'Con người, cảnh sắc và văn hóa qua ngòi bút ký' },
+    { id: 14, genreId: 5, name: 'Cộng đồng, tình nghĩa và khát vọng trong văn học dân gian' },
+  ].map(t => ({ ...t, order: t.id, status: 'visible', createdAt: CATALOG_DATE, updatedAt: CATALOG_DATE }));
+  const OLD_WORK_TOPICS = {
+    21: 1, 22: 1, 25: 1, 27: 1, 48: 1, 50: 1,
+    24: 2,
+    7: 3, 17: 3, 18: 3, 26: 3, 34: 3, 35: 3, 36: 3, 39: 3, 43: 3, 44: 3, 45: 3, 46: 3, 47: 3,
+    13: 4, 14: 4, 15: 4, 16: 4, 20: 4, 23: 4, 28: 4, 31: 4,
+    9: 5, 10: 5, 11: 5, 12: 5,
+    8: 6, 33: 6,
+  };
+  for (const work of WORKS) {
+    if (OLD_WORK_TOPICS[work.id]) work.updatedAt = CATALOG_DATE;
+  }
+
+  // Mốc Git của lần thêm và lần sửa nội dung, tính theo UTC. Không đổi ngày khi tải lại trang.
+  const v20 = '2026-12-17T17:51:44.000Z';  // 4dbfb3b
+  const v31 = '2026-12-27T02:00:35.000Z';  // 3f842db
+  const v32 = '2026-12-27T15:39:28.000Z';  // 442a6f4
+  const v321 = '2026-12-28T17:41:02.000Z'; // 51d9a26
+  function stamp(rows, createdAt, updatedAt = createdAt) {
+    for (const row of rows) {
+      row.createdAt = createdAt;
+      row.updatedAt = updatedAt;
+    }
+  }
+  stamp(EXTRA_OUTLINES, v20);
+  stamp(EXTRA_WRITING_TASKS.filter(t => t.id <= 104), v20, v31);
+  stamp(TASKS_321, v321);
+  stamp(ADDED_NODES, v31);
+  stamp(PATHS_321, v321);
+  stamp(EXTRA_QUIZ_QUESTIONS.filter(q => q.id <= 116), v20);
+  stamp(ADDED_QUESTIONS, v31);
+  stamp(PRACTICE_QUESTIONS, v31);
+  stamp(REVIEW_QUESTIONS, v32);
+  for (const q of REVIEW_QUESTIONS) {
+    if (OLD_OPTIONS_320[q.id]) q.updatedAt = v321;
+  }
+
   window.VANFLOW_SGK_PACK = {
+    EXTRA_TOPICS, OLD_WORK_TOPICS,
     PATHS_321, TASKS_321, LEVELS_321, OLD_OPTIONS_320,
     REVIEW_QUESTIONS,
     ADDED_NODES,

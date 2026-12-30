@@ -8,10 +8,10 @@
       "role": "student",
       "class": "12A1",
       "school": "THPT Chu Văn An",
-      "essayAvg": 7.5,
+      "essayAvg": 5.88,
       "status": "active",
       "createdAt": "2026-09-05T08:00:00.000Z",
-      "updatedAt": "2026-11-20T14:30:00.000Z"
+      "updatedAt": "2026-12-30T08:50:00.000Z"
     },
     {
       "id": 2,
@@ -45,12 +45,12 @@
       "email": "phamhoangnam@vanflow.edu.vn",
       "password": "password123",
       "role": "student",
-      "class": "11A2",
+      "class": "12A1",
       "school": "THPT Chu Văn An",
       "essayAvg": 5.5,
       "status": "disabled",
       "createdAt": "2026-09-06T09:00:00.000Z",
-      "updatedAt": "2026-11-10T11:20:00.000Z"
+      "updatedAt": "2026-12-30T08:50:00.000Z"
     },
     {
       "id": 5,
@@ -209,6 +209,24 @@
       "status": "archived",
       "createdAt": "2026-09-02T08:50:00.000Z",
       "updatedAt": "2026-11-01T09:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "genreId": 2,
+      "name": "Tình yêu, tình thân và khát vọng hạnh phúc trong thơ",
+      "order": 7,
+      "status": "visible",
+      "createdAt": "2026-12-30T08:50:00.000Z",
+      "updatedAt": "2026-12-30T08:50:00.000Z"
+    },
+    {
+      "id": 8,
+      "genreId": 3,
+      "name": "Xung đột giữa khát vọng cá nhân và thực tại trong kịch",
+      "order": 8,
+      "status": "visible",
+      "createdAt": "2026-12-30T08:50:00.000Z",
+      "updatedAt": "2026-12-30T08:50:00.000Z"
     }
   ],
   "works": [
@@ -353,7 +371,7 @@
     {
       "id": 7,
       "genreId": 2,
-      "topicId": 3,
+      "topicId": 7,
       "title": "Sóng",
       "author": "Xuân Quỳnh",
       "gradeLevel": 11,
@@ -371,12 +389,12 @@
       "createdBy": 2,
       "status": "draft",
       "createdAt": "2026-11-20T15:00:00.000Z",
-      "updatedAt": "2026-11-22T10:00:00.000Z"
+      "updatedAt": "2026-12-30T08:50:00.000Z"
     },
     {
       "id": 8,
       "genreId": 3,
-      "topicId": 6,
+      "topicId": 8,
       "title": "Hồn Trương Ba, da hàng thịt",
       "author": "Lưu Quang Vũ",
       "gradeLevel": 12,
@@ -394,7 +412,7 @@
       "createdBy": 2,
       "status": "archived",
       "createdAt": "2026-10-01T08:00:00.000Z",
-      "updatedAt": "2026-11-12T16:00:00.000Z"
+      "updatedAt": "2026-12-30T08:50:00.000Z"
     }
   ],
   "galleryItems": [

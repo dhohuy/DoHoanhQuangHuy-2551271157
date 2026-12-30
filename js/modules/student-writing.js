@@ -1129,6 +1129,12 @@
             }
             persistEssay = null;
             clearEssayAutosave(task.id);
+            // Khi nộp lại, lượt mới chưa có điểm thay cho lượt đã được yêu cầu sửa.
+            if (nextStatus !== 'draft' && latestSubsNow.some(s => Number(s.studentId) === Number(user.id)
+                && Number(s.taskId) === Number(task.id) && Number.isFinite(s.score))) {
+              try { await window.VF.api.recalcStudentEssayAvg(user.id); }
+              catch (_) { window.VF.toast('Đã nộp bài nhưng chưa cập nhật được điểm trung bình.', 'warning'); }
+            }
             window.VF.toast(
               nextStatus === 'draft'
                 ? `Đã lưu bản nháp (${wordCount} từ — Bước 6 giữ trạng thái Đang viết nháp).`

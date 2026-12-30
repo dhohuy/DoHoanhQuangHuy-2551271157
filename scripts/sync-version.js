@@ -21,7 +21,7 @@ const htmlFiles = [path.join(repoRoot, 'index.html')].concat(
 );
 
 // Đồng bộ mọi tài nguyên nội bộ (css/*, js/*, assets/data/*, assets/icons/*) dùng chung 1 ?v=<versionTag>
-const assetRe = /((?:href|src)=["'])((?:\.\.\/)?(?:css|js|assets\/data|assets\/icons)\/[^"'?]+\.(?:css|js|svg))(?:\?v=[0-9.]+)?(["'])/g;
+const assetRe = /((?:href|src)=["'])((?:\.\.\/)?(?:css|js|assets\/data|assets\/icons)\/[^"'?]+\.(?:css|js|svg))(?:\?v=[0-9.]+)?((?:&amp;data=\d+)?["'])/g;
 
 let updatedHtml = 0;
 for (const filePath of htmlFiles) {

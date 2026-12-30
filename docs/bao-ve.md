@@ -19,23 +19,23 @@
 | [student-writing.html](../pages/student-writing.html) | [saveOrSubmit · dòng 1052](../js/modules/student-writing.js#L1052) | essaySubmissions, self_assessment | Nộp lại và kiểm tra lượt mới chờ phiếu mới |
 | [student-quiz.html](../pages/student-quiz.html) | [finishQuiz · dòng 389](../js/modules/student-quiz.js#L389) | quizQuestions, quizResults | Chọn sai rồi làm lại câu sai |
 | [teacher-dashboard.html](../pages/teacher-dashboard.html) | [renderDashboard · dòng 60](../js/modules/teacher-dashboard.js#L60) | users, essaySubmissions | So số chờ chấm với hàng đợi cùng lớp |
-| [teacher-work-manage.html](../pages/teacher-work-manage.html) | [renderQuizTab · dòng 837](../js/modules/teacher-work-manage.js#L837) | quizQuestions | Thêm câu thử cho Tây Tiến, kiểm tra đúng tác phẩm khi lưu trữ |
+| [teacher-work-manage.html](../pages/teacher-work-manage.html) | [renderQuizTab · dòng 925](../js/modules/teacher-work-manage.js#L925) | quizQuestions | Thêm câu thử cho Tây Tiến, kiểm tra đúng tác phẩm khi lưu trữ |
 | [teacher-outline-build.html](../pages/teacher-outline-build.html) | [captureForm · dòng 82](../js/modules/teacher-outline-build.js#L82) | outlines | Nhân bản khung, kiểm tra bản nháp |
 | [teacher-assignment.html](../pages/teacher-assignment.html) | [syncOutlines · dòng 263](../js/modules/teacher-assignment.js#L263) | writingTasks, outlines | Đổi tác phẩm, danh sách khung đổi theo |
 | [teacher-grading.html](../pages/teacher-grading.html) | [renderGradingPanel · dòng 267](../js/modules/teacher-grading.js#L267) | essaySubmissions, rubricScores | Yêu cầu sửa với nhận xét quá ngắn |
 | [admin-dashboard.html](../pages/admin-dashboard.html) | [buildCurrentRecords · dòng 54](../js/modules/admin-dashboard.js#L54) | users, works, quizResults | Cập nhật hai lần, một dòng mới nhất |
 | [admin-user-management.html](../pages/admin-user-management.html) | [renderUsers · dòng 55](../js/modules/admin-user-management.js#L55) | users | Không thể khóa chính mình |
-| [admin-config.html](../pages/admin-config.html) | [renderSettingsTab · dòng 373](../js/modules/admin-config.js#L373) | settings | Nhập mức tối thiểu 49 từ, kiểm tra lỗi |
+| [admin-config.html](../pages/admin-config.html) | [renderSettingsTab · dòng 394](../js/modules/admin-config.js#L394) | settings | Nhập mức tối thiểu 49 từ, kiểm tra lỗi |
 
 ## Các hàm dùng chung
 
 - **js/toolkit-ui.js** — [loadState](../js/toolkit-ui.js#L679) · [saveArtifact](../js/toolkit-ui.js#L2634) · [saveSelfAssessment](../js/toolkit-ui.js#L3047) · [getWorkProgress](../js/toolkit-ui.js#L3190) · [syncDerivedProgress](../js/toolkit-ui.js#L3540) · [renderWorkStudyPath](../js/toolkit-ui.js#L3794) · [renderJourneyHub](../js/toolkit-ui.js#L3925)
 - **js/ui.js** — [normalizeSubmissions](../js/ui.js#L439) · [studyAvailability](../js/ui.js#L549) · [mountReadingToolbar](../js/ui.js#L735) · [initRoleLayout](../js/ui.js#L1366) · [confirmDialog](../js/ui.js#L1568)
 - **js/ai-chatbot.js** — [checkGeminiCompliance](../js/ai-chatbot.js#L212) · [callGeminiStream](../js/ai-chatbot.js#L669) · [buildLocalSmartReply](../js/ai-chatbot.js#L819) · [initChatbotWidget](../js/ai-chatbot.js#L1201) · [sendMessage](../js/ai-chatbot.js#L1838)
-- **js/modules/student-writing.js** — [loadAll](../js/modules/student-writing.js#L279) · [renderEditor](../js/modules/student-writing.js#L415) · [saveOrSubmit](../js/modules/student-writing.js#L1052) · [renderSelfAssessmentWorkspace](../js/modules/student-writing.js#L1181)
+- **js/modules/student-writing.js** — [loadAll](../js/modules/student-writing.js#L279) · [renderEditor](../js/modules/student-writing.js#L415) · [saveOrSubmit](../js/modules/student-writing.js#L1052) · [renderSelfAssessmentWorkspace](../js/modules/student-writing.js#L1187)
 - **js/modules/student-work-view.js** — [getFilteredWorks](../js/modules/student-work-view.js#L80) · [selectWorkById](../js/modules/student-work-view.js#L188) · [refreshStudyPath](../js/modules/student-work-view.js#L1084) · [switchWorkTab](../js/modules/student-work-view.js#L1097)
 
-- **Cập nhật 3.2.1** — [checkQuizTarget](../js/modules/teacher-work-manage.js#L820) kiểm tra câu hỏi trước khi sửa hoặc lưu trữ. [upgrade321](../js/api.js#L44) bổ sung học liệu cho kho cũ.
+- **Cập nhật 3.2.1** — [checkQuizTarget](../js/modules/teacher-work-manage.js#L908) kiểm tra câu hỏi trước khi sửa hoặc lưu trữ. [upgrade321](../js/api.js#L44) bổ sung học liệu cho kho cũ.
 
 ## Ba bài tập độc lập, mỗi bài năm phút
 

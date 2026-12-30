@@ -49,8 +49,17 @@
       }
     }
 
-    function confirmHide(item, field) {
-      const count = cache.works.filter(w => Number(w[field]) === Number(item.id)).length;
+    async function confirmHide(item, field) {
+      const works = await window.VF.api.getAll('works', { includeArchived: true, ignoreDemoState: true, delay: 0 });
+      const count = works.filter(w => Number(w[field]) === Number(item.id)).length;
+      if (field === 'topicId' && count) {
+        await window.VF.confirmDialog({
+          title: 'Chủ đề đang được sử dụng',
+          message: `Có ${count} tác phẩm còn gắn với “${item.name}”, tính cả kho lưu trữ. Hãy chuyển các tác phẩm sang chủ đề khác trước khi ẩn.`,
+          confirmLabel: 'Đã hiểu', cancelLabel: 'Quay lại',
+        });
+        return false;
+      }
       return window.VF.confirmDialog({
         title: field === 'genreId' ? 'Ẩn thể loại?' : 'Ẩn chủ đề?',
         message: `Có ${count} tác phẩm đang dùng “${item.name}”. Các tác phẩm và dữ liệu liên quan vẫn được giữ khi ẩn mục này.`,
@@ -354,8 +363,20 @@
         await window.VF.withSubmitGuard(
           submitBtn,
           async () => {
-            if (editingTopicId) {
-              await window.VF.api.update('topics', editingTopicId, payload);
+            if (edit) {
+              const current = await window.VF.api.getById('topics', edit.id);
+              if (!current || current.updatedAt !== edit.updatedAt || !form.isConnected) {
+                window.VF.toast('Chủ đề đã thay đổi. Hãy tải lại trang trước khi lưu.', 'warning');
+                return;
+              }
+              if (Number(edit.genreId) !== payload.genreId) {
+                const works = await window.VF.api.getAll('works', { includeArchived: true, ignoreDemoState: true, delay: 0 });
+                if (works.some(w => Number(w.topicId) === Number(edit.id))) {
+                  window.VF.showFieldError(form.elements.genreId, 'Hãy chuyển các tác phẩm khỏi chủ đề này trước khi đổi thể loại.');
+                  return;
+                }
+              }
+              await window.VF.api.update('topics', edit.id, payload);
               window.VF.toast('Đã cập nhật chủ đề chương trình!', 'success');
             } else {
               await window.VF.api.create('topics', payload);

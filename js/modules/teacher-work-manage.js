@@ -48,7 +48,7 @@
         const [works, genres, topics, nodes, characters, gallery, tasks, quizzes] = await Promise.all([
           window.VF.api.getAll('works', { includeArchived: true, delay: 70 }),
           window.VF.api.getAll('genres', { ignoreDemoState: true, delay: 0 }),
-          window.VF.api.getAll('topics', { ignoreDemoState: true, delay: 0 }),
+          window.VF.api.getAll('topics', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('workNodes', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('characters', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
           window.VF.api.getAll('galleryItems', { includeArchived: true, ignoreDemoState: true, delay: 0 }),
@@ -134,6 +134,10 @@
     function renderWorksTab(body) {
       const genreMap = new Map(cache.genres.map((g) => [Number(g.id), g.name]));
       const editing = editingWorkId ? cache.works.find((w) => Number(w.id) === Number(editingWorkId)) : null;
+      const coverOptions = [{ path: '', label: 'Bìa theo tên tác phẩm' }, ...GALLERY_ART_OPTIONS];
+      if (editing?.coverImage && !coverOptions.some(opt => opt.path === editing.coverImage)) {
+        coverOptions.unshift({ path: editing.coverImage, label: 'Giữ bìa hiện tại' });
+      }
 
       const filtered = cache.works.filter((w) => {
         const matchStatus = statusFilterVal === 'all' || w.status === statusFilterVal;
@@ -256,6 +260,7 @@
                 <div class="form-group">
                   <label class="form-label" for="wfGenre">Thể loại</label>
                   <select id="wfGenre" name="genreId" class="form-control">
+                ${editing && !genreMap.has(Number(editing.genreId)) ? `<option value="${Number(editing.genreId)}" selected>Giữ thể loại đang ẩn</option>` : ''}
                     ${cache.genres
                       .map(
                         (g) =>
@@ -291,11 +296,16 @@
                 </div>
               </div>
               <div class="form-group">
-                <label class="form-label" for="wfCover">Ảnh bìa minh họa SVG</label>
+              <label class="form-label" for="wfTopic">Chủ đề chương trình</label>
+              <select id="wfTopic" name="topicId" class="form-control" aria-describedby="wfTopicHint"></select>
+              <p id="wfTopicHint" class="text-sm text-muted" style="margin:5px 0 0;" aria-live="polite"></p>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wfCover">Ảnh bìa tác phẩm</label>
                 <select id="wfCover" name="coverImage" class="form-control">
-                  ${GALLERY_ART_OPTIONS.map(
+                ${coverOptions.map(
                     (opt) =>
-                      `<option value="${opt.path}" ${editing && editing.coverImage === opt.path ? 'selected' : ''}>${window.VF.escapeHtml(opt.label)}</option>`
+                    `<option value="${window.VF.escapeHtml(opt.path)}" ${editing && editing.coverImage === opt.path ? 'selected' : ''}>${window.VF.escapeHtml(opt.label)}</option>`
                   ).join('')}
                 </select>
               </div>
@@ -388,9 +398,52 @@
         })
       );
 
-      document.getElementById('workForm').addEventListener('submit', async (e) => {
+      const workForm = document.getElementById('workForm');
+      const fields = workForm.elements;
+      if (editing?.status === 'archived') {
+        fields.status.add(new Option('Đang lưu trữ', 'archived', true, true));
+      }
+
+      // Giữ nguyên liên kết cũ khi chỉ sửa tên, tác giả hoặc lời giới thiệu.
+      function showTopicHint() {
+        const selected = fields.topicId.selectedOptions[0];
+        const hint = document.getElementById('wfTopicHint');
+        hint.textContent = selected.dataset.legacy ||
+          (fields.topicId.options.length === 1 ? 'Chưa có chủ đề cho thể loại này.' : '');
+        hint.hidden = !hint.textContent;
+      }
+      function fillTopics() {
+        const genreId = Number(fields.genreId.value);
+        const topics = cache.topics.filter(t => Number(t.genreId) === genreId && t.status !== 'archived');
+        const current = genreId === Number(editing?.genreId) ? editing.topicId : null;
+        fields.topicId.replaceChildren(new Option('Chưa gắn chủ đề', ''));
+        for (const item of topics) fields.topicId.add(new Option(item.name, item.id));
+        if (current != null) {
+          if (!topics.some(t => Number(t.id) === Number(current))) {
+            const old = cache.topics.find(t => Number(t.id) === Number(current));
+            const option = new Option('Giữ chủ đề hiện tại', current);
+            option.dataset.legacy = '“' + (old?.name || '#' + current) + '” ' +
+              (old && old.status !== 'archived' ? 'thuộc thể loại khác.' : 'không còn trong danh mục đang dùng.');
+            fields.topicId.add(option);
+          }
+          fields.topicId.value = String(current);
+        }
+        showTopicHint();
+      }
+      fillTopics();
+      fields.genreId.addEventListener('change', fillTopics);
+      fields.topicId.addEventListener('change', showTopicHint);
+      const original = new FormData(workForm);
+
+      workForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const form = e.target;
+        const submitted = new FormData(form);
+        const changed = key => !editing || submitted.get(key) !== original.get(key);
+        if (editing && !Array.from(original.keys()).some(changed)) {
+          window.VF.toast('Tác phẩm chưa có thay đổi.', 'info');
+          return;
+        }
         const check = window.VF.validateForm(form, [
           { name: 'title', label: 'Tên tác phẩm', required: true, minLength: 2 },
           { name: 'author', label: 'Tác giả', required: true, minLength: 2 },
@@ -400,33 +453,52 @@
         ]);
         if (!check.valid) return;
 
-        const payload = {
-          genreId: Number(form.elements.genreId.value),
-          topicId: cache.topics[0] ? Number(cache.topics[0].id) : 1,
+        const values = {
+          genreId: Number(fields.genreId.value),
+          topicId: fields.topicId.value ? Number(fields.topicId.value) : null,
           title: check.data.title,
           author: check.data.author,
-          gradeLevel: Number(form.elements.gradeLevel.value),
-          curriculumTrack: form.elements.curriculumTrack.value,
-          era: editing ? editing.era : 'Văn học Việt Nam THPT',
-          coverImage: form.elements.coverImage.value,
-          featuredQuote: form.elements.quoteText.value.trim()
-            ? { text: form.elements.quoteText.value.trim(), source: `${check.data.author} — ${check.data.title}` }
-            : editing ? editing.featuredQuote : null,
+          gradeLevel: Number(fields.gradeLevel.value),
+          curriculumTrack: fields.curriculumTrack.value,
+          coverImage: fields.coverImage.value,
           summary: check.data.summary,
-          content: check.data.content,
-          isCustomContent: true,
           theme: check.data.theme,
-          featured: editing ? Boolean(editing.featured) : false,
-          createdBy: user.id,
-          status: form.elements.status.value,
+          status: fields.status.value,
         };
+        // Văn bản SGK trong ô đọc có thể dài hơn bản tóm tắt trong kho.
+        // Chỉ đánh dấu là bản tự soạn khi giáo viên trực tiếp sửa văn bản.
+        const payload = editing ? {} : { createdBy: user.id, featured: false, era: 'Văn học Việt Nam THPT' };
+        for (const key of Object.keys(values)) {
+          if (changed(key)) payload[key] = values[key];
+        }
+        if (changed('content')) {
+          payload.content = check.data.content;
+          payload.isCustomContent = true;
+        }
+        if (changed('quoteText')) {
+          const text = fields.quoteText.value.trim();
+          payload.featuredQuote = text ? { text, source: `${check.data.author} — ${check.data.title}` } : null;
+        }
 
         const submitBtn = form.querySelector('button[type="submit"]');
         await window.VF.withSubmitGuard(
           submitBtn,
           async () => {
-            if (editingWorkId) {
-              await window.VF.api.update('works', editingWorkId, payload);
+            if (values.topicId && (changed('topicId') || changed('genreId'))) {
+              const topic = await window.VF.api.getById('topics', values.topicId);
+              if (!topic || topic.status !== 'visible' || Number(topic.genreId) !== values.genreId) {
+                window.VF.toast('Chủ đề đã thay đổi. Hãy tải lại danh mục trước khi lưu.', 'warning');
+                return;
+              }
+            }
+            if (editing) {
+              const current = await window.VF.api.getById('works', editing.id);
+              if (!current || current.updatedAt !== editing.updatedAt || current.status !== editing.status ||
+                  editingWorkId !== Number(editing.id) || !form.isConnected) {
+                window.VF.toast('Tác phẩm đã thay đổi. Hãy tải lại để kiểm tra trước khi lưu.', 'warning');
+                return;
+              }
+              await window.VF.api.update('works', editing.id, payload);
               window.VF.toast('Đã cập nhật tác phẩm thành công!', 'success');
             } else {
               const created = await window.VF.api.create('works', payload);
@@ -447,6 +519,8 @@
       const workNodes = cache.nodes.filter((n) => Number(n.workId) === Number(work.id) && n.status !== 'archived');
       const workChars = cache.characters.filter((c) => Number(c.workId) === Number(work.id) && c.status !== 'archived');
       const editNode = editingNodeId ? workNodes.find((n) => Number(n.id) === Number(editingNodeId)) : null;
+      if (!editNode) editingNodeId = null;
+      const endpoints = workNodes.filter(n => n.id !== editNode?.id);
 
       body.innerHTML = `
         <div class="filter-bar">
@@ -502,13 +576,14 @@
                   <div class="form-group">
                     <label class="form-label" for="nfFrom">Nối từ nút</label>
                     <select id="nfFrom" name="fromNodeId" class="form-control">
-                      ${workNodes.map((n) => `<option value="${n.id}" ${editNode && Number(editNode.fromNodeId) === Number(n.id) ? 'selected' : ''}>${window.VF.escapeHtml(n.label)}</option>`).join('')}
+                      ${endpoints.map((n) => `<option value="${n.id}" ${editNode && Number(editNode.fromNodeId) === Number(n.id) ? 'selected' : ''}>${window.VF.escapeHtml(n.label)}</option>`).join('')}
                     </select>
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="nfTo">Đến nút</label>
                     <select id="nfTo" name="toNodeId" class="form-control">
-                      ${workNodes.map((n) => `<option value="${n.id}" ${editNode && Number(editNode.toNodeId) === Number(n.id) ? 'selected' : ''}>${window.VF.escapeHtml(n.label)}</option>`).join('')}
+                      <option value="">Tự nối theo bố cục bản đồ</option>
+                      ${endpoints.map((n) => `<option value="${n.id}" ${editNode && Number(editNode.toNodeId) === Number(n.id) ? 'selected' : ''}>${window.VF.escapeHtml(n.label)}</option>`).join('')}
                     </select>
                   </div>
                 </div>
@@ -671,17 +746,30 @@
           order: Number(form.elements.order.value) || workNodes.length + 1,
           x: Number(check.data.x),
           y: Number(check.data.y),
-          fromNodeId: isRel && form.elements.fromNodeId ? Number(form.elements.fromNodeId.value) : undefined,
-          toNodeId: isRel && form.elements.toNodeId ? Number(form.elements.toNodeId.value) : undefined,
           status: 'active',
         };
+        // Sửa nhãn hoặc tọa độ sự kiện không được xóa đường nối có sẵn.
+        if (isRel) {
+          payload.fromNodeId = Number(form.elements.fromNodeId.value);
+          payload.toNodeId = Number(form.elements.toNodeId.value) || null;
+        } else if (editNode?.type === 'relation') {
+          payload.fromNodeId = null;
+          payload.toNodeId = null;
+        }
 
         const submitBtn = form.querySelector('button[type="submit"]');
         await window.VF.withSubmitGuard(
           submitBtn,
           async () => {
-            if (editingNodeId) {
-              await window.VF.api.update('workNodes', editingNodeId, payload);
+            if (!form.isConnected || Number(selectedWorkId) !== Number(work.id)) return;
+            if (editNode) {
+              const current = await window.VF.api.getById('workNodes', editNode.id);
+              if (!current || current.workId !== work.id || current.status === 'archived' ||
+                  current.updatedAt !== editNode.updatedAt || !form.isConnected) {
+                window.VF.toast('Mắt xích đã thay đổi. Hãy tải lại bản đồ trước khi lưu.', 'warning');
+                return;
+              }
+              await window.VF.api.update('workNodes', editNode.id, payload);
               window.VF.toast('Đã cập nhật mắt xích trên Bản đồ SVG!', 'success');
             } else {
               await window.VF.api.create('workNodes', payload);

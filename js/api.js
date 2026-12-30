@@ -68,7 +68,8 @@
     for (const question of db.quizQuestions) {
       if (question.status !== 'active') continue;
       const model = original.find(q => q.workId === question.workId && q.question === question.question);
-      if (!model || model.correctIndex !== question.correctIndex || model.updatedAt !== question.updatedAt
+      // Trước khi bổ sung ngày cho gói SGK, câu gốc chưa có updatedAt.
+      if (!model || model.correctIndex !== question.correctIndex || (question.updatedAt && model.updatedAt !== question.updatedAt)
           || question.hint !== model.hint || question.explanation !== model.explanation) continue;
       const old = pack.OLD_OPTIONS_320[model.id];
       if (old && JSON.stringify(question.options) === JSON.stringify(old)) {
@@ -80,6 +81,77 @@
     }
     db.materials321 = true;
     db.quizOptions321 = true;
+    return true;
+  }
+
+  // Chỉ chuyển các mẫu còn nguyên. Không đặt lại kho hay đổi mã do người dùng tạo.
+  function upgradeCatalog(db, pack) {
+    const seed = window.VANFLOW_SEED_DB;
+    if (db.catalog321 || !pack?.EXTRA_TOPICS || !seed?.topics?.some(t => t.id === 8)
+        || !Array.isArray(db.topics)) return false;
+
+    // Kho cũ có thể đã dùng mã 7–14. Không chiếm mã hoặc mở lại chủ đề đã ẩn.
+    const newTopics = [...seed.topics.filter(t => t.id === 7 || t.id === 8), ...pack.EXTRA_TOPICS];
+    let next = Math.max(...db.topics.map(t => Number(t.id) || 0), ...newTopics.map(t => t.id)) + 1;
+    const ids = new Map();
+    for (const topic of newTopics) {
+      let found = db.topics.find(t => t.name === topic.name);
+      if (!found) {
+        found = clone(topic);
+        if (db.topics.some(t => Number(t.id) === topic.id)) found.id = next++;
+        db.topics.push(found);
+      }
+      if (found.status === 'visible' && Number(found.genreId) === topic.genreId) ids.set(topic.id, found.id);
+    }
+
+    const models = [...seed.works, ...pack.WORKS];
+    for (const work of db.works) {
+      const previous = pack.OLD_WORK_TOPICS[work.id];
+      if (!previous || work.topicId !== previous || work.isCustomContent) continue;
+      const model = models.find(w => w.id === work.id);
+      const originalDate = work.id === 7 ? '2026-11-22T10:00:00.000Z'
+        : work.id === 8 ? '2026-11-12T16:00:00.000Z' : model?.createdAt;
+      if (!model || work.updatedAt !== originalDate || !ids.has(model.topicId)
+          || work.genreId !== model.genreId || work.title !== model.title || work.author !== model.author
+          || work.createdAt !== model.createdAt || work.status !== 'published') continue;
+      work.topicId = ids.get(model.topicId);
+      work.updatedAt = model.updatedAt;
+    }
+
+    // Không dùng riêng mã số để nhận diện câu hỏi, nút hay đề đã đổi mã khi nâng cấp.
+    function addDates(rows, samples, key) {
+      for (const row of rows || []) {
+        if (row.createdAt && row.updatedAt) continue;
+        const model = samples.find(s => s.workId === row.workId && s[key] === row[key]);
+        if (!model || model.status !== row.status) continue;
+        // Không gán ngày phát hành cho một bản đã sửa tay hoặc do giáo viên soạn.
+        const original = Object.keys(model).every(k =>
+          ['id', 'createdAt', 'updatedAt', 'level'].includes(k) || JSON.stringify(row[k]) === JSON.stringify(model[k]));
+        if (!original) continue;
+        row.createdAt ||= row.updatedAt && row.updatedAt < model.createdAt ? row.updatedAt : model.createdAt;
+        row.updatedAt ||= row.createdAt > model.updatedAt ? row.createdAt : model.updatedAt;
+      }
+    }
+    addDates(db.workNodes, pack.WORK_NODES, 'label');
+    addDates(db.outlines, pack.EXTRA_OUTLINES, 'title');
+    addDates(db.writingTasks, pack.EXTRA_WRITING_TASKS, 'title');
+    addDates(db.quizQuestions, pack.EXTRA_QUIZ_QUESTIONS, 'question');
+
+    // Chỉ sửa lớp và điểm tổng hợp của đúng tài khoản mẫu với lịch sử mẫu còn nguyên.
+    function repairStudent(id, field, previous, oldDate) {
+      const user = db.users?.find(u => u.id === id);
+      const model = seed.users.find(u => u.id === id);
+      if (!user || user[field] !== previous || user.updatedAt !== oldDate || user.email !== model.email
+          || user.role !== 'student' || user.status !== model.status || !Array.isArray(db.essaySubmissions)) return;
+      const mine = rows => rows.filter(s => s.studentId === id);
+      if (JSON.stringify(mine(db.essaySubmissions)) !== JSON.stringify(mine(seed.essaySubmissions))) return;
+      user[field] = model[field];
+      user.updatedAt = model.updatedAt;
+    }
+    const task = db.writingTasks?.find(t => t.id === 4);
+    if (task?.class === '12A1' && task.workId === 4) repairStudent(4, 'class', '11A2', '2026-11-10T11:20:00.000Z');
+    repairStudent(1, 'essayAvg', 7.5, '2026-11-20T14:30:00.000Z');
+    db.catalog321 = true;
     return true;
   }
 
@@ -141,7 +213,8 @@
           parsed.review32Added = true;
           try { saveLocalDB(parsed); } catch (_) { /* Kho cũ còn nguyên nếu hết dung lượng. */ }
         }
-        if (upgrade321(parsed, pack)) {
+        const added = upgrade321(parsed, pack);
+        if (upgradeCatalog(parsed, pack) || added) {
           try { saveLocalDB(parsed); } catch (_) { /* Không mất kho gốc khi đầy bộ nhớ. */ }
         }
         return parsed;
@@ -180,6 +253,7 @@
           if (!existing.has(Number(item.id))) fresh[key].push(clone(item));
         });
       };
+      appendUnique('topics', pack.EXTRA_TOPICS);
       appendUnique('works', pack.WORKS);
       appendUnique('workNodes', pack.WORK_NODES);
       appendUnique('characters', pack.CHARACTERS);
@@ -190,6 +264,7 @@
       fresh.preview31Added = Boolean(pack.ADDED_NODES);
       fresh.practiceQuestionsAdded = Boolean(pack.PRACTICE_QUESTIONS);
       upgrade321(fresh, pack);
+      fresh.catalog321 = Boolean(pack.EXTRA_TOPICS && seed.topics.some(t => t.id === 8));
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
     return fresh;

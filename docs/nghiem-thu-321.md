@@ -6,6 +6,14 @@
 
 ## Lỗi ưu tiên và cách kiểm chứng
 
+### Kiểm tra bản lưu cuối 3.2.1
+
+- Đối chiếu [ba nguồn dữ liệu gốc](05-du-lieu-gia-lap-api-muc-13.md) và chạy `node scripts/check-data.cjs`. Kho gốc có 106 bản ghi, kho SGK có 482. Không có mã trùng hoặc liên kết thiếu trong các trường đã kiểm tra.
+- Mở và lưu nguyên trạng 50 tác phẩm trong hồ sơ thử. Dữ liệu giữ nguyên. Sửa riêng phần tóm tắt của bốn tác phẩm và so sánh từng trường. Biểu mẫu từ chối lưu nếu bản ghi đã thay đổi ở phiên khác.
+- Kiểm tra chủ đề đang sử dụng, đường nối bản đồ, điểm khi nộp lại và bản ghi cũ đã sửa. Mô phỏng trùng mã chủ đề và hết dung lượng lưu trữ. Kho 3.2.1 mẫu chưa tùy chỉnh sau nâng cấp có nội dung trùng khớp với kho mới.
+
+### Những thay đổi trước đó
+
 | Tình huống | Thay đổi | Kết quả quan sát |
 | --- | --- | --- |
 | Ngân hàng Quiz hiển thị đề viết. Mã đề có thể trùng mã câu của tác phẩm khác. | Nhận đúng thứ tự kết quả trong [loadAll](../js/modules/teacher-work-manage.js). Đọc lại câu, tác phẩm và trạng thái trước khi sửa hoặc lưu trữ. | Kho mới có 150 câu. Kho nâng cấp có thêm câu riêng của giáo viên giữ đủ 151 câu. Đối chiếu cả 50 tác phẩm. Thử lưu trữ sai tác phẩm hoặc đổi tác phẩm khi hộp thoại đang mở đều bị chặn. |
