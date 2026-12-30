@@ -1407,12 +1407,13 @@ a:hover {
 .btn--primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
   border-color: var(--color-primary-hover);
-  color: var(--color-primary-btn-text);
+  color: var(--color-primary-btn-interaction-text, var(--color-primary-btn-text));
 }
 
 .btn--primary:active:not(:disabled) {
   background: var(--color-primary-active);
   border-color: var(--color-primary-active);
+  color: var(--color-primary-btn-interaction-text, var(--color-primary-btn-text));
 }
 
 .btn--secondary {

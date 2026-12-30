@@ -36,6 +36,7 @@
   --color-primary-soft: #e9f1fa;    /* Nền nhấn xanh băng nhạt */
   --color-primary-btn-bg: #356396;
   --color-primary-btn-text: #ffffff;
+  --color-primary-btn-interaction-text: #ffffff;
 
   /* Màu phụ hài hòa — Xanh Ngọc Cực quang (Aurora Teal: nút phụ, lọc, tiến độ, hoàn thành) */
   --color-secondary: #2d7f85;       /* Đồ họa & đường viền Aurora Teal */
@@ -145,6 +146,8 @@
     --color-primary-soft: rgba(136, 192, 208, 0.16);
     --color-primary-btn-bg: #3f6b99;  /* Nút xanh băng sâu (~5.6:1 với #FFFFFF) */
     --color-primary-btn-text: #ffffff;
+    --color-primary-btn-interaction-text: #2e3440;
+    --color-primary-btn-color-duration: 0ms;
 
     /* Lục Cực quang & Cam Hoàng hôn dịu mắt cho nền tối */
     --color-secondary: #a3be8c;
@@ -217,6 +220,8 @@
   --color-primary-soft: rgba(136, 192, 208, 0.16);
   --color-primary-btn-bg: #3f6b99;
   --color-primary-btn-text: #ffffff;
+  --color-primary-btn-interaction-text: #2e3440;
+  --color-primary-btn-color-duration: 0ms;
 
   --color-secondary: #a3be8c;
   --color-olive: #a3be8c;

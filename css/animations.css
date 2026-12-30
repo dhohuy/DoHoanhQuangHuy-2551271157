@@ -128,6 +128,17 @@
     transform var(--dur-base) var(--ease-heritage);
 }
 
+/* Chữ và nền nút chính đổi đồng thời ở theme tối để tránh mất tương phản
+   trong lúc chuyển từ chữ trắng trên nền đậm sang chữ đậm trên nền sáng. */
+.btn--primary {
+  transition-duration:
+    var(--color-primary-btn-color-duration, var(--dur-fast)),
+    var(--color-primary-btn-color-duration, var(--dur-fast)),
+    var(--dur-fast),
+    var(--dur-base),
+    var(--dur-base);
+}
+
 .btn:active:not(:disabled) {
   transform: scale(0.975);
 }
